@@ -183,3 +183,45 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 .choice-option .choice-tradeoff{margin:0;padding:.4rem .65rem}
 .choice-option .choice-blocked{margin:.15rem .65rem .5rem}
 .choice-option .btn:focus-visible{outline-offset:2px;z-index:1}
+
+/* Collaudo PR #13: reduce decision-page height without removing information. */
+#panel[data-phase="decision"]{gap:.65rem}
+#panel[data-phase="decision"] .challenge-card,#panel[data-phase="decision"] .event-card{padding:.55rem .7rem;gap:.22rem}
+#panel[data-phase="decision"] .council{gap:.35rem}
+#panel[data-phase="decision"] .council-voice{padding:.45rem .55rem}
+#panel[data-phase="decision"] .council-voice p{margin:.12rem 0 0}
+.decision-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;align-items:start}
+.decision-references>details{border:1px solid var(--line);padding:.15rem .5rem;min-width:0}
+.decision-references>details[open]{grid-column:1/-1}
+.decision-references summary{font-size:.77rem;line-height:1.35;min-height:44px}
+.operation-workspace{display:grid;gap:.7rem;align-items:start;min-width:0}
+.operation-workspace>.choices{min-width:0;margin-top:0!important}
+.operation-actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.45rem;align-items:center}
+.operation-actions>.btn{width:100%;min-height:48px;white-space:normal}
+.operation-actions>.pill{min-height:48px}
+.operation-actions>.pill[hidden]+.btn{grid-column:1/-1}
+.operation-actions>.btn:not(:disabled){box-shadow:3px 3px 0 var(--ink)}
+.operation-actions>.btn:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.operation-preview{scroll-margin-top:.75rem}
+.operation-intro{padding-top:.45rem;gap:.2rem}
+.operation-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:.22rem .6rem}
+.operation-legend>div{gap:.3rem;font-size:.8rem}
+.operation-board{padding-top:0;border-top:0}
+@media(min-width:75rem){
+.stage.stage-operation{grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr)}
+.operation-workspace{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.operation-workspace .choice-option .btn{font-size:.92rem;padding:.65rem}
+.operation-workspace .choice-tradeoff{padding:.3rem .5rem}
+.operation-workspace .operation-actions{grid-template-columns:1fr}
+.operation-workspace .operation-actions .pill{grid-row:2}
+}
+@media(max-width:52rem){
+#panel[data-phase="decision"] .council-voice strong{font-size:.73rem}
+#panel[data-phase="decision"] .council-voice p{font-size:.83rem}
+#panel[data-phase="decision"] .choice-option .btn{min-height:48px;padding:.65rem .7rem}
+#panel[data-phase="decision"] .choice-tradeoff{padding:.3rem .5rem}
+.operation-actions>.pill{padding:.4rem .55rem;font-size:.78rem}
+.operation-actions>.btn{padding:.65rem .55rem}
+.operation-legend>div{font-size:.75rem}
+}
+@media(prefers-reduced-motion:reduce){.operation-actions>.btn:not(:disabled):active{transform:none}}
