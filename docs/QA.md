@@ -31,3 +31,7 @@ Arabo: traduzioni delle 13 scene e 10 etichette delle alternative disponibili co
 ## Collaudo pre-pubblicazione
 
 Corretto il mancato salvataggio del quiz: progressi, tentativi, ordine delle opzioni e punteggio sono persistenti in localStorage, separati dal gioco; ripristino con controllo strutturale e comando di reset dedicato. Migliorato il focus dopo feedback e avanzamento. Verifiche effettive tramite harness JS: 11/11 regressioni superate; DOM simulato del quiz: cambio lingua RTL, ordine invariato, indizio, ricaricamento, risposta dopo indizio senza punto, soluzione richiesta, risultato 6/8, ricaricamento finale e reset superati. Aggiunto tests/browser_smoke.py, eseguito dalla CI con Chromium in viewport 390×844 e 1280×900. Il test browser non è ancora stato eseguito/osservato: il container non può risolvere github.com e non può clonare la repository privata. Non dichiarare completato il collaudo browser né pubblicare come versione validata. Restano revisione linguistica, prova smartphone reale e audit didattico finale.
+
+## Esito CI ufficiale (run 67)
+
+Node 11/11, auditor IT 8/8 e AR 8/8: 0 errori e 0 avvisi in entrambi. Chromium avviato realmente; primo test fallito all'asserzione di cambio anno nel laboratorio agricolo. Correzione: riferimenti DOM locali, ascolto input/change; verifica esplicita dei singoli campi con attesa Playwright. Nuova CI avviata; esito da registrare. Non attribuire la causa con certezza prima del nuovo test.
