@@ -25,6 +25,9 @@ try:
             page.goto(url + "/index.html")
             expect(page.locator("#map svg")).to_be_visible()
             expect(page.locator("#resources .resource")).to_have_count(4)
+            expect(page.locator("#chapterTrack span")).to_have_count(7)
+            expect(page.locator("#chapterTrack [aria-current=step]")).to_have_text("Il feudo")
+            expect(page.locator("#panel")).to_have_attribute("data-phase", "narrative")
             fonts = page.evaluate("""async () => { const result = {}; for (const [family, sample] of [["Alfa Slab One","FEUDO"],["Public Sans","Abitanti"],["Cairo","العربية"]]) { const faces = await document.fonts.load(`400 20px "${family}"`, sample); result[family] = faces.length > 0 && faces.every(f => f.status === "loaded"); } return result; }""")
             assert all(fonts.values()), f"Google Fonts not loaded: {fonts}"
             capture("01-inizio")
@@ -35,8 +38,10 @@ try:
             for _ in range(2):
                 page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
+            expect(page.locator("#chapterTrack [aria-current=step]")).to_have_text("I campi")
             page.locator(".prediction").get_by_role("button", name="Triennale", exact=True).click()
             expect(page.locator(".prediction")).to_contain_text("Corretto.")
+            expect(page.locator(".prediction button[aria-pressed=true]")).to_have_text("Triennale")
             expect(page.locator("#fields .field").first).to_have_attribute("data-crop", "Frumento")
             page.get_by_role("button", name="Anno 2", exact=True).click()
             expect(page.get_by_role("button", name="Anno 2", exact=True)).to_have_attribute("aria-pressed", "true")
@@ -55,8 +60,12 @@ try:
             page.get_by_role("button", name="Indietro", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
             page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#panel")).to_have_attribute("data-phase", "decision")
             capture("03-decisione")
             page.locator(".choices button:enabled").first.click()
+            expect(page.locator("#panel")).to_have_attribute("data-phase", "outcome")
+            expect(page.locator(".scene-context")).not_to_have_attribute("open", "")
+            expect(page.locator(".outcome-numbers")).to_be_visible()
             page.locator(".arabic-support summary").click()
             expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
             blocked_seen = False
