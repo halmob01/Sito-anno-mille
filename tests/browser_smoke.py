@@ -3,11 +3,10 @@ from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
-from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright, expect
-import json
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[1] / "dist"
+assert (root / "index.html").is_file(), "Build the distribution first: node scripts/build-site.cjs"
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
 Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}"
@@ -30,7 +29,7 @@ try:
                 page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
             expect(page.locator("#fields .field").first).to_have_attribute("data-crop", "Frumento")
-            page.locator("#year").select_option("1")
+            page.locator("#year").select_option(value="1")
             expect(page.locator("#year")).to_have_value("1")
             expect(page.locator("#fields .field").first).to_have_attribute("data-crop", "Maggese")
             expect(page.locator("#fields .field").nth(2)).to_have_attribute("data-crop", "Legumi")
