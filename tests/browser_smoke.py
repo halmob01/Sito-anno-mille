@@ -45,15 +45,23 @@ try:
             page.get_by_role("button", name="Indietro", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
             page.get_by_role("button", name="Prosegui", exact=True).click()
+            page.locator(".choices button:enabled").first.click()
+            page.locator(".arabic-support summary").click()
+            expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
+            blocked_seen = False
             for _ in range(25):
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
+                if page.locator(".choices button:disabled").count():
+                    blocked_seen = True
+                    expect(page.locator(".choice-blocked").first).to_contain_text("Non disponibile")
                 choices = page.locator(".choices button:enabled")
                 if choices.count():
                     choices.first.click()
                 else:
                     page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.get_by_role("link", name="Attività conclusiva")).to_be_visible()
+            assert blocked_seen, "Expected at least one unavailable option in prudent trajectory"
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).phase") == "end"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
             page.get_by_role("link", name="Attività conclusiva").click()
@@ -88,6 +96,13 @@ try:
             page.reload()
             expect(page.locator("#result")).to_contain_text("6/8")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in quiz"
+            ordering = page.locator("#laboratori section").first
+            for label in ["Ottiene più raccolto del necessario", "Vende la parte del raccolto che non le serve", "Con il ricavato può procurarsi cibo al mercato", "Può lasciare parte del lavoro agricolo e aprire una bottega"]:
+                ordering.get_by_role("button", name=label, exact=True).click()
+            expect(ordering).to_contain_text("Corretto.")
+            classification = page.locator("#laboratori section").nth(1)
+            classification.get_by_role("button", name="Mercato", exact=True).first.click()
+            expect(classification).to_contain_text("Corretto:")
             assert not errors, errors
             context.close()
             print(f"PASS Chromium {width}x{height}: game, RTL, saved quiz, scoring, navigation, overflow")
