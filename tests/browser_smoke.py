@@ -1,4 +1,4 @@
-"""Real browser smoke test on an isolated local server, no external traffic."""
+"""Real browser smoke test on a local server; fonts fetched from Google Fonts."""
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -25,6 +25,8 @@ try:
             page.goto(url + "/index.html")
             expect(page.locator("#map svg")).to_be_visible()
             expect(page.locator("#resources .resource")).to_have_count(4)
+            fonts = page.evaluate("""async () => { const result = {}; for (const [family, sample] of [["Alfa Slab One","FEUDO"],["Public Sans","Abitanti"],["Cairo","العربية"]]) { const faces = await document.fonts.load(`400 20px "${family}"`, sample); result[family] = faces.length > 0 && faces.every(f => f.status === "loaded"); } return result; }""")
+            assert all(fonts.values()), f"Google Fonts not loaded: {fonts}"
             capture("01-inizio")
             page.locator("#ledger summary").click()
             expect(page.locator("#ledger")).to_have_attribute("open", "")
@@ -33,6 +35,8 @@ try:
             for _ in range(2):
                 page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
+            page.locator(".prediction").get_by_role("button", name="Triennale", exact=True).click()
+            expect(page.locator(".prediction")).to_contain_text("Corretto.")
             expect(page.locator("#fields .field").first).to_have_attribute("data-crop", "Frumento")
             page.get_by_role("button", name="Anno 2", exact=True).click()
             expect(page.get_by_role("button", name="Anno 2", exact=True)).to_have_attribute("aria-pressed", "true")
@@ -73,9 +77,14 @@ try:
             assert blocked_seen, "Expected at least one unavailable option in prudent trajectory"
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).phase") == "end"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
+            expect(page.locator(".final-maps svg")).to_have_count(2)
+            expect(page.locator(".final-resources")).to_contain_text("40 → 44")
+            expect(page.locator(".final-resources")).not_to_contain_text("30 →")
             capture("05-finale")
             page.get_by_role("link", name="Attività conclusiva").click()
             expect(page.locator("#quiz input")).to_have_count(3)
+            expect(page.locator("#laboratori")).to_be_hidden()
+            expect(page.locator("#written")).to_be_hidden()
             capture("06-quiz")
             order = page.locator("#quiz input").evaluate_all("(els)=>els.map(e=>e.value)")
             page.locator("#quiz-lang").click()
@@ -112,10 +121,19 @@ try:
             for label in ["Ottiene più raccolto del necessario", "Vende la parte del raccolto che non le serve", "Con il ricavato può procurarsi cibo al mercato", "Può lasciare parte del lavoro agricolo e aprire una bottega"]:
                 ordering.get_by_role("button", name=label, exact=True).click()
             expect(ordering).to_contain_text("Corretto.")
+            capture("08-ordinamento")
+            ordering.get_by_role("button", name="Passa alla classificazione").click()
             classification = page.locator("#laboratori section").nth(1)
             classification.get_by_role("button", name="Mercato", exact=True).first.click()
             expect(classification).to_contain_text("Corretto:")
-            capture("08-laboratori")
+            capture("09-classificazione")
+            classification.get_by_role("button", name="Passa alla risposta scritta").click()
+            page.locator("#written-answer").fill("La famiglia compra il cibo al mercato.")
+            page.reload()
+            expect(page.locator("#written-answer")).to_have_value("La famiglia compra il cibo al mercato.")
+            page.get_by_role("button", name="Concludi", exact=True).click()
+            expect(page.locator("#written-status")).to_contain_text("Percorso concluso")
+            capture("10-risposta")
             assert not errors, errors
             context.close()
             print(f"PASS Chromium {width}x{height}: game, RTL, saved quiz, scoring, navigation, overflow")
