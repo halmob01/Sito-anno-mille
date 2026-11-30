@@ -1,0 +1,27 @@
+/* Fictional voices and model-derived consequences. Independent from DOM and game engine. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.FeudoChronicle=api;})(globalThis,function(){
+'use strict';
+const voices={
+ rotazione:[['Contadina','Dobbiamo nutrire le famiglie prima di tutto.','فلاحة','علينا إطعام الأسر أولًا.'],['Coltivatore','Con una diversa rotazione possiamo coltivare più terra.','فلاح','بتغيير الدورة الزراعية يمكننا زراعة مساحة أكبر.']],
+ riserve:[['Custode del granaio','Se vendiamo troppo, al prossimo cattivo raccolto che cosa mangeremo?','أمين المخزن','إذا بعنا كثيرًا، ماذا سنأكل عند ضعف المحصول القادم؟'],['Mercante','Gli attrezzi migliorano il lavoro dei prossimi raccolti.','تاجر','تحسّن الأدوات العمل في المواسم القادمة.']],
+ mercato:[['Mercante','Alla fiera pagano di più, ma il viaggio costa.','تاجر','يدفعون أكثر في المعرض، لكن السفر له تكلفة.'],['Contadina','Non dimenticate il grano che servirà alle famiglie.','فلاحة','لا تنسوا الحبوب التي ستحتاج إليها الأسر.']],
+ borgo:[['Artigiano','Vorrei dedicarmi alla bottega, ma devo vivere del mio lavoro.','حرفي','أريد التفرغ للورشة، لكن عليّ أن أعيش من عملي.'],['Coltivatrice','Se lasciate i campi, chi si occuperà del raccolto?','فلاحة','إذا تركتم الحقول، فمن سيعتني بالمحصول؟']],
+ comune:[['Rappresentante del signore','Il signore vuole conservare le sue entrate.','ممثل السيد','يريد السيد الحفاظ على إيراداته.'],['Abitante del borgo','Vogliamo decidere insieme come proteggere il lavoro e il cibo.','ساكن البلدة','نريد أن نقرر معًا كيف نحمي العمل والغذاء.']]
+};
+function situation(sceneId,s){const rows=voices[sceneId];if(!rows)return null;return {people:s.people,stock:s.stock,coins:s.coins,voices:rows};}
+function turn(before,after,sceneId){
+ const l=after.ledger;if(!l)return null;
+ const moments=[];
+ if(l.shortage)moments.push({kind:'warning',title:'Il granaio non basta',detail:'Mancano '+l.shortage+' sacchi per nutrire tutti gli abitanti.'});
+ else if(before.stock&&l.weather<1)moments.push({kind:'positive',title:'La comunità supera il maltempo',detail:'Il raccolto è ridotto, ma raccolto e scorte coprono il consumo.'});
+ if(after.rate>before.rate)moments.push({kind:'positive',title:'Nuovi attrezzi',detail:'Dal prossimo turno la resa ipotetica passa da '+before.rate+' a '+after.rate+' sacchi per ettaro coltivato.'});
+ if(after.route==='fair'&&before.route!=='fair')moments.push({kind:'positive',title:'Una rete oltre il villaggio',detail:'I contatti della fiera possono aprire nuove opportunità per la bottega.'});
+ if(after.artisans>before.artisans)moments.push({kind:'positive',title:'Nasce un nuovo mestiere',detail:(after.artisans-before.artisans)+' abitanti lasciano il lavoro agricolo a tempo pieno.'});
+ if(l.goods)moments.push({kind:'positive',title:'La bottega lavora',detail:l.goods+' utensili venduti; ricavo netto dopo i materiali: '+(l.goodsRevenue-l.materialCost)+' monete, prima di eventuali pedaggi.'});
+ if(l.fee)moments.push({kind:'neutral',title:'Un costo da sostenere',detail:l.fee+' monete pagate per viaggio o pedaggio.'});
+ if(!moments.length)moments.push({kind:'neutral',title:'Un raccolto alle spalle',detail:'Restano '+after.stock+' sacchi nelle scorte e '+after.coins+' monete.'});
+ return moments;
+}
+function ending(states,decisions){const last=states[states.length-1],initial=states[0];const losses=states.slice(1).filter(s=>s.ledger.shortage>0).length;const title=last.artisans?'Un borgo di mestieri':last.route==='fair'?'Un villaggio sulla via dei mercanti':last.stock>=10?'Una comunità con un granaio solido':'Un villaggio ancora agricolo';const lines=[last.people+' abitanti, rispetto ai '+initial.people+' iniziali.',losses?'In '+losses+' raccolti il cibo non è bastato per tutti.':'In tutti i raccolti il consumo alimentare è stato coperto.',last.artisans?'Il lavoro si è differenziato: '+last.artisans+' abitanti sono artigiani.':'La maggior parte del lavoro resta legata alla terra.',last.route==='fair'?'Il villaggio mantiene contatti con la fiera.':'Gli scambi si concentrano sul territorio vicino.'];return {title,lines,losses};}
+return {situation,turn,ending};
+});
