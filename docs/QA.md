@@ -74,3 +74,17 @@ Commit 5532cdbe5a281df33b9e756a82cafe33eb0bc88b. CI conclusa con successo: sinta
 | Quiz | 844 | 900 |
 
 Valutazione: identità visiva coerente fra gioco e attività finale, testo e opzioni distinguibili, mappa leggibile nelle catture; ritmi decisionali ancora appesantiti da pannelli ripetuti e distanza tra scelta, anteprima e conferma. La cattura full-page con elemento sticky non rappresenta una singola viewport. Correzione in branch ux/collaudo-ritmo: due colonne operative desktop, riferimenti IT/AR accorpati (traduzioni mantenute), anteprima raggiunta direttamente su mobile, pulsante Cambia piano con focus restituito alla scelta, compattezza dei riquadri. Test estesi: larghezza a ogni cattura, log altezze, budget mobile <2400 px per le tre operazioni, focus e posizione reciproca desktop. Non sono ancora disponibili esiti e PNG della correzione; il budget è un obiettivo verificato dalla nuova CI, non un risultato misurato. Nessuna modifica alle meccaniche, alle chiavi, alle fonti storiche o alla mappa. Restano prova con studenti, tempo reale di svolgimento, telefono fisico, Safari e revisione madrelingua. Versione pilota, non validazione definitiva.
+
+
+## Esito definitivo PR #14 — run 46428317682
+Commit verificato ab74a3c1da75656b8cd015b9be8b70fc24f11965, integrato con squash 48b011a24b5f4fdfb79333586c87c7577e2e0c0d. CI conclusa con successo: Node 21/21, audit IT/AR senza errori o avvisi, build, Chromium 390×844 e 1280×900, artifact sito e screenshot. Il test di layout verifica assenza di overflow orizzontale a tutte le catture, focus mobile, ritorno alla scelta, colonne desktop e budget di altezza delle tre operazioni su mobile (<2400 px). Misure effettive estratte dai log:
+
+| Schermata | Mobile prima → dopo (px) | Desktop prima → dopo (px) |
+|---|---:|---:|
+| Prima decisione | 1263 → 1112 | 1077 → 949 |
+| Vincolo | 2017 → 1680 | 1755 → 1302 |
+| Granaio | 2514 → 2115 | 2236 → 1551 |
+| Mercato | 2566 → 2215 | 2288 → 1623 |
+| Bottega | 2621 → 2284 | 2259 → 1594 |
+
+Le schermate iniziale, del laboratorio dei campi, del finale e del quiz conservano le precedenti altezze. La riduzione riguarda il percorso decisionale; non implica una riduzione misurata dei tempi di apprendimento. Versione pilota tecnicamente collaudata su Chromium, non validata con studenti, su telefono fisico, Safari o da un revisore madrelingua. [Run CI](https://github.com/halmob01/Sito-anno-mille/actions/runs/46428317682).
