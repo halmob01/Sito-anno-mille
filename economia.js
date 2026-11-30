@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory(typeof module==='object'?require('./agricoltura.js'):root.Agricoltura);if(typeof module==='object')module.exports=api;else root.FeudoEconomy=api;})(globalThis,function(A){
 'use strict';
 const initial=()=>({fields:2,hectares:12,rate:10,people:40,artisans:0,stock:5,coins:0,market:false,route:'none',year:0,ledger:null});
-function season(s,{weather=1,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5}={}){
+function season(s,{weather=1,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2}={}){
  if(!Number.isFinite(weather)||weather<0||weather>2||!Number.isInteger(save)||save<0||!Number.isInteger(fee)||fee<0)throw Error('Invalid season');
  // Specialization reduces agricultural labor in subsequent seasons.
  const labor=Math.max(.5,1-s.artisans/s.people);
@@ -13,7 +13,7 @@ function season(s,{weather=1,save=5,sell=false,invest=false,migrate=false,fee=0,
  const remaining=available-paidSeed-paidTribute-food;
  const stock=Math.min(save,remaining),surplus=remaining-stock;
  const sold=sell&&s.market?surplus:0;
- const goods=workshop&&s.market?Math.min(s.artisans,Math.floor(s.coins/2)):0,materialCost=goods*2,goodsRevenue=goods*goodsPrice,grainRevenue=sold*price;
+ const goods=workshop&&s.market?Math.min(s.artisans,Math.floor(s.coins/materialPrice)):0,materialCost=goods*materialPrice,goodsRevenue=goods*goodsPrice,grainRevenue=sold*price;
  const grossCoins=s.coins+grainRevenue+goodsRevenue-materialCost,paidFee=Math.min(fee,grossCoins),coins=grossCoins-paidFee;
  const investment=invest&&coins>=5?5:0;
  const people=shortage?Math.max(1,s.people-Math.ceil(shortage/4)):s.people+(surplus+stock>=10?2:0);
@@ -26,7 +26,7 @@ const rules={
  riserve:{riserva:s=>season(s,{save:10}),attrezzi:s=>season({...s,market:true},{sell:true,invest:true}),scambio_misto:s=>season({...s,market:true},{sell:true,invest:true,save:15})},
  mercato:{locale:s=>season({...s,market:true,route:'local'},{sell:true,weather:.8}),fiera:s=>season({...s,market:true,route:'fair'},{sell:true,weather:.8,fee:3,price:2}),conserva:s=>season({...s,market:true,route:'local'},{weather:.8,save:15})},
  borgo:{campagna:s=>season(s,{sell:true}),borgo:s=>season(s,{sell:true,migrate:true}),apprendista:s=>season(s,{sell:true,migrate:1})},
- comune:{patto:s=>season(s,{sell:true,save:8,workshop:true,goodsPrice:s.route==='fair'?7:5,fee:s.route==='fair'?2:0}),autonomia:s=>season(s,{sell:true,workshop:true,goodsPrice:s.route==='fair'?7:5,fee:s.route==='fair'?4:0}),riserva_comune:s=>season({...s,route:'local'},{sell:true,save:15,workshop:true})}
+ comune:{patto:s=>season(s,{sell:true,save:8,workshop:true,goodsPrice:s.route==='fair'?7:5,fee:s.route==='fair'?2:0}),autonomia:s=>season(s,{sell:true,workshop:true,materialPrice:1,goodsPrice:s.route==='fair'?7:5,fee:s.route==='fair'?4:0}),riserva_comune:s=>season({...s,route:'local'},{sell:true,save:15,workshop:true})}
 };
 function assess(s,sceneId,choiceId){
  const apply=rules[sceneId]?.[choiceId];if(!apply)throw Error('Scelta economica sconosciuta');
