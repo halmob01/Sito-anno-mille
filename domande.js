@@ -106,7 +106,7 @@
       "prompt": "لماذا قد يجذب السوق قرب الجسر الحرفيين؟",
       "options": [
         "تنخفض تكلفة شراء البذور",
-        "يزداد عدد زبائن الورش",
+        "يزداد عدد زبائن الورش التجارية",
         "تزداد مساحة الأراضي الزراعية"
       ],
       "feedback": "يساعد مرور الناس على بيع السلع وشرائها.",
@@ -180,7 +180,7 @@
     "prompt": "In un borgo i mercanti negoziano regole con il signore. Che cosa dimostra il caso?",
     "options": [
       "Che il signore perde il suo potere",
-      "Che il mercato prende il posto delle leggi",
+      "Che il mercato sostituisce le leggi",
       "Che può crescere l’autonomia urbana"
     ],
     "correct": 2,
