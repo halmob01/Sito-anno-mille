@@ -31,3 +31,7 @@ La cronaca (`cronaca.js`) presenta voci immaginarie con interessi differenti pri
 ## Laboratori operativi nelle missioni
 
 Tre decisioni (riserve, mercato, borgo) consentono di confrontare piani discreti prima di confermare. `pianificazione.js` usa lo stesso `economia.assess` della decisione effettiva: grafici di distribuzione del grano, ricavi netti e composizione della popolazione sono proiezioni del modello, non stime storiche. La conferma è l'unico momento in cui si registra una decisione; cambiare piano non modifica il salvataggio. I vincoli delle scelte restano applicati. La mappa rimane passiva e il quiz invariato. Il supporto arabo comprende istruzioni e valori dei tre laboratori, da validare linguisticamente. Le proiezioni non sono una nuova meccanica economica: si confrontano le politiche già previste, senza assegnazione libera sacco per sacco. I test verificano conservazione, assenza di mutazioni e corrispondenza al replay, oltre al percorso browser mobile/desktop.
+
+## Feedback visivo
+
+Pittogrammi SVG locali per risorse e stazioni operative; schede delle scelte con costo e vincoli associati semanticamente; variazioni firmate delle risorse dopo una decisione effettivamente confermata; microanimazioni di 180–325 ms complessivi, disattivate con `prefers-reduced-motion`. Nessun suono automatico, punteggio o dipendenza esterna aggiunta. Mappa, modello economico, testi storici e verifica invariati. Smoke test esteso a pittogrammi, feedback e modalità movimento ridotto; revisione visiva su dispositivi fisici e in aula ancora da effettuare.
