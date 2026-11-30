@@ -15,3 +15,5 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 .panel h2{scroll-margin-top:1rem}.outcome h3{font-size:1.04rem;line-height:1.4}.panel>p{font-size:1.05rem}
 @media(max-width:52rem){.stage{gap:.9rem}.resources{grid-template-columns:repeat(4,minmax(0,1fr))}.resource{padding:.45rem .3rem}.resource span{font-size:.65rem}.resource b{font-size:1.35rem}.panel{margin:0 4px 4px 0}.map-heading{font-size:.75rem}.map-legend{gap:.5rem}.choices .btn{min-height:48px}}
 @media(max-width:340px){.resources{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.choice-blocked{font-size:.85rem;color:var(--ink);border-inline-start:3px solid #aebfc0;padding:.1rem .5rem .4rem}.ledger:not([open])>summary{margin:0}.ledger summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
