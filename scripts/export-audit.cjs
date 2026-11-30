@@ -1,0 +1,1 @@
+const fs=require('node:fs'),q=require('../domande.js');for(const lang of ['it','ar']){const bank=q.map(item=>{const d=lang==='ar'?item.ar:item;return {id:item.id,type:'choice',prompt:d.prompt,options:d.options.map((text,i)=>({id:String(i),text})),answer:String(item.correct)}});fs.writeFileSync('/tmp/feudo-audit-'+lang+'.json',JSON.stringify(bank));}

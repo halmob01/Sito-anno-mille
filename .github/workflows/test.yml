@@ -10,3 +10,6 @@ jobs:
           node-version: '22'
       - run: for file in *.js; do node --check "$file" || exit 1; done
       - run: node --test tests/*.test.cjs
+      - run: node scripts/export-audit.cjs
+      - run: python3 .agents/skills/verifiche-didattiche/scripts/audit_questions.py /tmp/feudo-audit-it.json
+      - run: python3 .agents/skills/verifiche-didattiche/scripts/audit_questions.py /tmp/feudo-audit-ar.json
