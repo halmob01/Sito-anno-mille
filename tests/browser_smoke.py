@@ -75,6 +75,7 @@ try:
             page.locator(".arabic-support summary").click()
             expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
             blocked_seen = False
+            operations_seen = 0
             for _ in range(25):
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
@@ -88,10 +89,26 @@ try:
                     expect(page.locator(".choice-blocked").first).to_contain_text("Non disponibile")
                 choices = page.locator(".choices button:enabled")
                 if choices.count():
+                    before = page.evaluate("localStorage.getItem('feudo-ii-v2')")
                     choices.first.click()
+                    if page.locator('.operation-board').count():
+                        operations_seen += 1
+                        expect(page.locator('.operation-preview')).to_contain_text('non ancora applicato')
+                        expect(page.locator('.operation-bar')).to_be_visible()
+                        expect(page.locator('.choices button[aria-pressed=true]')).to_have_count(1)
+                        assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
+                        if choices.count() > 1:
+                            choices.last.click()
+                            expect(choices.last).to_have_attribute('aria-pressed', 'true')
+                            assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
+                            choices.first.click()
+                        capture(f'operazione-{operations_seen}')
+                        page.get_by_role('button', name='Conferma il piano', exact=True).click()
+                        expect(page.locator('#panel')).to_have_attribute('data-phase', 'outcome')
                 else:
                     page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.get_by_role("link", name="Attività conclusiva")).to_be_visible()
+            assert operations_seen == 3
             assert blocked_seen, "Expected at least one unavailable option in prudent trajectory"
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).phase") == "end"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
@@ -166,6 +183,8 @@ try:
                         break
                     page.get_by_role("button", name="Prosegui", exact=True).click()
                 page.get_by_role("button", name=label, exact=True).click()
+                if page.locator(".operation-board").count():
+                    page.get_by_role("button", name="Conferma il piano", exact=True).click()
             for _ in range(4):
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
