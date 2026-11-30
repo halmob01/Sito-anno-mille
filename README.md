@@ -23,3 +23,5 @@ Otto quesiti bilingui con opzioni mescolate, feedback graduato, punteggio al pri
 [Allineamento agli appunti](docs/ALLINEAMENTO-APPUNTI.md): matrice di copertura delle fonti effettivamente consultate, revisione semantica dei quesiti e limiti della versione pilota.
 
 La revisione gameplay aggiunge cinque missioni, ricavi differenziati delle fiere, produzione artigianale e confronto delle risorse dopo ogni scelta; mappa passiva e quiz invariati. Verificare la CI della revisione prima del rilascio.
+
+La revisione eventi introduce quattro dilemmi con una terza alternativa, notizie dipendenti dalla storia delle scelte e costi/benefici anticipati. Gli eventi sono deterministici per consentire confronto fra studenti e salvataggi coerenti; nessuna modifica alla mappa.
