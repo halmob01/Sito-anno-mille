@@ -135,6 +135,25 @@ try:
             expect(page.locator("#written-status")).to_contain_text("Percorso concluso")
             capture("10-risposta")
             assert not errors, errors
+            # A second, investment-oriented trajectory, reached by actual game choices.
+            page.evaluate("localStorage.removeItem('feudo-ii-v2')")
+            page.goto(url + "/index.html")
+            desired = ["Organizza la rotazione triennale", "Scambia una parte con attrezzi agricoli", "Organizza un mercato vicino al villaggio", "Apri una bottega presso il mercato", "Negozia regole e tributi con il signore"]
+            for label in desired:
+                for _ in range(5):
+                    if page.get_by_role("button", name=label, exact=True).count():
+                        break
+                    page.get_by_role("button", name="Prosegui", exact=True).click()
+                page.get_by_role("button", name=label, exact=True).click()
+            for _ in range(4):
+                if page.get_by_role("link", name="Attività conclusiva").count():
+                    break
+                page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator(".final-resources")).to_contain_text("40 → 50")
+            expect(page.locator(".final-resources")).to_contain_text("0 → 2")
+            expect(page.locator(".final-resources")).to_contain_text("0 → 99")
+            capture("11-finale-investimento")
+            assert not errors, errors
             context.close()
             print(f"PASS Chromium {width}x{height}: game, RTL, saved quiz, scoring, navigation, overflow")
         browser.close()
