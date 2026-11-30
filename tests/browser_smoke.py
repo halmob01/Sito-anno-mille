@@ -19,6 +19,8 @@ try:
             shots = Path("visual-review")
             shots.mkdir(exist_ok=True)
             def capture(name):
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), f"horizontal overflow: {width}-{name}"
+                print(f"LAYOUT {width}-{name}: {page.evaluate('document.documentElement.scrollHeight')} px")
                 page.screenshot(path=str(shots / f"{width}-{name}.png"), full_page=True, animations="disabled")
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
@@ -104,6 +106,16 @@ try:
                         expect(page.locator('.operation-bar')).to_be_visible()
                         expect(page.locator('.operation-preview')).to_have_class('operation-preview plan-updated')
                         expect(page.locator('.operation-intro .feudo-glyph')).to_be_visible()
+                        expect(page.locator('.operation-workspace > .choices')).to_have_count(1)
+                        expect(page.locator('.operation-workspace > .operation-board')).to_have_count(1)
+                        expect(page.locator('.decision-references .arabic-support')).to_have_count(1)
+                        if width == 390:
+                            expect(page.locator('.operation-preview h4').first).to_be_focused()
+                        if width >= 1200:
+                            assert page.locator('.operation-workspace > .operation-board').bounding_box()['x'] > page.locator('.choices').bounding_box()['x']
+                        page.get_by_role('button', name='Cambia piano', exact=True).click()
+                        expect(page.locator('.choices button[aria-pressed=true]')).to_be_focused()
+                        choices.first.click()
                         page.emulate_media(reduced_motion='reduce')
                         assert page.locator('.operation-bar>span').first.evaluate('(e) => getComputedStyle(e).animationName') == 'none'
                         page.emulate_media(reduced_motion='no-preference')
@@ -114,6 +126,8 @@ try:
                             expect(choices.last).to_have_attribute('aria-pressed', 'true')
                             assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
                             choices.first.click()
+                        if width == 390:
+                            assert page.evaluate('document.documentElement.scrollHeight') < 2400, 'operational page exceeds layout budget'
                         capture(f'operazione-{operations_seen}')
                         page.get_by_role('button', name='Conferma il piano', exact=True).click()
                         expect(page.locator('#panel')).to_have_attribute('data-phase', 'outcome')
