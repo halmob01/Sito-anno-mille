@@ -17,3 +17,5 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 @media(max-width:340px){.resources{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .choice-blocked{font-size:.85rem;color:var(--ink);border-inline-start:3px solid #aebfc0;padding:.1rem .5rem .4rem}.ledger:not([open])>summary{margin:0}.ledger summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+#quiz{display:grid;gap:.8rem}#quiz fieldset{border:0;padding:0;min-width:0;display:grid;gap:.5rem}#quiz legend{font-weight:800;margin-bottom:.6rem}.quiz-option{display:flex;align-items:center;gap:.5rem;border:2px solid var(--ink);padding:.6rem;min-height:44px;cursor:pointer}.quiz-option:has(input:checked){background:var(--red-pale);border-color:var(--red)}#quiz[dir=rtl],#quiz-scenario[dir=rtl],#result[dir=rtl],.arabic-support{font-family:Tahoma,Arial,sans-serif;line-height:1.75}#laboratori{display:grid;gap:.8rem}.arabic-support{border:1px solid var(--line);padding:.7rem}.arabic-support p{margin:.5rem 0}
