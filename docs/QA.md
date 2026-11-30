@@ -43,3 +43,7 @@ Il secondo run fallisce perché `select_option("1")` lascia il primo anno (valor
 ## Run 81 e selezione diretta dell'anno
 
 Build della distribuzione riuscita: 15 file runtime + .nojekyll. Node e auditor IT/AR superati; Chromium ancora fermo al valore del menu anno, anche con value esplicito. La causa non è confermata. Sostituito il menu con tre pulsanti Anno 1/2/3 (aria-pressed), aggiornamento sincrono della rotazione e test delle transizioni 1→2→3 tramite click reali. Il controllo non è stato rimosso. Nuovo esito CI da verificare prima del merge. Nessun artifact generato dal run fallito.
+
+## Run 87 — collaudo tecnico positivo
+
+Commit verificato d81c660280ab073819aeef97b0d689dc8600d620; run 46413413557: Node 11/11, auditor IT e AR 8/8 con 0 errori/avvisi, build 15 file + .nojekyll, smoke test Chromium 390×844 e 1280×900 superati (gioco, rotazione, salvataggi, RTL, quiz, navigazione e overflow). Artifact 15375762526 generato; PR #7 integrata con squash 135a92a971bc5d87ef0eaff8170446aca3c16def. I precedenti esiti negativi sono storici. Non equivale a prova su smartphone fisico, Safari, revisione visiva umana o validazione con studenti. Guida docente aggiunta con due percorsi ricavati eseguendo il modello effettivo. Restano revisione docente, confronto integrale con gli appunti e revisione linguistica; nessuna pubblicazione pubblica.
