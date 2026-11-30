@@ -47,3 +47,7 @@ Build della distribuzione riuscita: 15 file runtime + .nojekyll. Node e auditor 
 ## Run 87 — collaudo tecnico positivo
 
 Commit verificato d81c660280ab073819aeef97b0d689dc8600d620; run 46413413557: Node 11/11, auditor IT e AR 8/8 con 0 errori/avvisi, build 15 file + .nojekyll, smoke test Chromium 390×844 e 1280×900 superati (gioco, rotazione, salvataggi, RTL, quiz, navigazione e overflow). Artifact 15375762526 generato; PR #7 integrata con squash 135a92a971bc5d87ef0eaff8170446aca3c16def. I precedenti esiti negativi sono storici. Non equivale a prova su smartphone fisico, Safari, revisione visiva umana o validazione con studenti. Guida docente aggiunta con due percorsi ricavati eseguendo il modello effettivo. Restano revisione docente, confronto integrale con gli appunti e revisione linguistica; nessuna pubblicazione pubblica.
+
+## Revisione a fronte degli appunti Word
+
+Riletti i tre DOCX della conversazione (lezione precedente, appunti Anno Mille, esercitazioni). Matrice e revisione semantica in ALLINEAMENTO-APPUNTI.md. Aggiornate 8 scene e relativi testi arabi, ampliato il supporto per esiti e scelte bloccate, precisato l'ordinamento causale. Nessuna variazione al modello o alle chiavi del quiz. Aggiunto controllo di copertura delle traduzioni. CI della nuova versione da osservare; rimangono validazione docente, revisione linguistica, prova su telefono fisico, nessuna pubblicazione.
