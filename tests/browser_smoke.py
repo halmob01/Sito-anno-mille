@@ -62,6 +62,7 @@ try:
             page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "decision")
             expect(page.locator(".challenge-card")).to_contain_text("Missione 1 / 5")
+            expect(page.locator(".choice-tradeoff")).to_have_count(2)
             capture("03-decisione")
             page.locator(".choices button:enabled").first.click()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "outcome")
@@ -74,6 +75,9 @@ try:
             for _ in range(25):
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
+                if page.locator(".event-card").count():
+                    expect(page.locator(".choices button")).to_have_count(3)
+                    expect(page.locator(".event-card")).to_contain_text("Notizie dal territorio")
                 if page.locator(".choices button:disabled").count():
                     if not blocked_seen:
                         capture("04-vincolo")
