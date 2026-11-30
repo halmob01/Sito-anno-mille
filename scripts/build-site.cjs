@@ -6,5 +6,5 @@ for(const name of runtime){const source=path.join(root,name);if(!fs.lstatSync(so
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
 for(const name of runtime)fs.copyFileSync(path.join(root,name),path.join(dist,name));
 fs.writeFileSync(path.join(dist,'.nojekyll'),'');
-for(const name of runtime.filter(n=>n.endsWith('.html'))){const html=fs.readFileSync(path.join(dist,name),'utf8');for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){const target=match[1];if(!runtime.includes(target))throw Error('Unexpected reference in '+name+': '+target);}}
+for(const name of runtime.filter(n=>n.endsWith('.html'))){const html=fs.readFileSync(path.join(dist,name),'utf8');for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){const target=match[1];if(!runtime.includes(target)&&target!=="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Cairo:wght@400;600;700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap")throw Error('Unexpected reference in '+name+': '+target);}}
 console.log('Distribution ready: '+runtime.length+' runtime files + .nojekyll; no internal reference material.');

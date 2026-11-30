@@ -27,20 +27,20 @@ function field(x,y,w,h,crop){
  const colors={Frumento:'#f6e7b8',Legumi:'#eef1d8',Maggese:'#d8cbb1'};
  return rect(x,y,w,h,colors[crop],1.3)+(crop==='Frumento'?pStripes(x,y,w,h,5):crop==='Legumi'?Array.from({length:5},(_,i)=>`<path d="M${x+8} ${y+8+i*(h-16)/4}h${w-16}" stroke="#8da36c" stroke-width="2"/>`).join(''):'');
 }
-function markup(model={}){
+function markup(model={},prefix='map'){
  const v=mapState(model), positions=[[264,164],[303,164],[342,164],[381,164],[264,207],[303,207],[342,207],[381,207],[264,250],[303,250],[342,250],[381,250],[420,164],[420,207],[420,250]];
  const cropList=v.fields===3?crops:['Frumento','Maggese'];
  const fields=Array.from({length:v.fields},(_,i)=>field(19+i*(160/v.fields),181,160/v.fields-5,83,cropList[(i+v.year)%v.fields])).join('');
- const buildings=positions.slice(0,v.houses).map(([x,y],i)=>house(x,y,.95,i<v.artisans?'#b88747':RED)).join('');
- const market=v.market?stall(290,110,RED)+stall(321,110,'#d9a93a')+stall(352,110,'#a9b48a')+person(306,140,RED)+person(342,141,'#7a5b45'):'';
+ const buildings=positions.slice(0,v.houses).map(([x,y],i)=>house(x,y,.95,i<v.artisans?'#b88747':RED)+(i<v.artisans?rect(x+5,y+5,9,5,'#d9a93a',.8):'')).join('');
+ const market=v.market?'<rect x="276" y="102" width="124" height="43" rx="5" fill="#d9c6a5" stroke="#9c8b70" stroke-dasharray="3 2"/>'+stall(286,106,RED)+stall(322,106,'#d9a93a')+stall(360,106,'#a9b48a')+person(310,135,RED)+person(348,135,'#7a5b45'):'';
  const trees=[[20,29],[50,41],[15,80],[450,35],[426,61],[460,83],[40,283],[78,286],[452,282]].map(([x,y])=>pTree(x,y)).join('');
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="map-title map-desc" preserveAspectRatio="xMidYMid meet"><title id="map-title">Il territorio del feudo</title><desc id="map-desc">${v.fields} campi, ${v.people} abitanti, ${v.artisans} artigiani, mercato ${v.market?'attivo':'non ancora attivo'}.</desc>
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" preserveAspectRatio="xMidYMid meet"><title id="${prefix}-title">Il territorio del feudo</title><desc id="${prefix}-desc">${v.fields} campi, ${v.people} abitanti, ${v.artisans} artigiani, mercato ${v.market?'attivo':'non ancora attivo'}.</desc>
  <rect width="480" height="320" fill="#e9dfca"/><path d="M0 0H480V82Q360 45 235 74T0 92Z" fill="#d2dfbd"/><path d="M0 135Q106 146 181 119T264 126Q220 187 228 320" fill="none" stroke="#92b3bb" stroke-width="33"/><path d="M0 135Q106 146 181 119T264 126Q220 187 228 320" fill="none" stroke="${WATER}" stroke-width="26"/>
  <path d="M143 111L154 148L204 148L255 141L478 141M254 141L254 280L459 280" stroke="${ROAD}" stroke-width="13" stroke-linejoin="round" fill="none"/>
  <path d="M202 148l45 -7" stroke="${PI_WOOD}" stroke-width="13"/><path d="M202 148l45 -7" stroke="#d6b98c" stroke-width="8"/>
- ${trees}${fields}${castle()}${church(300,60)}
+ <path d="M5 102Q50 95 94 104M12 108Q55 101 90 110M390 89Q435 82 474 90M18 275H176" fill="none" stroke="#b3b995" stroke-width="1.5" stroke-dasharray="4 4"/>${trees}${fields}${castle()}${church(300,60)}${v.market?'<path d="M254 185H459M254 228H459M294 147V279M334 147V279M374 147V279M414 147V279" fill="none" stroke="#d6b98c" stroke-width="5"/>':''}
  ${v.walls?'<rect x="248" y="146" width="211" height="135" rx="8" fill="none" stroke="#172d3b" stroke-width="5" stroke-dasharray="14 3"/>':''}
  ${buildings}${market}${person(91,171,'#7a5b45')}${person(139,274,RED)}
- <g fill="${PI_INK}" font-family="system-ui,sans-serif" font-size="12" font-weight="800" paint-order="stroke" stroke="#e9dfca" stroke-width="3" stroke-linejoin="round"><text x="19" y="174">CAMPI</text><text x="103" y="123">CASTELLO</text><text x="274" y="101">CHIESA</text><text x="267" y="302">${v.artisans?'BORGO ARTIGIANO':'VILLAGGIO'}</text>${v.market?'<text x="284" y="154">MERCATO</text>':''}</g></svg>`;
+ <g fill="${PI_INK}" font-family="Public Sans" font-size="12" font-weight="800" paint-order="stroke" stroke="#e9dfca" stroke-width="3" stroke-linejoin="round"><text x="19" y="174">CAMPI</text><text x="103" y="123">CASTELLO</text><text x="274" y="101">CHIESA</text><text x="267" y="302">${v.artisans?'BORGO ARTIGIANO':'VILLAGGIO'}</text>${v.market?'<text x="286" y="98">MERCATO</text>':''}</g></svg>`;
 }
 return {markup,mapState};});
