@@ -176,3 +176,10 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 #resources .resource b,.turn-committed .turn-moment,.turn-committed .turn-grid>div,.plan-updated .operation-bar>span,.plan-updated .operation-metrics{animation:none!important;transform:none!important;opacity:1!important}
 .operation-board>.btn:not(:disabled):active{transform:none}
 }
+
+.choice-option{display:grid;min-width:0;gap:0;border:1px solid var(--line);background:var(--paper)}
+.choice-option .btn{border-width:0 0 1px;min-height:48px}
+.choice-option:has(.btn[aria-pressed=true]){border-color:var(--red)}
+.choice-option .choice-tradeoff{margin:0;padding:.4rem .65rem}
+.choice-option .choice-blocked{margin:.15rem .65rem .5rem}
+.choice-option .btn:focus-visible{outline-offset:2px;z-index:1}
