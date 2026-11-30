@@ -16,11 +16,16 @@ try:
         for width, height in [(390, 844), (1280, 900)]:
             context = browser.new_context(viewport={"width": width, "height": height})
             page = context.new_page()
+            shots = Path("visual-review")
+            shots.mkdir(exist_ok=True)
+            def capture(name):
+                page.screenshot(path=str(shots / f"{width}-{name}.png"), full_page=True, animations="disabled")
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url + "/index.html")
             expect(page.locator("#map svg")).to_be_visible()
             expect(page.locator("#resources .resource")).to_have_count(4)
+            capture("01-inizio")
             page.locator("#ledger summary").click()
             expect(page.locator("#ledger")).to_have_attribute("open", "")
             page.locator(".arabic-support summary").click()
@@ -36,6 +41,7 @@ try:
             page.get_by_role("button", name="Anno 3", exact=True).click()
             expect(page.locator("#fields .field").first).to_have_attribute("data-crop", "Frumento")
             expect(page.locator("#fields .field").nth(2)).to_have_attribute("data-crop", "Maggese")
+            capture("02-laboratorio")
             page.locator("#need").fill("70")
             expect(page.locator("#balance")).to_contain_text("mancano")
             page.get_by_role("button", name="Prosegui", exact=True).click()
@@ -45,6 +51,7 @@ try:
             page.get_by_role("button", name="Indietro", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
             page.get_by_role("button", name="Prosegui", exact=True).click()
+            capture("03-decisione")
             page.locator(".choices button:enabled").first.click()
             page.locator(".arabic-support summary").click()
             expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
@@ -53,6 +60,8 @@ try:
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
                 if page.locator(".choices button:disabled").count():
+                    if not blocked_seen:
+                        capture("04-vincolo")
                     blocked_seen = True
                     expect(page.locator(".choice-blocked").first).to_contain_text("Non disponibile")
                 choices = page.locator(".choices button:enabled")
@@ -64,11 +73,14 @@ try:
             assert blocked_seen, "Expected at least one unavailable option in prudent trajectory"
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).phase") == "end"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
+            capture("05-finale")
             page.get_by_role("link", name="Attività conclusiva").click()
             expect(page.locator("#quiz input")).to_have_count(3)
+            capture("06-quiz")
             order = page.locator("#quiz input").evaluate_all("(els)=>els.map(e=>e.value)")
             page.locator("#quiz-lang").click()
             expect(page.locator("#quiz")).to_have_attribute("dir", "rtl")
+            capture("07-arabo")
             assert order == page.locator("#quiz input").evaluate_all("(els)=>els.map(e=>e.value)")
             page.locator("#quiz-lang").click()
             correct = page.evaluate("FeudoQuestions[0].correct")
@@ -103,6 +115,7 @@ try:
             classification = page.locator("#laboratori section").nth(1)
             classification.get_by_role("button", name="Mercato", exact=True).first.click()
             expect(classification).to_contain_text("Corretto:")
+            capture("08-laboratori")
             assert not errors, errors
             context.close()
             print(f"PASS Chromium {width}x{height}: game, RTL, saved quiz, scoring, navigation, overflow")
