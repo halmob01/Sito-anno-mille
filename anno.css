@@ -1,1 +1,17 @@
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #146b78;outline-offset:3px}.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.mapwrap svg{width:100%;height:auto;display:block}.choices{display:grid;gap:.65rem}.choices button{width:100%;text-align:start;white-space:normal}.lab{display:grid;gap:.65rem;padding:1rem;background:var(--paper);border:1px solid var(--line)}.fields{display:flex;gap:.3rem}.field{flex:1;padding:.8rem .25rem;text-align:center;border:1px solid var(--ink);font-size:.85rem}.field[data-crop="Maggese"]{background:#d4c6a9}.field[data-crop="Frumento"]{background:#e2c36d}.field[data-crop="Legumi"]{background:#b3ca8d}progress{width:100%;accent-color:var(--red)}textarea{width:100%;min-height:6rem}button{min-height:44px}.controls{display:flex;gap:.6rem;flex-wrap:wrap}
+/* Feudo II — map and resource interface */
+.mapwrap{overflow:hidden;line-height:normal}#map{cursor:default}
+.map-heading{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .75rem;background:var(--ink);color:#fff;font-size:.8rem;font-weight:800;letter-spacing:.04em}
+.map-legend{display:flex;flex-wrap:wrap;gap:.7rem;padding:.55rem .75rem;background:#fff;border-top:1px solid var(--ink);font-size:.77rem}
+.map-legend span:before{content:'';display:inline-block;width:.8rem;height:.8rem;border:1px solid var(--ink);margin-inline-end:.3rem;vertical-align:-.1rem;background:#f6e7b8}
+.map-legend span:nth-child(2):before{background:#eef1d8}.map-legend span:nth-child(3):before{background:#d8cbb1}
+.resources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.resource{border:2px solid var(--ink);padding:.55rem;background:var(--paper);display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.resource span{font-size:.72rem;font-weight:700;overflow-wrap:anywhere}.resource b{font:400 1.65rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.narrative-indices{border:1px solid var(--line);padding:.5rem .7rem}.narrative-indices .hud{margin:.5rem 0}.narrative-indices p{font-size:.8rem}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item;padding:.55rem 0}
+.ledger p{font-size:.9rem;margin:.5rem 0}.ledger small{display:block;color:var(--mute)}
+.choice-preview{font-size:.82rem;color:var(--mute);padding:0 .2rem .4rem}.choices .btn:disabled{opacity:1;color:#52666e;background:#e8eeee;border-color:#bac8c9;cursor:not-allowed}
+.panel h2{scroll-margin-top:1rem}.outcome h3{font-size:1.04rem;line-height:1.4}.panel>p{font-size:1.05rem}
+@media(max-width:52rem){.stage{gap:.9rem}.resources{grid-template-columns:repeat(4,minmax(0,1fr))}.resource{padding:.45rem .3rem}.resource span{font-size:.65rem}.resource b{font-size:1.35rem}.panel{margin:0 4px 4px 0}.map-heading{font-size:.75rem}.map-legend{gap:.5rem}.choices .btn{min-height:48px}}
+@media(max-width:340px){.resources{grid-template-columns:repeat(2,minmax(0,1fr))}}
