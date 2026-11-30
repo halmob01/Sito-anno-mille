@@ -54,3 +54,6 @@ Scaricare il pacchetto della CI, estrarlo e servire la cartella con un server st
 Annotare senza nomi: durata effettiva; punti in cui serve aiuto; alternative bloccate non comprese; confusione fra raccolto e scorte; difficoltà linguistiche; leggibilità su smartphone; capacità di spiegare il perché delle scelte. Revisione docente e confronto completo con gli appunti prima del rilascio definitivo.
 
 Confrontare anche il ricavo netto della fiera (2 monete per sacco meno 3 per il viaggio) con il mercato locale e i costi/ricavi della bottega. Le missioni sono formative, non valutate.
+
+### Eventi e dilemmi
+Prima di scegliere, leggere la notizia e valutare i costi/benefici. Se il gruppo ha scelto la fiera, chiedere se il premio sulle vendite degli utensili giustifica il pedaggio; confrontare con il mercato locale. Discutere la scelta dell'apprendista e quella della riserva comune come alternative intermedie, non risposte giuste o sbagliate. Le nuove alternative richiedono un ulteriore collaudo con studenti e la durata della lezione resta da misurare.

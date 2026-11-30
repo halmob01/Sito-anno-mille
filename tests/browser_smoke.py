@@ -62,18 +62,25 @@ try:
             page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "decision")
             expect(page.locator(".challenge-card")).to_contain_text("Missione 1 / 5")
+            expect(page.locator(".choice-tradeoff")).to_have_count(2)
+            expect(page.locator(".council-voice")).to_have_count(2)
+            expect(page.locator(".scene-context")).not_to_have_attribute("open", "")
             capture("03-decisione")
             page.locator(".choices button:enabled").first.click()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "outcome")
             expect(page.locator(".scene-context")).not_to_have_attribute("open", "")
             expect(page.locator(".outcome-numbers")).to_be_visible()
             expect(page.locator(".turn-results")).to_contain_text("Che cosa è cambiato?")
+            expect(page.locator(".turn-moment").first).to_be_visible()
             page.locator(".arabic-support summary").click()
             expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
             blocked_seen = False
             for _ in range(25):
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
+                if page.locator(".event-card").count():
+                    expect(page.locator(".choices button")).to_have_count(3)
+                    expect(page.locator(".event-card")).to_contain_text("Notizie dal territorio")
                 if page.locator(".choices button:disabled").count():
                     if not blocked_seen:
                         capture("04-vincolo")
@@ -89,6 +96,9 @@ try:
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).phase") == "end"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
             expect(page.locator(".final-maps svg")).to_have_count(2)
+            expect(page.locator(".ending-chronicle")).to_contain_text("Il destino della comunità")
+            page.locator(".ending-chronicle summary").click()
+            expect(page.locator(".ending-chronicle ol li")).to_have_count(5)
             expect(page.locator(".final-resources")).to_contain_text("40 → 44")
             expect(page.locator(".final-resources")).not_to_contain_text("30 →")
             capture("05-finale")
