@@ -1,0 +1,92 @@
+"""Real browser smoke test on an isolated local server, no external traffic."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright, expect
+import json
+
+root = Path(__file__).resolve().parents[1]
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}"
+try:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        for width, height in [(390, 844), (1280, 900)]:
+            context = browser.new_context(viewport={"width": width, "height": height})
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(url + "/index.html")
+            expect(page.locator("#map svg")).to_be_visible()
+            expect(page.locator("#resources .resource")).to_have_count(4)
+            page.locator("#ledger summary").click()
+            expect(page.locator("#ledger")).to_have_attribute("open", "")
+            page.locator(".arabic-support summary").click()
+            expect(page.locator(".arabic-support [dir=rtl]")).to_be_visible()
+            for _ in range(2):
+                page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#year")).to_be_visible()
+            before = page.locator("#fields").inner_text()
+            page.locator("#year").select_option("1")
+            assert before != page.locator("#fields").inner_text()
+            page.locator("#need").fill("70")
+            assert "mancano" in page.locator("#balance").inner_text()
+            page.get_by_role("button", name="Prosegui", exact=True).click()
+            heading = page.locator("#panel h2").inner_text()
+            page.reload()
+            expect(page.locator("#panel h2")).to_have_text(heading)
+            page.get_by_role("button", name="Indietro", exact=True).click()
+            expect(page.locator("#year")).to_be_visible()
+            page.get_by_role("button", name="Prosegui", exact=True).click()
+            for _ in range(25):
+                if page.get_by_role("link", name="Attività conclusiva").count():
+                    break
+                choices = page.locator(".choices button:enabled")
+                if choices.count():
+                    choices.first.click()
+                else:
+                    page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.get_by_role("link", name="Attività conclusiva")).to_be_visible()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).phase") == "end"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
+            page.get_by_role("link", name="Attività conclusiva").click()
+            expect(page.locator("#quiz input")).to_have_count(3)
+            order = page.locator("#quiz input").evaluate_all("(els)=>els.map(e=>e.value)")
+            page.locator("#quiz-lang").click()
+            expect(page.locator("#quiz")).to_have_attribute("dir", "rtl")
+            assert order == page.locator("#quiz input").evaluate_all("(els)=>els.map(e=>e.value)")
+            page.locator("#quiz-lang").click()
+            correct = page.evaluate("FeudoQuestions[0].correct")
+            wrong = (correct + 1) % 3
+            page.locator(f'#quiz input[value="{wrong}"]').check()
+            page.get_by_role("button", name="Controlla", exact=True).click()
+            expect(page.locator("#result")).to_contain_text("Indizio:")
+            page.reload()
+            expect(page.locator("#result")).to_contain_text("Indizio:")
+            assert order == page.locator("#quiz input").evaluate_all("(els)=>els.map(e=>e.value)")
+            page.locator(f'#quiz input[value="{correct}"]').check()
+            page.get_by_role("button", name="Controlla", exact=True).click()
+            expect(page.locator("#result")).to_contain_text("Corretto.")
+            page.get_by_role("button", name="Prosegui", exact=True).click()
+            for i in range(1, 8):
+                if i == 1:
+                    page.get_by_role("button", name="Mostra soluzione", exact=True).click()
+                    expect(page.locator("#result")).to_contain_text("Soluzione:")
+                else:
+                    c = page.evaluate(f"FeudoQuestions[{i}].correct")
+                    page.locator(f'#quiz input[value="{c}"]').check()
+                    page.get_by_role("button", name="Controlla", exact=True).click()
+                page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#result")).to_contain_text("6/8")
+            page.reload()
+            expect(page.locator("#result")).to_contain_text("6/8")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in quiz"
+            assert not errors, errors
+            context.close()
+            print(f"PASS Chromium {width}x{height}: game, RTL, saved quiz, scoring, navigation, overflow")
+        browser.close()
+finally:
+    server.shutdown()
