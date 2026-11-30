@@ -3,7 +3,7 @@
 :root {
   --white: #ffffff; --ink: #172d3b; --red: #146b78; --red-dark: #0d4d5a; --red-pale: #e5f3f2;
   --paper: #f4f8f7; --line: #dce8e8; --mute: #5d7078; --soft: #eaf3f2;
-  --display: 'Alfa Slab One', 'Rockwell', Georgia, serif; --ui: 'Public Sans', system-ui, sans-serif;
+  --display: 'Alfa Slab One'; --ui: 'Public Sans'; --arabic: 'Cairo';
   color-scheme: light;
 }
 * { box-sizing: border-box; }
