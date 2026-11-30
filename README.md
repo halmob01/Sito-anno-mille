@@ -14,8 +14,10 @@ Vedi [progetto didattico](docs/PROGETTO-DIDATTICO.md), [riuso](docs/RIUSO.md), [
 
 ## Attività formative e arabo
 
-Otto quesiti bilingui con opzioni mescolate, feedback graduato, punteggio al primo tentativo non valutativo. Supporto arabo facoltativo per le 13 scene e le alternative; interfaccia gestionale e laboratori restano in italiano. `domande.js` contiene la banca, `ar.js` i testi di supporto. La CI esporta e controlla entrambe le banche con lo script della skill. Traduzione e collaudo con studenti ancora da validare.
+Otto quesiti bilingui con opzioni mescolate, feedback graduato, punteggio al primo tentativo non valutativo. Supporto arabo facoltativo per le 13 scene, le alternative e i loro esiti, i prerequisiti delle scelte bloccate, istruzioni del laboratorio agricolo e glossario. Interfaccia gestionale e laboratori finali restano in italiano. `domande.js` contiene la banca, `ar.js` i testi di supporto. La CI esporta e controlla entrambe le banche con lo script della skill. Traduzione e collaudo con studenti ancora da validare.
 
 ## Uso in aula
 
 [Guida docente](docs/GUIDA-DOCENTE.md) con percorso di 45 minuti, due traiettorie gestionali confrontabili, obiettivi e griglia di osservazione. [Distribuzione controllata](docs/DISTRIBUZIONE.md). Repository privata; nessun deploy pubblico. La CI conserva per 14 giorni il pacchetto del solo sito quando tutti i controlli passano.
+
+[Allineamento agli appunti](docs/ALLINEAMENTO-APPUNTI.md): matrice di copertura delle fonti effettivamente consultate, revisione semantica dei quesiti e limiti della versione pilota.
