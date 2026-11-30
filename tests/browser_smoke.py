@@ -61,11 +61,13 @@ try:
             expect(page.locator("#year")).to_be_visible()
             page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "decision")
+            expect(page.locator(".challenge-card")).to_contain_text("Missione 1 / 5")
             capture("03-decisione")
             page.locator(".choices button:enabled").first.click()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "outcome")
             expect(page.locator(".scene-context")).not_to_have_attribute("open", "")
             expect(page.locator(".outcome-numbers")).to_be_visible()
+            expect(page.locator(".turn-results")).to_contain_text("Che cosa è cambiato?")
             page.locator(".arabic-support summary").click()
             expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
             blocked_seen = False
@@ -160,7 +162,8 @@ try:
                 page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator(".final-resources")).to_contain_text("40 → 50")
             expect(page.locator(".final-resources")).to_contain_text("0 → 2")
-            expect(page.locator(".final-resources")).to_contain_text("0 → 99")
+            expect(page.locator(".final-resources")).to_contain_text("0 → 105")
+            expect(page.get_by_role("button", name="Prova un’altra strategia")).to_be_visible()
             capture("11-finale-investimento")
             assert not errors, errors
             context.close()

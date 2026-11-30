@@ -30,7 +30,7 @@ Valori calcolati dal modello effettivo, non dati storici. Ogni riga è un raccol
 | Attrezzi | 80 | 44 | 0 | 5 | 43 |
 | Mercato locale | 70 | 46 | 0 | 5 | 54 |
 | Bottega | 88 | 48 | 2 | 5 | 81 |
-| Patto | 84 | 50 | 2 | 8 | 99 |
+| Patto | 84 | 50 | 2 | 8 | 105 |
 
 Non chiamare il primo percorso «sbagliato». Sono due combinazioni differenti di decisioni; il confronto non isola l'effetto di una singola scelta. Nel secondo percorso il raccolto finale diminuisce rispetto al precedente perché due abitanti si dedicano all'artigianato. Il prezzo, i tributi fissi, i coefficienti demografici e i costi sono ipotesi. La crescita urbana reale dipende anche da molti altri fattori. Le scelte politiche sono semplificate e non definiscono una legge generale sui comuni medievali.
 
@@ -52,3 +52,5 @@ Scaricare il pacchetto della CI, estrarlo e servire la cartella con un server st
 ## Scheda di osservazione pilota
 
 Annotare senza nomi: durata effettiva; punti in cui serve aiuto; alternative bloccate non comprese; confusione fra raccolto e scorte; difficoltà linguistiche; leggibilità su smartphone; capacità di spiegare il perché delle scelte. Revisione docente e confronto completo con gli appunti prima del rilascio definitivo.
+
+Confrontare anche il ricavo netto della fiera (2 monete per sacco meno 3 per il viaggio) con il mercato locale e i costi/ricavi della bottega. Le missioni sono formative, non valutate.
