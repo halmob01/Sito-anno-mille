@@ -25,6 +25,7 @@ try:
             page.goto(url + "/index.html")
             expect(page.locator("#map svg")).to_be_visible()
             expect(page.locator("#resources .resource")).to_have_count(4)
+            expect(page.locator("#resources .feudo-glyph")).to_have_count(4)
             expect(page.locator("#chapterTrack span")).to_have_count(7)
             expect(page.locator("#chapterTrack [aria-current=step]")).to_have_text("Il feudo")
             expect(page.locator("#panel")).to_have_attribute("data-phase", "narrative")
@@ -72,6 +73,12 @@ try:
             expect(page.locator(".outcome-numbers")).to_be_visible()
             expect(page.locator(".turn-results")).to_contain_text("Che cosa è cambiato?")
             expect(page.locator(".turn-moment").first).to_be_visible()
+            expect(page.locator("#panel")).to_have_class("panel turn-committed")
+            expect(page.locator(".turn-grid [data-change]")).to_have_count(4)
+            expect(page.locator("#resources .resource-delta").first).to_be_visible()
+            page.emulate_media(reduced_motion="reduce")
+            assert page.locator(".turn-grid>div").first.evaluate("(e) => getComputedStyle(e).animationName") == "none"
+            page.emulate_media(reduced_motion="no-preference")
             page.locator(".arabic-support summary").click()
             expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
             blocked_seen = False
@@ -95,6 +102,11 @@ try:
                         operations_seen += 1
                         expect(page.locator('.operation-preview')).to_contain_text('non ancora applicato')
                         expect(page.locator('.operation-bar')).to_be_visible()
+                        expect(page.locator('.operation-preview')).to_have_class('operation-preview plan-updated')
+                        expect(page.locator('.operation-intro .feudo-glyph')).to_be_visible()
+                        page.emulate_media(reduced_motion='reduce')
+                        assert page.locator('.operation-bar>span').first.evaluate('(e) => getComputedStyle(e).animationName') == 'none'
+                        page.emulate_media(reduced_motion='no-preference')
                         expect(page.locator('.choices button[aria-pressed=true]')).to_have_count(1)
                         assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
                         if choices.count() > 1:
