@@ -55,3 +55,22 @@ Riletti i tre DOCX della conversazione (lezione precedente, appunti Anno Mille, 
 ## Rifinitura dopo revisione visuale (PR #8)
 
 Adottati i tre Google Fonts esatti di Mappa del Feudo: Alfa Slab One, Public Sans e Cairo, senza stack fallback espliciti. Richiesta esterna limitata al foglio CSS autorizzato nel build; i font necessitano connessione al servizio Google. La CI verifica l'effettivo caricamento con document.fonts.load, non soltanto il nome dichiarato. Il finale confronta i valori del modello economico e due mappe, con cronologia decisioni; nessun indice astratto confuso con abitanti. Mappa arricchita con mercato, percorsi e marcatori botteghe. Mobile: mappa e bilancio collassabili, dashboard più compatta. Quattro micro-pratiche facoltative con feedback motivato (non valutative); missione e discendenti immaginari di Bodo nelle cinque decisioni. Risultati numerici mostrati dopo la scelta. Quiz con scenario solo quando pertinente, laboratori e scrittura sequenziali, risposta scritta e tappa conservate localmente. Il contenuto e le chiavi degli otto quesiti non sono cambiati; il modello economico è invariato. Restano da verificare la nuova pipeline, gli screenshot, la qualità della traduzione e la prova con studenti. Le micro-pratiche non costituiscono un test di trasferimento autonomo. Il salvataggio dei laboratori conserva la tappa, non i singoli clic.
+
+
+## Collaudo complessivo dopo PR #13 (run 46427422674)
+Commit 5532cdbe5a281df33b9e756a82cafe33eb0bc88b. CI conclusa con successo: sintassi, Node, audit IT/AR, build e Chromium su 390×844 e 1280×900. PR #13 integrata (4537dd44d42ff819b417eab339797820dd0b3564). Ispezionati 28 PNG reali dell'[artifact visuale](https://github.com/halmob01/Sito-anno-mille/actions/runs/46427422674/artifacts/15380424544). Baseline al momento della cattura, in pixel CSS:
+
+| Schermata | Mobile | Desktop |
+|---|---:|---:|
+| Inizio | 1446 | 949 |
+| Laboratorio campi | 1715 | 1420 |
+| Prima decisione | 1263 | 1077 |
+| Vincolo (prima della selezione) | 2017 | 1755 |
+| Granaio (anteprima) | 2514 | 2236 |
+| Mercato (anteprima) | 2566 | 2288 |
+| Bottega (anteprima) | 2621 | 2259 |
+| Finale prudente con cronaca aperta | 2529 | 1848 |
+| Finale investimento | 2126 | 1487 |
+| Quiz | 844 | 900 |
+
+Valutazione: identità visiva coerente fra gioco e attività finale, testo e opzioni distinguibili, mappa leggibile nelle catture; ritmi decisionali ancora appesantiti da pannelli ripetuti e distanza tra scelta, anteprima e conferma. La cattura full-page con elemento sticky non rappresenta una singola viewport. Correzione in branch ux/collaudo-ritmo: due colonne operative desktop, riferimenti IT/AR accorpati (traduzioni mantenute), anteprima raggiunta direttamente su mobile, pulsante Cambia piano con focus restituito alla scelta, compattezza dei riquadri. Test estesi: larghezza a ogni cattura, log altezze, budget mobile <2400 px per le tre operazioni, focus e posizione reciproca desktop. Non sono ancora disponibili esiti e PNG della correzione; il budget è un obiettivo verificato dalla nuova CI, non un risultato misurato. Nessuna modifica alle meccaniche, alle chiavi, alle fonti storiche o alla mappa. Restano prova con studenti, tempo reale di svolgimento, telefono fisico, Safari e revisione madrelingua. Versione pilota, non validazione definitiva.
