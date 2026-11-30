@@ -35,3 +35,11 @@ Corretto il mancato salvataggio del quiz: progressi, tentativi, ordine delle opz
 ## Esito CI ufficiale (run 67)
 
 Node 11/11, auditor IT 8/8 e AR 8/8: 0 errori e 0 avvisi in entrambi. Chromium avviato realmente; primo test fallito all'asserzione di cambio anno nel laboratorio agricolo. Correzione: riferimenti DOM locali, ascolto input/change; verifica esplicita dei singoli campi con attesa Playwright. Nuova CI avviata; esito da registrare. Non attribuire la causa con certezza prima del nuovo test.
+
+## Distribuzione e diagnosi Chromium (run 70)
+
+Il secondo run fallisce perché `select_option("1")` lascia il primo anno (valore 0, etichetta 1). L'argomento posizionale è ambiguo tra etichetta e valore: ora il test seleziona esplicitamente `value="1"` e continua a verificare Maggese e Legumi. Non è ancora dimostrato un bug del laboratorio in uso manuale. PR #6 integrata su richiesta. Il nuovo test serve `dist/` costruita da allowlist di 15 file runtime; l'artefatto CI viene caricato soltanto dopo tutti i test, inclusi gli audit e Chromium. Nessuna pubblicazione automatica; esito del nuovo run da verificare.
+
+## Run 81 e selezione diretta dell'anno
+
+Build della distribuzione riuscita: 15 file runtime + .nojekyll. Node e auditor IT/AR superati; Chromium ancora fermo al valore del menu anno, anche con value esplicito. La causa non è confermata. Sostituito il menu con tre pulsanti Anno 1/2/3 (aria-pressed), aggiornamento sincrono della rotazione e test delle transizioni 1→2→3 tramite click reali. Il controllo non è stato rimosso. Nuovo esito CI da verificare prima del merge. Nessun artifact generato dal run fallito.

@@ -15,4 +15,12 @@ jobs:
       - run: python3 .agents/skills/verifiche-didattiche/scripts/audit_questions.py /tmp/feudo-audit-ar.json
       - run: python3 -m pip install playwright
       - run: python3 -m playwright install --with-deps chromium
+      - run: node scripts/build-site.cjs
       - run: python3 tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feudo-ii-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
