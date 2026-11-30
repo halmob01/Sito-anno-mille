@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Il mondo che abbiamo inventato — Linguaggio e comunità</title>
+  <meta name="description" content="Attività didattica interattiva: linguaggio, convenzioni condivise, comunità e memoria collettiva.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Cairo:wght@400;500;600;700&family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stile.css">
+  <link rel="stylesheet" href="simulazione.css">
+  <link rel="stylesheet" href="comunita.css">
+</head>
+<body>
+  <nav class="lc-language" aria-label="Lingua / اللغة"><button type="button" id="langToggle" aria-label="Cambia lingua / تغيير اللغة" aria-pressed="false">عربي</button></nav>
+  <section id="landing" class="ep-landing" aria-label="Introduzione all'attività">
+    <header class="ep-mast">
+      <div class="ep-brand">LINGUAGGIO / COMUNITÀ</div>
+      <span class="ep-kicker">Italiano · Lezione interattiva</span>
+    </header>
+    <div>
+      <p class="ep-kicker">Un esperimento sulle storie che ci tengono insieme</p>
+      <h1 class="ep-display">IL MONDO CHE ABBIAMO INVENTATO</h1>
+    </div>
+    <p class="ep-deck">Avevamo studiato che le parole ci permettono di collaborare e di costruire una realtà condivisa. Ora prova a fondare una comunità. Quali decisioni resteranno nella sua memoria?</p>
+    <div class="lc-intro-grid">
+      <div class="lc-cover" id="landingArt" aria-hidden="true"></div>
+      <article class="lc-start">
+        <span class="ep-kicker">Attività 1 · La comunità</span>
+        <h2>TUTTO COMINCIA DA UNA REGOLA</h2>
+        <p>Cinque card di ripasso, quattordici decisioni, esercizi di riflessione e una domanda sulle storie che ci tramandiamo.</p>
+        <button class="btn" type="button" data-action="start">Fonda la tua comunità →</button>
+        <button id="resume" class="btn ghost" type="button" data-action="resume" hidden>Riprendi il percorso →</button>
+      </article>
+    </div>
+    <article class="lc-start lc-next">
+      <span class="ep-kicker">Attività 2 · Le voci dell’epica</span>
+      <h2>CHE COSA DICE UN EROE DEL SUO POPOLO?</h2>
+      <p>Cinque popoli antichi raccontano i loro eroi. Che cosa dicono, in realtà, dei valori di chi li ascoltava?</p>
+      <a class="btn" href="epica.html">Vai all’epica →</a>
+    </article>
+    <p class="ep-story-note">Non c'è una scelta moralmente perfetta. Osserverai le conseguenze sulla fiducia, sulle risorse e sulla coesione della comunità. I valori sono parte della simulazione, non un voto.</p>
+  </section>
+  <main class="app" id="app" hidden>
+    <header class="bar">
+      <div class="ep-app-title">
+        <small>Il potere del linguaggio</small>
+        <b>LA COMUNITÀ</b>
+      </div>
+      <div class="bar-r"><button class="pill" type="button" data-action="menu">← Inizio</button></div>
+    </header>
+    <section class="stage ep-stage" aria-label="Simulatore della comunità">
+      <div class="left">
+        <div class="mapwrap">
+          <div class="ep-map" id="map"></div>
+          <div class="chapter-tag" id="chapterTag">La comunità</div>
+          <div class="turn-tag" id="turnTag">1 / 11</div>
+        </div>
+        <div class="ep-hud" id="hud" aria-label="Indicatori della comunità"></div>
+        <div class="ep-progress" id="progress" aria-label="Avanzamento"></div>
+        <p class="ep-notice">Fiducia, Risorse e Coesione sono indicatori del gioco: non misurano scientificamente una società e non sono un voto.</p>
+      </div>
+      <section class="panel ep-panel" id="panel" aria-label="Situazione e decisioni" aria-live="polite"></section>
+    </section>
+  </main>
+  <div id="prologue" hidden role="dialog" aria-modal="true" aria-label="Card narrative illustrate"></div>
+  <!-- Motore riutilizzabile proveniente da epica-romanzo; dati specifici separati. -->
+  <script src="engine.js"></script>
+  <script src="storia.js"></script>
+  <script src="comunita-map.js"></script>
+  <script src="ar.js"></script>
+  <script src="comunita-app.js"></script>
+</body>
+</html>
