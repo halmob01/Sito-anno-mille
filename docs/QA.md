@@ -125,3 +125,7 @@ PR #19: run 46612912595 superato, merge 8773deebcede480864c9db777a8871c6ad84513d
 
 ### Revisione onomastica
 La CI della prima versione della PR #20 (46613792544) è passata. Su richiesta dell'utente, sostituiti Bodo ed Ermentrude con Anselmo e Berta (coppia esplicitamente immaginaria) e le formule di casata con Gisla, Oberto, Lanfranco, Gualtiero. Aggiornati supporto arabo, missione, dialoghi, documentazione corrente e asserzioni di test; riferimenti storici nei log lasciati come traccia delle versioni precedenti. Nessuna modifica alle regole economiche o alle fonti storiche. Nomi scelti per ambientazione narrativa, non attestazioni verificate. CI della revisione da verificare.
+
+
+## Atlante reattivo
+PR #20, run 46617731939 riuscito, merge faef1514baba234f00184b12e81ea7584ea88640. Mappa passiva: ponte interrotto, campi secchi, merci vendute e produzione effettiva; transizioni finite (0,7–1,2 s) solo dopo decisione confermata. Proiezioni e ricarica non attivano animazioni, confronto finale statico, rispetto del movimento ridotto. Obiettivo formativo: leggere sul territorio effetti di scelte/imprevisti. Nessuna modifica alle regole, quiz o classifica; geometria simbolica. Test mirati e browser estesi; CI e resa visiva fisica da verificare.
