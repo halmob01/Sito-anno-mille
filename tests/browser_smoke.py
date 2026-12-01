@@ -69,6 +69,8 @@ try:
             expect(page.locator(".challenge-card")).to_contain_text("Missione 1 / 5")
             expect(page.locator(".choice-tradeoff")).to_have_count(2)
             expect(page.locator(".council-voice")).to_have_count(2)
+            expect(page.locator(".council [data-character=field]")).to_have_count(1)
+            expect(page.locator(".council summary")).to_contain_text("Gisla")
             expect(page.locator(".scene-context")).not_to_have_attribute("open", "")
             capture("03-decisione")
             page.locator(".choices button:enabled").first.click()
@@ -77,6 +79,7 @@ try:
             expect(page.locator(".outcome-numbers")).to_be_visible()
             expect(page.locator(".turn-results")).to_contain_text("Che cosa è cambiato?")
             expect(page.locator(".turn-moment").first).to_be_visible()
+            expect(page.locator(".character-reaction")).to_contain_text("Gisla")
             expect(page.locator("#panel")).to_have_class("panel turn-committed")
             expect(page.locator(".turn-grid [data-change]")).to_have_count(4)
             expect(page.locator("#resources .resource-delta").first).to_be_visible()
@@ -142,6 +145,8 @@ try:
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "horizontal overflow in game"
             expect(page.locator(".final-maps svg")).to_have_count(2)
             expect(page.locator(".ending-chronicle")).to_contain_text("Il destino della comunità")
+            expect(page.locator(".legacy-panel")).to_contain_text("Traguardi della comunità")
+            expect(page.get_by_role("button", name="Riprova con gli stessi imprevisti")).to_be_visible()
             page.locator(".ending-chronicle summary").click()
             expect(page.locator(".ending-chronicle ol li")).to_have_count(5)
             expect(page.locator(".final-resources")).to_contain_text("40 → 44")
@@ -222,7 +227,14 @@ try:
             expect(page.locator(".final-resources")).to_contain_text("0 → 2")
             expect(page.locator(".final-resources")).to_contain_text("0 → 89")
             expect(page.get_by_role("button", name="Prova un’altra strategia")).to_be_visible()
+            expect(page.locator('.legacy-item[data-achievement=food]')).to_be_visible()
+            expect(page.locator('.legacy-item[data-achievement=craft]')).to_be_visible()
+            expect(page.locator('.legacy-item[data-achievement=rights]')).to_have_count(0)
             capture("11-finale-investimento")
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.get_by_role("button", name="Riprova con gli stessi imprevisti").click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).eventSeed") == 0
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.length") == 0
             # Adjustable allocation is a committed economic decision.
             page.evaluate("localStorage.setItem('feudo-ii-v2',JSON.stringify({...EpicaEngine.newSession(FeudoStory),eventSeed:0}))")
             page.goto(url + "/index.html")
