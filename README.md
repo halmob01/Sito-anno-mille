@@ -61,3 +61,8 @@ Ponte interrotto e campi secchi riflettono le condizioni effettive del modello; 
 
 ### Localizzazione (bozza)
 Preferenza unica `feudo-language` tra gioco e attività finale; fallback alla precedente preferenza del quiz. Cambio lingua senza alterare decisioni, seed, punteggio e ordine delle risposte. Testi delle scene e scelte da `ar.js`, metriche da `pianificazione.js`, voci dalla cronaca. La bozza non va integrata prima della copertura completa di UI, mappa, feedback dinamici, laboratori, classifica studente e verifica RTL; revisione madrelingua necessaria.
+
+
+## Riuso in altri progetti
+
+[Inventario dei componenti riutilizzabili](docs/COMPONENTI-RIUTILIZZABILI.md): API, funzioni, applicazioni, dipendenze e limiti.
