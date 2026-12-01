@@ -112,7 +112,7 @@ try:
                         expect(page.locator('.operation-workspace > .operation-board')).to_have_count(1)
                         expect(page.locator('.decision-references .arabic-support')).to_have_count(1)
                         if width == 390:
-                            expect(page.locator('#reserve-slider') if page.locator('#reserve-slider').is_visible() else page.locator('.operation-preview h4').first).to_be_focused()
+                            expect(page.locator('#reserve-slider') if page.locator('#reserve-slider').is_visible() else page.locator('#workers-slider') if page.locator('#workers-slider').is_visible() else page.locator('.operation-preview h4').first).to_be_focused()
                         if width >= 1200:
                             assert page.locator('.operation-workspace > .operation-board').bounding_box()['x'] > page.locator('.choices').bounding_box()['x']
                         page.get_by_role('button', name='Cambia piano', exact=True).click()
@@ -269,6 +269,21 @@ try:
             expect(page.locator(".operation-preview")).to_contain_text("Viaggio")
             page.get_by_role("button", name="Conferma il piano", exact=True).click()
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).eventSeed") == 4
+            for _ in range(5):
+                if page.get_by_role("button", name=desired[3], exact=True).count():
+                    break
+                page.get_by_role("button", name="Prosegui", exact=True).click()
+            page.get_by_role("button", name=desired[3], exact=True).click()
+            staff = page.locator("#workers-slider")
+            expect(staff).to_be_visible()
+            staff.press("End")
+            expect(staff).to_have_value("6")
+            expect(page.locator(".operation-preview")).to_contain_text("Prossimo raccolto")
+            page.get_by_role("button", name="Conferma il piano", exact=True).click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.at(-1).plan.workers") == 6
+            page.reload()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.at(-1).plan.workers") == 6
+            expect(page.locator("#resources .resource").nth(1).locator("b")).to_have_text("6")
             # Map-only contact sheets derived from reachable economic states.
             page.evaluate("""() => {
                 const steps=[['rotazione','triennale'],['riserve','attrezzi'],['mercato','fiera'],['borgo','borgo'],['comune','patto']];
