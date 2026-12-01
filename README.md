@@ -47,3 +47,6 @@ Ogni nuova partita ha un seme locale casuale salvato con le scelte: notizie, ant
 
 ### Dimensione della bottega
 Nel borgo si possono specializzare da 2 a 6 abitanti (restano le alternative 0 e 1). Servono eccedenze pari a 2n+1 dopo la riserva e due monete per ogni posto oltre il secondo. L'anteprima mostra il raccolto successivo e la produzione possibile con il patto. La previsione non impegna il giocatore a quel patto. Numeri ipotetici, non stime storiche. Vecchi piani senza quantità mantengono due artigiani.
+
+### Consiglio del borgo
+Il patto signorile consente di negoziare un tributo da 4 a 7 sacchi, versando 2 monete per ogni sacco in meno. L'associazione può chiedere un riconoscimento negoziato con almeno 2 artigiani e 5 monete (tributo 5 sacchi). Il granaio comune ha un obiettivo di 8–20 sacchi, limitato dalle risorse. L'anteprima e l'esito distinguono accordo, associazione, riconoscimento e riserva comune. Tutti i coefficienti sono ipotesi ludiche, non condizioni storiche universali. I default mantengono le risorse precedenti.
