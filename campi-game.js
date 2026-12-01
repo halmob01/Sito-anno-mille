@@ -22,7 +22,7 @@ const events=Object.freeze({
  fair:{weather:1,tribute:7,price:2},
  tribute:{weather:.9,tribute:12,price:1}
 });
-function initial(seed=0){if(!E.validSeed(seed))throw Error('Invalid seed');return {seed,model:{...E.initial(seed),coins:8,market:true},history:[],shortage:0};}
+function initial(seed=0){if(!E.validSeed(seed))throw Error('Invalid seed');return {seed,model:{...E.initial(seed),coins:8,stock:10,market:true},history:[],shortage:0};}
 function event(g){const y=g.model.year;if(y>=YEARS)return null;return ['normal',draw(g.seed,1)<.5?'drought':'rain','fair','tribute',draw(g.seed,4)<.5?'drought':'rain',draw(g.seed,5)<.5?'normal':'fair'][y];}
 const costs=Object.freeze({convert:5,tools:5,buy:6,sell:0,safe:0});
 function available(g,id,selected=[]){
