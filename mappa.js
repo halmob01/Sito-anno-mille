@@ -30,7 +30,7 @@ function markup(model={},prefix='map'){
  const v=mapState(model),cropList=v.fields===3?crops:['Frumento','Maggese'];
  const fields=Array.from({length:v.fields},(_,i)=>field(22+i*(219/v.fields),240,219/v.fields-5,98,cropList[(i+v.year)%v.fields])).join('');
  const trees=[[20,50,.95],[43,39,.8],[18,87,.75],[52,81,.64],[212,48,.85],[235,61,.7],[204,84,.72],[564,51,.9],[584,73,.65],[574,107,.7],[24,382,.7],[55,379,.65],[202,382,.7],[236,375,.7],[310,91,.65],[313,53,.65],[300,379,.62],[577,380,.7]].map(([x,y,s],i)=>tree(x,y,s,i%2)).join('');
- const buildings=slots.slice(0,v.houses).map(([x,y],i)=>'<g data-building="'+(i<v.artisans?'workshop':v.market?'urban':'rural')+'">'+house(x,y,.88,i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural',i)+'</g>').join('');
+ const buildings=slots.slice(0,v.houses).map(([x,y],i)=>'<g data-building="'+(i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural')+'">'+house(x,y,.88,i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural',i)+'</g>').join('');
  const marketCount=v.market?(v.route==='none'?1:v.route==='fair'?4:3):0;
  const market=marketCount?'<g data-market="'+v.route+'">'+path('M365 108Q447 95 548 112L548 165Q456 174 365 162Z','#d7c6a6',1,'#b4a184')+Array.from({length:marketCount},(_,i)=>stall(386+i*47,140,.9,[C.roof,C.ochre,'#a16a52',C.green][i])).join('')+person(400,165,.85,C.roof)+person(466,165,.85,C.wood)+(v.route==='fair'?cart(546,175,.8):'')+'</g>':'';
  const tradeRoute=v.route==='fair'?'<g data-trade-route="fair">'+path('M548 184Q576 164 591 139','none',2.4,C.roof)+path('M582 143L592 138L591 149','none',2.4,C.roof)+label(575,127,'FIERA','middle')+'</g>':'';
@@ -52,7 +52,7 @@ function markup(model={},prefix='map'){
  '<g data-landmark="granary" data-stock-level="'+Math.min(3,Math.ceil(v.stock/12))+'">'+granary(181,205,.95,v.stock)+'</g>'+tools+
  wall+buildings+market+tradeRoute+
  person(76,223,.85,C.wood)+person(154,352,.85,C.roof)+(v.market?cart(332,194,.72):'')+
- label(83,142,'CASTELLO')+label(419,94,'CHIESA')+label(177,223,'GRANAIO')+label(23,229,'CAMPI')+
+ label(83,142,'CASTELLO')+label(497,88,'CHIESA')+label(177,223,'GRANAIO')+label(23,229,'CAMPI')+
  (marketCount?label(365,104,v.route==='none'?'SCAMBI':'MERCATO'):'')+
  label(450,382,v.artisans?'BORGO ARTIGIANO':'VILLAGGIO','middle')+
  '</svg>';
