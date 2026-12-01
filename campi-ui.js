@@ -32,6 +32,7 @@ function mount(host,draft,changed){
   const fields=node('div','fields field-game-fields');fields.setAttribute('aria-label',t('Colture del raccolto','محاصيل الموسم'));
   const fieldCount=selected.includes('convert')?3:m.fields;
   fields.dataset.system=String(fieldCount);
+  const farmTitle=node('p','field-game-rotation',(fieldCount===2?t('Rotazione biennale','الدورة الثنائية'):t('Rotazione triennale','الدورة الثلاثية'))+' · '+(12*(fieldCount-1)/fieldCount)+' '+t('ha coltivati su 12','هكتارات مزروعة من أصل ١٢')+(selected.includes('convert')?' · '+t('Piano da confermare','خطة تنتظر التأكيد'):''));host.append(farmTitle);
   for(const crop of A.rotation(fieldCount,done?G.YEARS-1:m.year)){const tile=node('div','field',t(crop,crops[crop]));tile.dataset.crop=crop;tile.append(node('small','',12/fieldCount+' ha'));fields.append(tile);}
   host.append(fields);
   if(game.history.length){const record=game.history.at(-1),l=record.ledger,result=node('div','field-game-result');result.setAttribute('role','status');
