@@ -38,3 +38,6 @@ Pittogrammi SVG locali per risorse e stazioni operative; schede delle scelte con
 
 ### Gestione diretta del grano
 Nei piani di investimento e vendita si può regolare la quantità conservata (slider o pulsanti ±). Il resto viene venduto; l'anteprima, i costi e il salvataggio usano la stessa quantità. I piani storici senza quantità esplicita mantengono i valori precedenti. Il motore narrativo e il quiz non cambiano. Ribilanciamento agricolo e nuovi eventi sono interventi separati.
+
+### Bilanciamento agricolo
+Le nuove partite applicano un costo di riorganizzazione iniziale alla triennale (−30% del raccolto potenziale soltanto nel primo turno); mantenere la biennale offre più scorte immediate e la possibilità di passare alla triennale al turno degli attrezzi con altre cinque monete. I coefficienti sono scelte di game design, non dati storici. Le partite precedenti senza piano di transizione mantengono il comportamento originario.
