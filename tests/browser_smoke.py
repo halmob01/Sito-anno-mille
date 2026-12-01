@@ -227,7 +227,14 @@ try:
             expect(page.locator(".final-resources")).to_contain_text("0 → 2")
             expect(page.locator(".final-resources")).to_contain_text("0 → 89")
             expect(page.get_by_role("button", name="Prova un’altra strategia")).to_be_visible()
+            expect(page.locator('.legacy-item[data-achievement=food]')).to_be_visible()
+            expect(page.locator('.legacy-item[data-achievement=craft]')).to_be_visible()
+            expect(page.locator('.legacy-item[data-achievement=rights]')).to_have_count(0)
             capture("11-finale-investimento")
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.get_by_role("button", name="Riprova con gli stessi imprevisti").click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).eventSeed") == 0
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.length") == 0
             # Adjustable allocation is a committed economic decision.
             page.evaluate("localStorage.setItem('feudo-ii-v2',JSON.stringify({...EpicaEngine.newSession(FeudoStory),eventSeed:0}))")
             page.goto(url + "/index.html")
