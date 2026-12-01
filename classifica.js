@@ -8,7 +8,7 @@ async function request(path,{method='GET',body,token,headers={}}={}){
  const r=await fetch(base+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('Richiesta non riuscita ('+r.status+').');
  if(r.status===204)return null;
- return r.json();
+ const raw=await r.text();return raw?JSON.parse(raw):null;
 }
 const rpc=(name,body)=>request('/rest/v1/rpc/'+name,{method:'POST',body});
 const normalize=code=>String(code).trim().replace(/[-\s]/g,'').toUpperCase();
@@ -23,6 +23,9 @@ const api={game,max,request,normalize,validCode,validAlias,load,store,forget,ran
  check:code=>rpc('classroom_check',{p_code:code,p_game:game}),
  submit:(p,score)=>rpc('classroom_submit',{p_code:p.code,p_game:game,p_player:p.player,p_alias:p.alias,p_score:score}),
  login:(email,password)=>request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}),
+ signup:(email,password)=>request('/auth/v1/signup',{method:'POST',body:{email,password}}),
+ activate:(token,code)=>request('/rest/v1/rpc/classroom_activate_teacher',{method:'POST',token,body:{p_code:code}}),
+ logout:token=>request('/auth/v1/logout',{method:'POST',token}),
  teacher:token=>request('/rest/v1/classroom_teachers?select=user_id',{token}),
  sessions:token=>request('/rest/v1/classroom_sessions?select=id,label,created_at,expires_at,closed_at&game_key=eq.'+game+'&order=created_at.desc',{token}),
  results:(token,id)=>request('/rest/v1/classroom_results?select=pseudonym,score,received_at&session_id=eq.'+encodeURIComponent(id)+'&order=score.desc,pseudonym.asc',{token}),
