@@ -12,6 +12,11 @@ function situation(sceneId,s){const rows=voices[sceneId];if(!rows)return null;re
 function turn(before,after,sceneId){
  const l=after.ledger;if(!l)return null;
  const moments=[];
+ if(l.eventId==='bridge')moments.push({kind:'warning',title:'Un ponte da ricostruire',detail:'La deviazione resta: se mantieni la rotta lontana, il pedaggio finale aumenta di 2 monete.'});
+ if(l.eventId==='drought')moments.push({kind:'warning',title:'La siccità non è finita',detail:'Il prossimo raccolto sarà ancora ridotto del 10% nel modello.'});
+ if(l.carryDrought)moments.push({kind:'neutral',title:'Gli effetti del raccolto precedente',detail:'La siccità ha ridotto anche questo raccolto.'});
+ if(l.eventId==='iron')moments.push({kind:'warning',title:'Materiali più cari',detail:'Nel prossimo turno ogni utensile costerà una moneta in più di materiali.'});
+ if(l.extraMaterial&&l.goods)moments.push({kind:'neutral',title:'Il prezzo del ferro',detail:l.goods+' monete di costo aggiuntivo per i materiali.'});
  if(l.transitionLoss)moments.push({kind:'warning',title:'Riorganizzare i campi ha un costo',detail:'Nel modello il primo raccolto perde '+l.transitionLoss+' sacchi rispetto al potenziale; i turni successivi non hanno questa penalità.'});
  if(l.conversion)moments.push({kind:'positive',title:'La comunità cambia rotazione',detail:'Sono state spese '+l.conversion+' monete aggiuntive per preparare il nuovo sistema: dal prossimo raccolto si adotta la rotazione triennale.'});
  if(l.shortage)moments.push({kind:'warning',title:'Il granaio non basta',detail:'Mancano '+l.shortage+' sacchi per nutrire tutti gli abitanti.'});
@@ -24,6 +29,6 @@ function turn(before,after,sceneId){
  if(!moments.length)moments.push({kind:'neutral',title:'Un raccolto alle spalle',detail:'Restano '+after.stock+' sacchi nelle scorte e '+after.coins+' monete.'});
  return moments;
 }
-function ending(states,decisions){const last=states[states.length-1],initial=states[0];const losses=states.slice(1).filter(s=>s.ledger.shortage>0).length;const title=last.artisans?'Un borgo di mestieri':last.route==='fair'?'Un villaggio sulla via dei mercanti':last.stock>=10?'Una comunità con un granaio solido':'Un villaggio ancora agricolo';const lines=[last.people+' abitanti, rispetto ai '+initial.people+' iniziali.',losses?losses===1?'In un raccolto il cibo non è bastato per tutti.':'In '+losses+' raccolti il cibo non è bastato per tutti.':'In tutti i raccolti il consumo alimentare è stato coperto.',last.artisans?'Il lavoro si è differenziato: '+last.artisans+' abitanti sono artigiani.':'La maggior parte del lavoro resta legata alla terra.',last.route==='fair'?'Il villaggio mantiene contatti con la fiera.':'Gli scambi si concentrano sul territorio vicino.'];return {title,lines,losses};}
+function ending(states,decisions){const last=states[states.length-1],initial=states[0];const losses=states.slice(1).filter(s=>s.ledger.shortage>0).length;const title=last.artisans?'Un borgo di mestieri':last.route==='fair'?'Un villaggio sulla via dei mercanti':last.stock>=10?'Una comunità con un granaio solido':'Un villaggio ancora agricolo';const lines=[last.people+' abitanti, rispetto ai '+initial.people+' iniziali.',losses?losses===1?'In un raccolto il cibo non è bastato per tutti.':'In '+losses+' raccolti il cibo non è bastato per tutti.':'In tutti i raccolti il consumo alimentare è stato coperto.',last.artisans?'Il lavoro si è differenziato: '+last.artisans+' abitanti sono artigiani.':'La maggior parte del lavoro resta legata alla terra.',last.route==='fair'?'Il villaggio mantiene contatti con la fiera.':'Gli scambi si concentrano sul territorio vicino.'];const events=states.slice(1).map(s=>s.ledger.eventId).filter(id=>['bridge','drought','iron'].includes(id));if(events.length)lines.push('Imprevisti affrontati: '+events.map(id=>({bridge:'crollo del ponte',drought:'siccità',iron:'scarsità di ferro'}[id])).join(', ')+'.');return {title,lines,losses};}
 return {situation,turn,ending};
 });
