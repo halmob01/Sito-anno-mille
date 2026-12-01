@@ -264,3 +264,13 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 .council-voice[data-character=field]{border-top-color:#907740}.council-voice[data-character=trade]{border-top-color:#356778}.council-voice[data-character=craft]{border-top-color:#886b57}.council-voice[data-character=lord]{border-top-color:#843f3e}
 .council-voice strong{display:flex;align-items:center}.character-reaction .council-voice{padding:.55rem .7rem}.character-reaction p{margin:.25rem 0 0}.legacy-panel{border:1px solid var(--ink);padding:.75rem;display:grid;gap:.45rem}.legacy-panel h3{font-size:1.1rem}.legacy-panel p{font-size:.85rem;margin:.1rem 0}.legacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.legacy-item{display:grid;grid-template-columns:auto 1fr;gap:.2rem .4rem;align-items:center;border:1px solid var(--line);padding:.45rem;background:var(--paper)}.legacy-item span{color:var(--heraldic);font-size:1.25rem}.legacy-item strong{font-size:.82rem}.legacy-item small{grid-column:1/-1;font-size:.73rem;line-height:1.35}.legacy-panel details summary{min-height:44px;font-size:.8rem}
 @media(max-width:52rem){.council>summary{font-size:.8rem;line-height:1.35}.character-reaction .council-voice strong{font-size:.75rem}}
+
+/* Atlas feedback: only one short animation when a decision is committed. Static on reload and final comparison. */
+#map .map-new-building{animation:map-arrival .7s ease-out both}
+#map .map-shipment{animation:map-delivery 1.15s ease-out both}
+#map .map-workshop-smoke{animation:map-smoke 1.2s ease-out both}
+@keyframes map-arrival{from{opacity:.35}to{opacity:1}}
+@keyframes map-delivery{from{transform:translateX(-22px);opacity:.65}to{transform:translateX(0);opacity:1}}
+@keyframes map-smoke{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.map-changes{margin:0;padding:.4rem .65rem;background:var(--paper);border-top:1px solid var(--ink);font-size:.77rem;line-height:1.35}
+@media(prefers-reduced-motion:reduce){#map .map-new-building,#map .map-shipment,#map .map-workshop-smoke{animation:none!important}}

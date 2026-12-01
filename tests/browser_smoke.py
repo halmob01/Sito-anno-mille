@@ -281,6 +281,14 @@ try:
             expect(page.locator(".operation-preview")).to_contain_text("Viaggio")
             page.get_by_role("button", name="Conferma il piano", exact=True).click()
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).eventSeed") == 4
+            expect(page.locator('#map [data-bridge="closed"]')).to_have_count(1)
+            expect(page.locator('#map .map-shipment')).to_have_count(1)
+            page.emulate_media(reduced_motion="reduce")
+            assert page.locator('#map .map-shipment').evaluate("(el)=>getComputedStyle(el).animationName") == "none"
+            page.emulate_media(reduced_motion="no-preference")
+            page.reload()
+            expect(page.locator('#map [data-bridge="closed"]')).to_have_count(1)
+            expect(page.locator('#map .map-shipment')).to_have_count(0)
             for _ in range(5):
                 if page.get_by_role("button", name=desired[3], exact=True).count():
                     break

@@ -55,3 +55,6 @@ Il patto signorile consente di negoziare un tributo da 4 a 7 sacchi, versando 2 
 I personaggi immaginari Gisla (contadina), Oberto (mercante), Lanfranco (fabbro) e Gualtiero (amministratore del signore) rappresentano i rispettivi ruoli attraverso le generazioni, con dialoghi che dipendono da scorte, investimenti, rotta commerciale e specializzazione. Una reazione segue ogni scelta. Il finale presenta traguardi non competitivi con condizioni ed evidenze, senza punteggio aggiuntivo; è possibile ripartire con lo stesso scenario per confrontare strategie. Economia e classifica immutate.
 
 La coppia iniziale immaginaria è Anselmo e Berta. I nomi sono scelte narrative, non identificazioni di persone documentate. I riferimenti storici originali del primo Feudo non vengono riscritti.
+
+### Atlante reattivo
+Ponte interrotto e campi secchi riflettono le condizioni effettive del modello; carri con merci vendute, produzione artigiana e nuovi edifici hanno brevi animazioni soltanto dopo conferma. Nessuna interazione, animazione continua o effetto economico aggiuntivo; ricarica e mappe finali statiche; rispetto del movimento ridotto. Il ponte e le miniature sono rappresentazioni schematiche.
