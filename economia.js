@@ -35,14 +35,14 @@ function season(s,{weather=1,transitionFactor=1,save=5,sell=false,invest=false,m
  const investment=invest&&coins>=5?5:0;
  const people=shortage?Math.max(1,s.people-Math.ceil(shortage/4)):s.people+(surplus+stock>=10?2:0);
  const recruits=migrate===true?2:migrate||0;
- const artisans=recruits&&s.market&&shortage===0&&surplus>=(recruits===1?3:5)?Math.min(people,s.artisans+recruits):Math.min(people,s.artisans);
+ const artisans=recruits&&s.market&&shortage===0&&surplus>=2*recruits+1?Math.min(people,s.artisans+recruits):Math.min(people,s.artisans);
  return {...s,year:s.year+1,rate:s.rate+(investment?1:0),people,artisans,stock:stock+surplus-sold,coins:coins-investment,ledger:{harvest,transitionLoss:potential-harvest,opening:s.stock,seed:paidSeed,tribute:paidTribute,unpaidSeed:seed-paidSeed,unpaidTribute:tribute-paidTribute,food,shortage,reserve:stock,surplus,sold,investment,fee:paidFee,weather,grainRevenue,goods,materialCost,goodsRevenue}};
 }
 const rules={
  rotazione:{biennale:s=>season({...s,fields:2}),triennale:(s,p)=>season({...s,fields:3},{transitionFactor:p?.transition===true?.7:1})},
  riserve:{riserva:s=>season(s,{save:10}),attrezzi:(s,p)=>season({...s,market:true},{sell:true,invest:true,save:p?.reserve??5}),scambio_misto:(s,p)=>season({...s,market:true},{sell:true,invest:true,save:p?.reserve??15})},
  mercato:{locale:(s,p)=>trade(s,p,'locale'),fiera:(s,p)=>trade(s,p,'fiera'),conserva:s=>trade(s,null,'conserva')},
- borgo:{campagna:s=>specialize(s,0),borgo:s=>specialize(s,2),apprendista:s=>specialize(s,1)},
+ borgo:{campagna:s=>specialize(s,0),borgo:(s,p)=>specialize(s,p?.workers??2),apprendista:s=>specialize(s,1)},
  comune:{patto:s=>govern(s,'patto'),autonomia:s=>govern(s,'autonomia'),riserva_comune:s=>govern(s,'riserva_comune')}
 };
 function allocatable(sceneId,choiceId){return (sceneId==='riserve'&&['attrezzi','scambio_misto'].includes(choiceId))||(sceneId==='mercato'&&['locale','fiera'].includes(choiceId));}
@@ -52,12 +52,18 @@ function assess(s,sceneId,choiceId,plan){
  const limit=baseline.ledger.reserve+baseline.ledger.surplus;
  const transition=sceneId==='rotazione'&&choiceId==='triennale'&&plan?.transition===true&&Object.keys(plan).length===1;
  const allocation=allocatable(sceneId,choiceId)&&plan&&Number.isInteger(plan.reserve)&&plan.reserve>=0&&plan.reserve<=limit&&Object.keys(plan).every(k=>k==='reserve'||k==='convert')&&(plan.convert===undefined||typeof plan.convert==='boolean');
- if(plan!==undefined&&!transition&&!allocation)return {allowed:false,reason:'Piano non valido.',next:baseline};
+ const staffing=sceneId==='borgo'&&choiceId==='borgo'&&plan&&Object.keys(plan).length===1&&Number.isInteger(plan.workers)&&plan.workers>=2&&plan.workers<=6;
+ if(plan!==undefined&&!transition&&!allocation&&!staffing)return {allowed:false,reason:'Piano non valido.',next:baseline};
  let next=plan===undefined?baseline:apply(s,plan);
  if(plan?.convert===true){if(s.fields!==2||sceneId!=='riserve'||!['attrezzi','scambio_misto'].includes(choiceId)||next.ledger.investment!==5||next.coins<5)return {allowed:false,reason:'Per passare alla triennale servono altre 5 monete dopo gli attrezzi.',next};next={...next,fields:3,coins:next.coins-5,ledger:{...next.ledger,conversion:5}};}
  if(sceneId==='riserve'&&['attrezzi','scambio_misto'].includes(choiceId)&&next.ledger.investment!==5)reason='Per acquistare gli attrezzi servono 5 monete, ottenibili anche vendendo le eccedenze di questo raccolto.';
  if(sceneId==='mercato'&&choiceId==='fiera'&&(next.ledger.fee!==conditions(s).travel||next.ledger.sold===0))reason='Per partecipare alla fiera servono eccedenze da vendere e '+conditions(s).travel+' monete per il viaggio.';
- if(sceneId==='borgo'&&choiceId==='borgo'&&next.artisans<=s.artisans)reason='La bottega a tempo pieno richiede un mercato attivo e almeno 5 sacchi eccedenti dopo aver coperto gli obblighi.';
+ if(sceneId==='borgo'&&choiceId==='borgo'){
+ const workers=plan?.workers??2,setup=2*(workers-2);
+ if(next.artisans-s.artisans!==workers)reason='Per '+workers+' artigiani servono mercato attivo e almeno '+(2*workers+1)+' sacchi eccedenti dopo la riserva.';
+ else if(next.coins<setup)reason='Per ampliare la bottega servono '+setup+' monete.';
+ else if(staffing)next={...next,coins:next.coins-setup,ledger:{...next.ledger,setup,workers}};
+ }
  if(sceneId==='borgo'&&choiceId==='apprendista'&&next.artisans<=s.artisans)reason='Per un apprendista servono mercato attivo e almeno 3 sacchi eccedenti dopo gli obblighi.';
  if(sceneId==='comune'&&choiceId==='autonomia'&&s.artisans===0)reason='In questo scenario non si è ancora formato un gruppo di artigiani urbani che possa promuovere l’associazione.';
  return {allowed:!reason,reason,next};
