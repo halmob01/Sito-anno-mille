@@ -255,3 +255,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 .stage.stage-operation .allocation-control input{width:100%;min-width:0}
 .stage.stage-operation .allocation-control output{min-width:0;font-size:.8rem}
 }
+
+/* Political negotiation: hide controls belonging to other agreements. */
+.council-terms [hidden],.grain-allocator label[hidden]{display:none!important}.charter-request{display:flex;align-items:flex-start;gap:.45rem;min-height:44px;font-size:.85rem;line-height:1.35}.charter-request input{flex:none;width:1.15rem;height:1.15rem;accent-color:var(--red)}.political-status{border-inline-start:3px solid var(--heraldic);padding-inline-start:.5rem;font-size:.82rem}
