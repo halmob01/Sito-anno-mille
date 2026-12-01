@@ -24,12 +24,13 @@ const events=Object.freeze({
 });
 function initial(seed=0){if(!E.validSeed(seed))throw Error('Invalid seed');return {seed,model:{...E.initial(seed),coins:8,market:true},history:[],shortage:0};}
 function event(g){const y=g.model.year;if(y>=YEARS)return null;return ['normal',draw(g.seed,1)<.5?'drought':'rain','fair','tribute',draw(g.seed,4)<.5?'drought':'rain',draw(g.seed,5)<.5?'normal':'fair'][y];}
-const costs=Object.freeze({convert:5,tools:5,buy:5,sell:0,safe:0});
+const costs=Object.freeze({convert:5,tools:5,buy:6,sell:0,safe:0});
 function available(g,id,selected=[]){
  if(g.model.year>=YEARS||!ids.includes(id))return false;
  const orders=[...new Set([...selected,id])];
  if(orders.length>2||orders.some(x=>!ids.includes(x))||orders.reduce((sum,x)=>sum+costs[x],0)>g.model.coins)return false;
  if(orders.includes('sell')&&orders.includes('safe'))return false;
+ if(orders.includes('buy')&&(orders.includes('sell')||orders.includes('safe')))return false;
  if(orders.includes('convert')&&g.model.fields!==2)return false;
  if(orders.includes('tools')&&g.model.rate>=12)return false;
  return true;
@@ -37,8 +38,8 @@ function available(g,id,selected=[]){
 function step(g,orders){
  if(!Array.isArray(orders)||orders.length>2||new Set(orders).size!==orders.length||g.model.year>=YEARS||orders.some(id=>!available(g,id,orders)))throw Error('Invalid orders');
  const m=g.model,buy=orders.includes('buy'),convert=orders.includes('convert'),trade=orders.includes('sell')||orders.includes('safe'),tools=orders.includes('tools');
- // Buying grain is a pre-harvest expense; tools are paid only if affordable after sales.
- const purchased=buy?12:0,buyCost=buy?costs.buy:0,conversion=convert?costs.convert:0;
+ // Buying grain and selling grain are mutually exclusive in a harvest. All orders must be affordable before harvest.
+ const purchased=buy?8:0,buyCost=buy?costs.buy:0,conversion=convert?costs.convert:0;
  const e=events[event(g)],next=E.season({...m,fields:convert?3:m.fields,stock:m.stock+purchased,coins:m.coins-buyCost-conversion},{weather:e.weather,tributeDue:e.tribute,price:e.price,transitionFactor:convert?.7:1,sell:trade,save:orders.includes('safe')?20:5,invest:tools});
  const record={year:next.year,event:event(g),orders:[...orders],purchased,buyCost,conversion,fields:next.fields,stock:next.stock,coins:next.coins,people:next.people,rate:next.rate,ledger:{...next.ledger}};
  return {seed:g.seed,model:next,history:[...g.history,record],shortage:g.shortage+next.ledger.shortage};
