@@ -41,3 +41,9 @@ Nei piani di investimento e vendita si può regolare la quantità conservata (sl
 
 ### Bilanciamento agricolo
 Le nuove partite applicano un costo di riorganizzazione iniziale alla triennale (−30% del raccolto potenziale soltanto nel primo turno); mantenere la biennale offre più scorte immediate e la possibilità di passare alla triennale al turno degli attrezzi con altre cinque monete. I coefficienti sono scelte di game design, non dati storici. Le partite precedenti senza piano di transizione mantengono il comportamento originario.
+
+### Imprevisti persistenti
+Ogni nuova partita ha un seme locale casuale salvato con le scelte: notizie, anteprime e bilanci rimangono stabili dopo ricarica e indietro. Nel mercato: maltempo, siccità o ponte crollato; nel borgo: domanda di utensili o carenza di ferro. Gli imprevisti modificano raccolti, viaggi, pedaggi e costi dei materiali. Le partite precedenti senza seme conservano lo scenario originale. Nessun dato del seme viene inviato alla classifica.
+
+### Dimensione della bottega
+Nel borgo si possono specializzare da 2 a 6 abitanti (restano le alternative 0 e 1). Servono eccedenze pari a 2n+1 dopo la riserva e due monete per ogni posto oltre il secondo. L'anteprima mostra il raccolto successivo e la produzione possibile con il patto. La previsione non impegna il giocatore a quel patto. Numeri ipotetici, non stime storiche. Vecchi piani senza quantità mantengono due artigiani.

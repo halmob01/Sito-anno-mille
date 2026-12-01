@@ -102,3 +102,14 @@ Obiettivo formativo: osservare il compromesso tra riserva, liquidità, investime
 
 ## Bilanciamento e correzione mobile (PR #17)
 Run 46607017032: Node 28/28, audit IT/AR e build superati; Chromium fallito sul budget altezza mobile di 2400px. Compattati controlli, metriche, spaziatura e pannelli senza alzare il limite. Modello: triennale con riorganizzazione iniziale, biennale con passaggio tardivo acquistabile. Il vecchio replay resta compatibile tramite piano esplicito; non sono dati storici. Evidenze: confronto raccolto potenziale/effettivo, scorte e liquidità, opportunità di modificare strategia; nessuna valutazione sommativa. Nuovi test verificano il costo iniziale, la conversione e la conservazione di monete. Audit linguistico umano, CI aggiornata e prova aula ancora da svolgere.
+
+
+## Imprevisti persistenti
+PR #17: run 46608770135 concluso con successo, merge 0c45e5e8e1ad49357cc66ace565c4ff1eff88eda. Nuova iterazione: scenari riproducibili tramite seed locale; ponte (+3 costo viaggio, +2 pedaggio finale), siccità (−35% poi −10%), ferro (+1 materiale/utensile). Coefficienti ipotetici, non stime storiche. Obiettivi: distinguere raccolto e scorte, ragionare sui costi di trasporto e di specializzazione, adattare la strategia. Quiz invariato, nessuna scelta sommativa. Test unitari mirati e audit di tutte le traiettorie; smoke browser aggiornato. Limiti: revisione araba umana, prova con studenti e CI della nuova PR non ancora verificate.
+
+Audit JS eseguito: 181790 percorsi completi (sei combinazioni seed, tutte le quantità intere consentite incluse), 0 vicoli ciechi, 0 errori di conservazione; 4/4 test nuovi in harness JS.
+
+
+## Manodopera regolabile
+PR #18: CI 46610452776 fallita per inizializzazione del seed dalla pagina quiz, corretto il test. Modello: 2–6 artigiani, eccedenze 2n+1 dopo riserva, ampliamento 2 monete per posto oltre il secondo. Proiezione dichiarata con patto, usa le stesse regole del modello, inclusa scarsità di ferro. Quiz invariato. Obiettivo: interpretare il compromesso tra specializzazione e produzione di cibo. Test mirati 3/3 nell'harness JS. Limiti: CI/browser, revisione araba umana e aula da verificare.
+Audit JS: 513458 percorsi completi (inclusi tutti i quantitativi consentiti), 0 vicoli ciechi, 0 errori contabili.
