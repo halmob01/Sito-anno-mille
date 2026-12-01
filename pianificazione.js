@@ -7,9 +7,9 @@ const stations={
  borgo:{title:'Organizza il lavoro',instruction:'Decidi quante persone possono passare dai campi alla bottega.',ar:'حدّد عدد الأشخاص الذين يمكنهم الانتقال من الحقول إلى الورشة.'}
 };
 const metric=(label,ar,value)=>({label,ar,value});
-function plan(state,sceneId,choiceId){
+function plan(state,sceneId,choiceId,allocation){
  if(!stations[sceneId])return null;
- const a=E.assess(state,sceneId,choiceId);if(!a.allowed)return {allowed:false,reason:a.reason};
+ const a=E.assess(state,sceneId,choiceId,allocation);if(!a.allowed)return {allowed:false,reason:a.reason};
  const n=a.next,l=n.ledger;
  const grain=[
   metric('Semina','البذور',l.seed),metric('Tributi','الإتاوات',l.tribute),
@@ -20,7 +20,7 @@ function plan(state,sceneId,choiceId){
  if(sceneId==='riserve')values=[metric('Sacchi disponibili','الأكياس المتاحة',l.harvest+l.opening),metric('Scorte finali','المخزون النهائي',n.stock),metric('Attrezzi: costo','تكلفة الأدوات',l.investment),metric('Monete finali','النقود النهائية',n.coins)];
  if(sceneId==='mercato')values=[metric('Sacchi venduti','الأكياس المباعة',l.sold),metric('Ricavi','الإيرادات',l.grainRevenue),metric('Viaggio','السفر',l.fee),metric('Ricavo meno viaggio','الإيرادات بعد السفر',l.grainRevenue-l.fee)];
  if(sceneId==='borgo')values=[metric('Nuovi artigiani','الحرفيون الجدد',n.artisans-state.artisans),metric('Abitanti nei campi¹','السكان في الحقول',n.people-n.artisans),metric('Scorte finali','المخزون النهائي',n.stock),metric('Monete finali','النقود النهائية',n.coins)];
- return {allowed:true,grain,values,shortage:l.shortage,workers:[metric('Campi¹','الحقول',n.people-n.artisans),metric('Bottega','الورشة',n.artisans)],next:n};
+ return {allowed:true,grain,values,shortage:l.shortage,allocation:E.allocatable(sceneId,choiceId)?{reserve:l.reserve,max:l.reserve+l.surplus}:null,workers:[metric('Campi¹','الحقول',n.people-n.artisans),metric('Bottega','الورشة',n.artisans)],next:n};
 }
 return {stations,plan};
 });
