@@ -220,6 +220,29 @@ try:
             expect(page.locator(".final-resources")).to_contain_text("0 → 105")
             expect(page.get_by_role("button", name="Prova un’altra strategia")).to_be_visible()
             capture("11-finale-investimento")
+            # Map-only contact sheets derived from reachable economic states.
+            page.evaluate("""() => {
+                const steps=[['rotazione','triennale'],['riserve','attrezzi'],['mercato','fiera'],['borgo','borgo'],['comune','patto']];
+                const gallery=document.createElement('section');
+                gallery.id='map-review';
+                gallery.style.cssText='max-width:600px;width:100%;margin:auto;display:grid;gap:12px';
+                for(const n of [0,2,3,5]){
+                    const state=FeudoEconomy.replay(steps.slice(0,n).map(([sceneId,choiceId])=>({sceneId,choiceId})));
+                    const figure=document.createElement('figure');
+                    figure.style.cssText='margin:0;width:100%';
+                    const caption=document.createElement('figcaption');
+                    caption.textContent=['Curtis iniziale','Scambi occasionali','Mercato e fiera','Borgo artigiano'][[0,2,3,5].indexOf(n)];
+                    figure.append(caption);
+                    figure.insertAdjacentHTML('beforeend',FeudoMap.markup(state,'review-'+n));
+                    figure.querySelector('svg').style.cssText='width:100%;height:auto;display:block';
+                    gallery.append(figure);
+                }
+                document.querySelector('main').replaceChildren(gallery);
+            }""")
+            expect(page.locator("#map-review svg")).to_have_count(4)
+            expect(page.locator("#map-review [data-trade-route=fair]")).to_have_count(2)
+            expect(page.locator("#map-review [data-building=workshop]")).to_have_count(2)
+            page.locator("#map-review").screenshot(path=str(shots / f"{width}-map-evolution.png"), animations="disabled")
             assert not errors, errors
             context.close()
             print(f"PASS Chromium {width}x{height}: game, RTL, saved quiz, scoring, navigation, overflow")
