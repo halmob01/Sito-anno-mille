@@ -12,6 +12,8 @@ function situation(sceneId,s){const rows=voices[sceneId];if(!rows)return null;re
 function turn(before,after,sceneId){
  const l=after.ledger;if(!l)return null;
  const moments=[];
+ if(l.transitionLoss)moments.push({kind:'warning',title:'Riorganizzare i campi ha un costo',detail:'Nel modello il primo raccolto perde '+l.transitionLoss+' sacchi rispetto al potenziale; i turni successivi non hanno questa penalità.'});
+ if(l.conversion)moments.push({kind:'positive',title:'La comunità cambia rotazione',detail:'Sono state spese '+l.conversion+' monete aggiuntive per preparare il nuovo sistema: dal prossimo raccolto si adotta la rotazione triennale.'});
  if(l.shortage)moments.push({kind:'warning',title:'Il granaio non basta',detail:'Mancano '+l.shortage+' sacchi per nutrire tutti gli abitanti.'});
  else if(before.stock&&l.weather<1)moments.push({kind:'positive',title:'La comunità supera il maltempo',detail:'Il raccolto è ridotto, ma raccolto e scorte coprono il consumo.'});
  if(after.rate>before.rate)moments.push({kind:'positive',title:'Nuovi attrezzi',detail:'Dal prossimo turno la resa ipotetica passa da '+before.rate+' a '+after.rate+' sacchi per ettaro coltivato.'});
