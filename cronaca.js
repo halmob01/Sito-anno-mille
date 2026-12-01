@@ -6,7 +6,7 @@ const voices={
  riserve:[['Custode del granaio','Se vendiamo troppo, al prossimo cattivo raccolto che cosa mangeremo?','أمين المخزن','إذا بعنا كثيرًا، ماذا سنأكل عند ضعف المحصول القادم؟'],['Mercante','Gli attrezzi migliorano il lavoro dei prossimi raccolti.','تاجر','تحسّن الأدوات العمل في المواسم القادمة.']],
  mercato:[['Mercante','Alla fiera pagano di più, ma il viaggio costa.','تاجر','يدفعون أكثر في المعرض، لكن السفر له تكلفة.'],['Contadina','Non dimenticate il grano che servirà alle famiglie.','فلاحة','لا تنسوا الحبوب التي ستحتاج إليها الأسر.']],
  borgo:[['Artigiano','Vorrei dedicarmi alla bottega, ma devo vivere del mio lavoro.','حرفي','أريد التفرغ للورشة، لكن عليّ أن أعيش من عملي.'],['Coltivatrice','Se lasciate i campi, chi si occuperà del raccolto?','فلاحة','إذا تركتم الحقول، فمن سيعتني بالمحصول؟']],
- comune:[['Rappresentante del signore','Il signore vuole conservare le sue entrate.','ممثل السيد','يريد السيد الحفاظ على إيراداته.'],['Abitante del borgo','Vogliamo decidere insieme come proteggere il lavoro e il cibo.','ساكن البلدة','نريد أن نقرر معًا كيف نحمي العمل والغذاء.']]
+ comune:[['Rappresentante del signore','Posso discutere il grano dovuto, ma il signore vuole entrate e accordi rispettati.','ممثل السيد','يمكنني مناقشة الإتاوة بالحبوب، لكن السيد يريد إيرادات واحترام الاتفاقات.'],['Artigiano del borgo','Insieme possiamo acquistare materiali e chiedere diritti. Ma il granaio delle famiglie non deve svuotarsi.','حرفي البلدة','يمكننا شراء المواد معًا وطلب الحقوق، لكن لا ينبغي أن يفرغ مخزن الأسر.']]
 };
 function situation(sceneId,s){const rows=voices[sceneId];if(!rows)return null;return {people:s.people,stock:s.stock,coins:s.coins,voices:rows};}
 function turn(before,after,sceneId){
