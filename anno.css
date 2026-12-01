@@ -225,3 +225,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 .operation-legend>div{font-size:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.operation-actions>.btn:not(:disabled):active{transform:none}}
+
+/* Atlas legend, passive map. */
+.map-legend .legend-workshop:before{background:#c19a50;border-color:#172d3b}
+#map svg,.final-maps svg{shape-rendering:geometricPrecision}
