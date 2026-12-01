@@ -232,3 +232,5 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 
 /* Gestione operativa */
 .grain-allocator[hidden]{display:none!important}.grain-allocator{display:grid;gap:.45rem;padding:.65rem;border:1px solid var(--ink);background:var(--paper)}.grain-allocator label{font-weight:800}.allocation-control{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.allocation-control input{flex:1;min-width:5rem;accent-color:var(--red)}.allocation-control button{min-width:44px}.allocation-control output{font-weight:800;font-variant-numeric:tabular-nums;min-width:5rem}.grain-allocator small{font-size:.78rem}
+
+.council>summary{min-height:44px;padding:.2rem 0}.grain-allocator{scroll-margin-top:1rem}
