@@ -43,22 +43,22 @@ function mount(host,draft,changed){
   if(done){const result=node('div','field-game-finish');const goals=G.goals(game);result.append(node('h4','',Object.values(goals).every(Boolean)?t('Missione compiuta','اكتملت المهمة'):t('Fine della missione','نهاية المهمة')));
    for(const [name,ok] of [[t('Nessuna carenza alimentare','لا نقص في الغذاء'),goals.food],[t('Almeno 15 sacchi','١٥ كيسًا على الأقل'),goals.stock],[t('Almeno 5 monete','٥ عملات على الأقل'),goals.coins]])result.append(node('p','', (ok?'✓ ':'— ')+name));
    result.append(node('p','',t('Sacchi mancanti in totale','مجموع الأكياس الناقصة')+': '+game.shortage));
-   result.append(node('p','',t('Confronta una strategia diversa con gli stessi imprevisti. Quale scelta ha cambiato i raccolti successivi?','قارن استراتيجية أخرى مع الأحداث نفسها. أي قرار غيّر المحاصيل التالية؟')));host.append(result);
+   result.append(node('p','',t('Puoi proseguire con queste risorse oppure riprovare con gli stessi imprevisti.','يمكنك المتابعة بهذه الموارد أو إعادة المحاولة مع الأحداث نفسها.')));host.append(result);
   }else{
    const [it,ar,body,bodyAr]=news[G.event(game)],card=node('div','field-game-news');card.append(node('strong','',t(it,ar)),node('p','',t(body,bodyAr)));host.append(card);
    const count=node('p','field-game-count',t('Ordini scelti','الأوامر المختارة')+': '+selected.length+'/2');host.append(count);
    const list=node('div','field-game-orders');list.setAttribute('role','group');list.setAttribute('aria-label',t('Ordini','الأوامر'));
-   for(const id of G.ids){const [it,ar,detail,detailAr]=labels[id],chosen=selected.includes(id),b=btn('',()=>{selected=chosen?selected.filter(x=>x!==id):[...selected,id];commit();render(id);},'pill field-game-order');b.dataset.order=id;b.setAttribute('aria-pressed',String(chosen));b.disabled=!chosen&&!G.available(game,id,selected);b.append(node('strong','',t(it,ar)),node('small','',t(detail,detailAr)));list.append(b);}
+   for(const id of G.ids){const [it,ar,detail,detailAr]=labels[id],chosen=selected.includes(id),b=btn('',()=>{selected=chosen?selected.filter(x=>x!==id):[...selected,id];if(!commit())render(id);},'pill field-game-order');b.dataset.order=id;b.setAttribute('aria-pressed',String(chosen));b.disabled=!chosen&&!G.available(game,id,selected);b.append(node('strong','',t(it,ar)),node('small','',t(detail,detailAr)));list.append(b);}
    host.append(list);
-   const harvest=btn(t('Raccogli →','احصد ←'),()=>{game=G.step(game,selected);selected=[];commit();render('heading');},'btn field-game-harvest');host.append(harvest);
+   const harvest=btn(t('Raccogli →','احصد ←'),()=>{game=G.step(game,selected);selected=[];if(!commit())render('heading');},'btn field-game-harvest');host.append(harvest);
    host.append(node('small','',t('Se non vendi, conservi tutte le eccedenze. Acquisto e vendita sono alternativi. Gli ordini non sono obbligatori.','إن لم تبع، تحتفظ بكل الفائض. لا يمكن الجمع بين الشراء والبيع. الأوامر اختيارية.')));
   }
   if(game.history.length){const log=node('details','field-game-log'),sum=node('summary','',t('Cronaca dei raccolti','سجل الحصاد'));log.append(sum);for(const r of game.history){log.append(node('p','',t('Anno','السنة')+' '+r.year+' · '+t('Raccolto','المحصول')+' '+r.ledger.harvest+' · '+t('Scorte','المخزون')+' '+r.stock+' · '+t('Monete','العملات')+' '+r.coins+' · '+t('Mancano','النقص')+' '+r.ledger.shortage+' · '+(r.orders.map(id=>t(labels[id][0],labels[id][1])).join(', ')||t('Nessun ordine','لا أوامر'))));}host.append(log);}
-  const reset=btn(t('Ricomincia con gli stessi imprevisti','أعد اللعب مع الأحداث نفسها'),()=>{game=G.initial(game.seed);selected=[];commit();render('heading');});host.append(reset);
-  host.append(node('small','muted',t('Simulazione con coefficienti ipotetici, non dati storici. La prova non cambia la partita principale.','محاكاة بأرقام افتراضية لا بيانات تاريخية. لا تغيّر التجربة اللعبة الرئيسية.')));
+  const reset=btn(t('Ricomincia con gli stessi imprevisti','أعد اللعب مع الأحداث نفسها'),()=>{game=G.initial(game.seed);selected=[];if(!commit())render('heading');});host.append(reset);
+  host.append(node('small','muted',t('Simulazione con coefficienti ipotetici, non dati storici. Le risorse finali saranno trasferite alla partita principale.','محاكاة بأرقام افتراضية لا بيانات تاريخية. ستنتقل الموارد النهائية إلى اللعبة الرئيسية.')));
   if(focus==='heading'){header.tabIndex=-1;header.focus();}else if(focus){host.querySelector('[data-order="'+focus+'"]')?.focus({preventScroll:true});}
  }
- function commit(){changed({game,selected});}
+ function commit(){return changed({game,selected});}
  render();
 }
 root.FeudoFieldUI={mount};
