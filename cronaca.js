@@ -35,7 +35,7 @@ function reaction(before,after,sceneId){
 function achievements(states){
  const last=states[states.length-1],turns=states.slice(1).filter(s=>s.ledger),bad=turns.filter(s=>s.ledger.shortage>0),crisis=turns.filter(s=>s.ledger.weather<1);
  return [
- {id:'food',title:'Famiglie protette',earned:turns.length===5&&bad.length===0,evidence:turns.length-bad.length+' raccolti su '+turns.length+' con cibo sufficiente',ar:'حماية الأسر'},
+ {id:'food',title:'Famiglie protette',earned:turns.length>=5&&turns.length===last.year&&bad.length===0,evidence:turns.length-bad.length+' raccolti su '+turns.length+' con cibo sufficiente',ar:'حماية الأسر'},
  {id:'reserve',title:'Granaio per il futuro',earned:last.stock>=15,evidence:last.stock+' sacchi conservati (obiettivo 15)',ar:'مخزون للمستقبل'},
  {id:'tools',title:'Campi rinnovati',earned:last.rate>states[0].rate,evidence:'Resa di base '+states[0].rate+' → '+last.rate+' sacchi/ha',ar:'تجديد الحقول'},
  {id:'trade',title:'Vie dei mercanti',earned:turns.some(s=>s.route==='fair'&&s.ledger.sold>0),evidence:turns.some(s=>s.route==='fair'&&s.ledger.sold>0)?'Una vendita alla fiera effettuata':'Nessuna vendita alla fiera',ar:'طرق التجار'},

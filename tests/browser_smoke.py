@@ -48,6 +48,26 @@ try:
             expect(page.locator("html")).to_have_attribute("lang", "it")
             for _ in range(2):
                 page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#field-game")).to_be_visible()
+            expect(page.locator("#field-game [data-order=convert]")).to_be_enabled()
+            page.locator("#field-game [data-order=convert]").click()
+            expect(page.locator("#field-game .field-game-fields")).to_have_attribute("data-system", "3")
+            expect(page.locator("#field-game [data-order=tools]")).to_be_disabled()
+            page.locator("#field-game [data-order=sell]").click()
+            expect(page.locator("#field-game .field-game-count")).to_contain_text("2/2")
+            page.locator("#game-lang").click()
+            expect(page.locator("#field-game [data-order=convert]")).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("#field-game [data-order=sell]")).to_have_attribute("aria-pressed", "true")
+            page.locator("#game-lang").click()
+            page.locator("#field-game .field-game-harvest").click()
+            expect(page.locator("#field-game .field-game-head")).to_contain_text("2 / 6")
+            expect(page.locator("#field-game .field-game-result")).to_contain_text("Ultimo raccolto")
+            for _ in range(5):
+                page.locator("#field-game .field-game-harvest").click()
+            expect(page.locator("#field-game .field-game-finish")).to_be_visible()
+            page.locator("#field-game").get_by_role("button", name="Ricomincia con gli stessi imprevisti").click()
+            expect(page.locator("#field-game .field-game-head")).to_contain_text("1 / 6")
+            page.locator(".field-comparison summary").click()
             expect(page.locator("#year")).to_be_visible()
             expect(page.locator("#chapterTrack [aria-current=step]")).to_have_text("I campi")
             page.locator(".prediction").get_by_role("button", name="Triennale", exact=True).click()
@@ -64,13 +84,52 @@ try:
             capture("02-laboratorio")
             page.locator("#need").fill("70")
             expect(page.locator("#balance")).to_contain_text("mancano")
+            expect(page.get_by_role("button", name="Prosegui", exact=True)).to_be_disabled()
+            # New campaign: preserve the first chapter's actual economy.
+            for i, orders in enumerate([["convert","sell"],["buy"],["sell"],["tools","buy"],["tools","buy"],["safe"]]):
+                for order in orders:
+                    page.locator(f"#field-game [data-order={order}]").click()
+                page.locator("#field-game .field-game-harvest").click()
+                if i == 0:
+                    page.reload()
+                    expect(page.locator("#field-game .field-game-head")).to_contain_text("2 / 6")
+                    expect(page.locator("#turnLabel")).to_contain_text("1")
+            expect(page.locator("#field-game .field-game-finish")).to_be_visible()
+            expect(page.get_by_role("button", name="Prosegui", exact=True)).to_be_enabled()
             page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#panel")).to_have_attribute("data-phase", "outcome")
+            expect(page.locator("#turnLabel")).to_contain_text("6")
+            expect(page.locator("#resources .resource").nth(2).locator("b")).to_have_text("20")
+            expect(page.locator("#resources .resource").nth(3).locator("b")).to_have_text("72")
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions[0].plan.harvests.length") == 6
             heading = page.locator("#panel h2").inner_text()
             page.reload()
             expect(page.locator("#panel h2")).to_have_text(heading)
             page.get_by_role("button", name="Indietro", exact=True).click()
-            expect(page.locator("#year")).to_be_visible()
+            expect(page.locator("#field-game .field-game-finish")).to_be_visible()
             page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#turnLabel")).to_contain_text("6")
+            # Exercise all original economic decisions with the carried state.
+            for choice_id in ["attrezzi","fiera","borgo","patto"]:
+                for _ in range(5):
+                    if page.locator(f'.choices [data-choice="{choice_id}"]').count():
+                        break
+                    page.get_by_role("button", name="Prosegui", exact=True).click()
+                page.locator(f'.choices [data-choice="{choice_id}"]').click()
+                page.get_by_role("button", name="Conferma il piano", exact=True).click()
+            for _ in range(5):
+                if page.get_by_role("link", name="Attività conclusiva").count():
+                    break
+                page.get_by_role("button", name="Prosegui", exact=True).click()
+            expect(page.locator("#turnLabel")).to_contain_text("10")
+            expect(page.locator(".ending-chronicle details summary")).to_have_text("Cronaca dei 10 raccolti")
+            expect(page.locator(".ending-chronicle details ol > li")).to_have_count(10)
+            expect(page.locator(".legacy-item[data-achievement=food]")).to_contain_text("10 raccolti su 10")
+            expect(page.locator(".legacy-item[data-achievement=craft]")).to_be_visible()
+            assert not errors, errors
+            # A saved legacy session at the original rotation decision still works.
+            page.evaluate("let s=EpicaEngine.newSession(FeudoStory);for(let i=0;i<3;i++)s=EpicaEngine.advance(FeudoStory,s);localStorage.setItem('feudo-ii-v2',JSON.stringify({...s,eventSeed:0}))")
+            page.reload()
             expect(page.locator("#panel")).to_have_attribute("data-phase", "decision")
             expect(page.locator(".challenge-card")).to_contain_text("Missione 1 / 5")
             expect(page.locator(".choice-tradeoff")).to_have_count(2)
@@ -217,7 +276,7 @@ try:
             assert not errors, errors
             # A second, investment-oriented trajectory, reached by actual game choices.
             page.goto(url + "/index.html")
-            page.evaluate("localStorage.setItem('feudo-ii-v2',JSON.stringify({...EpicaEngine.newSession(FeudoStory),eventSeed:0}))")
+            page.evaluate("let s=EpicaEngine.newSession(FeudoStory);for(let i=0;i<3;i++)s=EpicaEngine.advance(FeudoStory,s);localStorage.setItem('feudo-ii-v2',JSON.stringify({...s,eventSeed:0}))")
             page.goto(url + "/index.html")
             desired = ["Organizza la rotazione triennale", "Scambia una parte con attrezzi agricoli", "Organizza un mercato vicino al villaggio", "Apri una bottega presso il mercato", "Negozia regole e tributi con il signore"]
             for label in desired:
@@ -245,7 +304,7 @@ try:
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).eventSeed") == 0
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.length") == 0
             # Adjustable allocation is a committed economic decision.
-            page.evaluate("localStorage.setItem('feudo-ii-v2',JSON.stringify({...EpicaEngine.newSession(FeudoStory),eventSeed:0}))")
+            page.evaluate("let s=EpicaEngine.newSession(FeudoStory);for(let i=0;i<3;i++)s=EpicaEngine.advance(FeudoStory,s);localStorage.setItem('feudo-ii-v2',JSON.stringify({...s,eventSeed:0}))")
             page.goto(url + "/index.html")
             for label in desired[:2]:
                 for _ in range(5):
@@ -274,7 +333,7 @@ try:
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.at(-1).plan.reserve") == 2
             expect(page.locator("#resources .resource").nth(2).locator("b")).to_have_text("2")
             # A different seeded run: actual news, preview and persistent route cost.
-            page.evaluate("localStorage.setItem('feudo-ii-v2',JSON.stringify({...EpicaEngine.newSession(FeudoStory),eventSeed:4}))")
+            page.evaluate("let s=EpicaEngine.newSession(FeudoStory);for(let i=0;i<3;i++)s=EpicaEngine.advance(FeudoStory,s);localStorage.setItem('feudo-ii-v2',JSON.stringify({...s,eventSeed:4}))")
             page.reload()
             for label in desired[:2]:
                 for _ in range(5):

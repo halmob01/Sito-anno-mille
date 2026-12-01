@@ -61,3 +61,8 @@ Ponte interrotto e campi secchi riflettono le condizioni effettive del modello; 
 
 ### Localizzazione (bozza)
 Preferenza unica `feudo-language` tra gioco e attività finale; fallback alla precedente preferenza del quiz. Cambio lingua senza alterare decisioni, seed, punteggio e ordine delle risposte. Testi delle scene e scelte da `ar.js`, metriche da `pianificazione.js`, voci dalla cronaca. La bozza non va integrata prima della copertura completa di UI, mappa, feedback dinamici, laboratori, classifica studente e verifica RTL; revisione madrelingua necessaria.
+
+
+### Prototipo: sei raccolti
+
+I sei raccolti sono il primo capitolo della campagna: due ordini per anno, meteo, scorte, conversione e investimenti. `economia.js` integra `fieldCampaign` che usa `Agricoltura` e `season` senza duplicare il bilancio; `campi-game.js` è un adapter, `campi-ui.js` è la presentazione. Ordini salvati e replay deterministico; passaggio dello stato reale a riserve, mercato, borgo e Comune. Dieci raccolti complessivi, cinque nei salvataggi legacy. Confronto statico facoltativo, verifica e classifica invariate. [Decisione di riuso e QA](docs/DECISIONE-RIUSO.md). Prototipo da validare con studenti e bilanciare sull'intera campagna.
