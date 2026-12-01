@@ -26,7 +26,7 @@ function plan(state,sceneId,choiceId,allocation){
  forecast={harvest:future.harvest,fieldLoss:baseline.harvest-future.harvest,goods:future.goods,materialCost:future.materialCost,goodsRevenue:future.goodsRevenue,shortage:future.shortage};
  values=[metric('Prossimo raccolto (sacchi)','المحصول القادم',future.harvest),metric('Utensili vendibili','الأدوات القابلة للبيع',future.goods),metric('Costo ampliamento','تكلفة التوسعة',l.setup??0),metric('Monete finali','النقود النهائية',n.coins)];
  }
- if(sceneId==='comune')values=[metric('Tributo in grano','الإتاوة بالحبوب',l.tribute),metric('Costo dell’accordo','تكلفة الاتفاق',l.settlement??0),metric('Scorte finali','المخزون النهائي',n.stock),metric('Monete finali','النقود النهائية',n.coins)];
+ if(sceneId==='comune')values=[metric('Tributo versato (sacchi)','الإتاوة المدفوعة',l.tribute),metric('Costo dell’accordo','تكلفة الاتفاق',l.settlement??0),metric('Scorte finali','المخزون النهائي',n.stock),metric('Monete finali','النقود النهائية',n.coins)];
  return {allowed:true,grain,values,forecast,government:sceneId==='comune'?n.government:null,staffing:sceneId==='borgo'&&choiceId==='borgo'?{workers:n.artisans-state.artisans,min:2,max:6}:null,shortage:l.shortage,allocation:E.allocatable(sceneId,choiceId)?{reserve:l.reserve,max:l.reserve+l.surplus}:null,workers:[metric('Campi¹','الحقول',n.people-n.artisans),metric('Bottega','الورشة',n.artisans)],next:n};
 }
 return {stations,plan};
