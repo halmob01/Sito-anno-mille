@@ -11,9 +11,9 @@ function mapState(model={}){
  const fields=model.fields===3?3:2,year=Math.floor(num(model.year)),town=Math.min(100,10+artisans*12+Math.max(0,people-40)*2);
  const houses=Math.min(15,Math.max(4,4+Math.floor(Math.max(0,people-40)/2)+artisans*2));
  const route=market&&(model.route==='fair'||model.route==='local')?model.route:'none';
- return {people,artisans,market,fields,year,town,houses,stock:num(model.stock),coins:num(model.coins),walls:town>=45,church:true,route,improved:num(model.rate,10)>10};
+ return {people,artisans,market,fields,year,town,houses,stock:num(model.stock),coins:num(model.coins),walls:town>=45,church:true,route,improved:num(model.rate,10)>10,bridgeClosed:model.aftermath==='bridge',dry:model.aftermath==='drought'&&[.65,.9].includes(model.ledger?.weather),sold:num(model.ledger?.sold),goods:num(model.ledger?.goods),government:model.government??null};
 }
-function field(x,y,w,h,crop){
+function field(x,y,w,h,crop,dry=false){
  const colors={Frumento:'#f6e7b8',Legumi:'#eef1d8',Maggese:'#d8cbb1'};
  let detail='';
  for(let i=0;i<5;i++){
@@ -22,15 +22,15 @@ function field(x,y,w,h,crop){
  if(crop==='Legumi')for(let j=0;j<Math.floor(w/11);j++){const xx=x+8+j*10;detail+=path('M'+xx+' '+yy+'l3 -4m-3 4l-3 -4','none',1.25,'#728958');}
  if(crop==='Maggese')detail+=path('M'+(x+9)+' '+yy+'l'+(w-18)+' 2','none',.9,'#b3a68f');
  }
- return '<g data-crop="'+crop+'">'+rect(x,y,w,h,colors[crop],1.3)+detail+'</g>';
+ return '<g data-crop="'+crop+'"'+(dry?' data-dry="true"':'')+'>'+rect(x,y,w,h,dry?'#d9c6a0':colors[crop],1.3)+detail+(dry?path('M'+(x+w*.45)+' '+(y+12)+'l-4 12 6 8 -5 11m5-11 7 3','none',1.3,'#9b7955'):'')+'</g>';
 }
 function label(x,y,t,align='start'){return '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+C.ink+'" font-family="Public Sans" font-size="15" font-weight="800" letter-spacing=".35" paint-order="stroke" stroke="#f0e7d2" stroke-width="4" stroke-linejoin="round">'+t+'</text>';}
 function road(d,width=11){return path(d,'none',width+2,'#b9a98b')+path(d,'none',width,'#dfcfad');}
-function markup(model={},prefix='map'){
- const v=mapState(model),cropList=v.fields===3?crops:['Frumento','Maggese'];
- const fields=Array.from({length:v.fields},(_,i)=>field(22+i*(219/v.fields),240,219/v.fields-5,98,cropList[(i+v.year)%v.fields])).join('');
+function markup(model={},prefix='map',previous=null){
+ const v=mapState(model),old=previous?mapState(previous):null,changed=!!old&&v.year>old.year,cropList=v.fields===3?crops:['Frumento','Maggese'];
+ const fields=Array.from({length:v.fields},(_,i)=>field(22+i*(219/v.fields),240,219/v.fields-5,98,cropList[(i+v.year)%v.fields],v.dry)).join('');
  const trees=[[20,50,.95],[43,39,.8],[18,87,.75],[52,81,.64],[212,48,.85],[235,61,.7],[204,84,.72],[564,51,.9],[584,73,.65],[574,107,.7],[24,382,.7],[55,379,.65],[202,382,.7],[236,375,.7],[310,91,.65],[313,53,.65],[300,379,.62],[577,380,.7]].map(([x,y,s],i)=>tree(x,y,s,i%2)).join('');
- const buildings=slots.slice(0,v.houses).map(([x,y],i)=>'<g data-building="'+(i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural')+'">'+house(x,y,.88,i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural',i)+'</g>').join('');
+ const buildings=slots.slice(0,v.houses).map(([x,y],i)=>{const kind=i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural',before=old&&(i<old.artisans?'workshop':old.market&&i>=4?'urban':'rural'),isNew=changed&&(i>=old.houses||kind!==before);return '<g data-building="'+kind+'"'+(isNew?' class="map-new-building"':'')+'>'+house(x,y,.88,kind,i)+'</g>';}).join('');
  const marketCount=v.market?(v.route==='none'?1:v.route==='fair'?4:3):0;
  const market=marketCount?'<g data-market="'+v.route+'">'+path('M365 108Q447 95 548 112L548 165Q456 174 365 162Z','#d7c6a6',1,'#b4a184')+Array.from({length:marketCount},(_,i)=>stall(386+i*47,140,.9,[C.roof,C.ochre,'#a16a52',C.green][i])).join('')+person(400,165,.85,C.roof)+person(466,165,.85,C.wood)+(v.route==='fair'?cart(546,175,.8):'')+'</g>':'';
  const tradeRoute=v.route==='fair'?'<g data-trade-route="fair">'+path('M548 184Q576 164 591 139','none',2.4,C.roof)+path('M582 143L592 138L591 149','none',2.4,C.roof)+label(575,127,'FIERA','middle')+'</g>':'';
@@ -38,9 +38,10 @@ function markup(model={},prefix='map'){
  const wall=v.walls?'<g data-town-wall="true">'+path('M320 202V183H365M558 183H589V356H320V320M320 265V239','none',7,C.shade)+path('M320 202V183H365M558 183H589V356H320V320M320 265V239','none',2.3,C.ink)+[329,379,429,479,529,579].map(x=>rect(x-3,352,7,9,C.stone,1)).join('')+'</g>':'';
  const street=v.market?road('M322 263H583M322 314H583M375 196V352M480 196V352',6):road('M342 188Q364 207 372 247T406 282',6);
  const water='M270 -20C247 64 319 91 286 164S267 252 278 305S284 371 265 420';
- const bridge='<g data-landmark="bridge">'+path('M245 187L310 187','none',19,C.wood)+path('M245 187L310 187','none',13,'#c7a77a')+Array.from({length:7},(_,i)=>path('M'+(249+i*9)+' 181V193','none',1,'#8e6d4d')).join('')+path('M245 179H310M245 195H310','none',1.5,C.ink)+'</g>';
+ const bridge=v.bridgeClosed?'<g data-landmark="bridge" data-bridge="closed">'+path('M245 187H266M289 187H310','none',17,C.wood)+path('M245 187H266M289 187H310','none',11,'#c7a77a')+path('M265 179l4 14m18-14l-4 14','none',2,C.dark)+path('M269 202l16 16m0-16l-16 16','none',3,'#843f3e')+'</g>':'<g data-landmark="bridge" data-bridge="open">'+path('M245 187L310 187','none',19,C.wood)+path('M245 187L310 187','none',13,'#c7a77a')+Array.from({length:7},(_,i)=>path('M'+(249+i*9)+' 181V193','none',1,'#8e6d4d')).join('')+path('M245 179H310M245 195H310','none',1.5,C.ink)+'</g>';
+ const shipment=v.sold>0&&v.market?'<g data-shipment="grain"'+(changed?' class="map-shipment"':'')+'>'+cart(345,194,.72)+'</g>':'';const production=v.goods>0?'<g data-production="tools">'+slots.slice(0,Math.min(v.artisans,v.goods)).map(([x,y])=>'<g'+(changed?' class="map-workshop-smoke"':'')+'>'+ellipse(x+25,y-33,3,2,'#b8ad99')+ellipse(x+29,y-39,4,2.4,'#c9bfb0')+'</g>').join('')+'</g>':'';
  const tools=v.improved?'<g data-tools="improved">'+path('M143 211l16 -20m-7 -4l13 8m-14 -7l-4 6','none',2.1,C.ink)+path('M160 212l9 -15m-4 -1l9 5','none',1.8,C.wood)+'</g>':'';
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="'+prefix+'-title '+prefix+'-desc" preserveAspectRatio="xMidYMid meet"><title id="'+prefix+'-title">Il territorio del feudo</title><desc id="'+prefix+'-desc">'+v.fields+' campi, '+v.people+' abitanti, '+v.artisans+' artigiani, mercato '+(v.market?'attivo':'non ancora attivo')+', '+(v.route==='fair'?'collegamento alla fiera':v.route==='local'?'scambi locali':'nessuna rete commerciale organizzata')+'. Le miniature sono schematiche.</desc>'+
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="'+prefix+'-title '+prefix+'-desc" preserveAspectRatio="xMidYMid meet"><title id="'+prefix+'-title">Il territorio del feudo</title><desc id="'+prefix+'-desc">'+v.fields+' campi, '+v.people+' abitanti, '+v.artisans+' artigiani, mercato '+(v.market?'attivo':'non ancora attivo')+', '+(v.route==='fair'?'collegamento alla fiera':v.route==='local'?'scambi locali':'nessuna rete commerciale organizzata')+(v.bridgeClosed?'. Ponte interrotto':'')+(v.dry?'. Campi colpiti dalla siccità':'')+(v.goods?'. '+v.goods+' utensili prodotti':'')+'. Le miniature sono schematiche.</desc>'+
  '<rect width="600" height="400" fill="#e9dfca"/>'+
  path('M0 0H600V72Q515 49 455 75T330 56Q185 13 0 108Z','#c9d6ad',0)+path('M0 105Q90 58 168 97T266 112L250 152Q126 134 0 167Z','#d7dcbc',0)+path('M0 349Q104 339 245 355L265 400H0Z','#d4dabc',0)+path('M320 75Q390 14 475 36T600 11V75Q511 72 478 81T320 112Z','#d0dab6',0)+
  path('M9 112Q62 93 98 105M13 120Q57 102 87 111M177 117Q207 109 240 120M14 356Q100 345 239 354M323 82Q364 59 398 62M498 85Q542 73 581 87','none',1.3,'#a6b08d')+
@@ -50,11 +51,12 @@ function markup(model={},prefix='map'){
  '<g data-landmark="castle">'+castle(82,121,.9)+'</g><g data-landmark="church">'+church(430,84,.86)+'</g>'+
  fence(22,231,214)+fields+fence(22,346,214)+
  '<g data-landmark="granary" data-stock-level="'+Math.min(3,Math.ceil(v.stock/12))+'">'+granary(181,205,.95,v.stock)+'</g>'+tools+
- wall+buildings+market+tradeRoute+
- person(76,223,.85,C.wood)+person(154,352,.85,C.roof)+(v.market?cart(332,194,.72):'')+
+ wall+buildings+market+tradeRoute+production+
+ person(76,223,.85,C.wood)+person(154,352,.85,C.roof)+(shipment|| (v.market?cart(332,194,.72):''))+
  label(83,142,'CASTELLO')+label(497,88,'CHIESA')+label(177,223,'GRANAIO')+label(23,229,'CAMPI')+
  (marketCount?label(365,104,v.route==='none'?'SCAMBI':'MERCATO'):'')+
  label(450,382,v.artisans?'BORGO ARTIGIANO':'VILLAGGIO','middle')+
  '</svg>';
 }
-return {markup,mapState};});
+function changes(model,previous){if(!previous||model.year<=previous.year)return [];const v=mapState(model),old=mapState(previous),out=[];if(v.fields!==old.fields)out.push('Nuova rotazione dei campi');if(v.bridgeClosed&&!old.bridgeClosed)out.push('Ponte interrotto');if(v.dry)out.push('Siccità nei campi');if(v.improved&&!old.improved)out.push('Attrezzi migliorati');if(v.artisans>old.artisans)out.push('+'+(v.artisans-old.artisans)+' artigiani');if(v.route!==old.route)out.push(v.route==='fair'?'Collegamento alla fiera':v.route==='local'?'Mercato locale':'Scambi occasionali');if(v.sold)out.push(v.sold+' sacchi venduti');if(v.goods)out.push(v.goods+' utensili venduti');return out;}
+return {markup,mapState,changes};});
