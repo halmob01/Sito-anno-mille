@@ -23,6 +23,7 @@ function turn(before,after,sceneId){
  else if(before.stock&&l.weather<1)moments.push({kind:'positive',title:'La comunità supera il maltempo',detail:'Il raccolto è ridotto, ma raccolto e scorte coprono il consumo.'});
  if(after.rate>before.rate)moments.push({kind:'positive',title:'Nuovi attrezzi',detail:'Dal prossimo turno la resa ipotetica passa da '+before.rate+' a '+after.rate+' sacchi per ettaro coltivato.'});
  if(after.route==='fair'&&before.route!=='fair')moments.push({kind:'positive',title:'Una rete oltre il villaggio',detail:'I contatti della fiera possono aprire nuove opportunità per la bottega.'});
+ if(l.setup)moments.push({kind:'neutral',title:'La bottega si amplia',detail:l.setup+' monete spese per preparare i nuovi posti di lavoro.'});
  if(after.artisans>before.artisans)moments.push({kind:'positive',title:'Nasce un nuovo mestiere',detail:(after.artisans-before.artisans)+' abitanti lasciano il lavoro agricolo a tempo pieno.'});
  if(l.goods)moments.push({kind:'positive',title:'La bottega lavora',detail:l.goods+' utensili venduti; ricavo netto dopo i materiali: '+(l.goodsRevenue-l.materialCost)+' monete, prima di eventuali pedaggi.'});
  if(l.fee)moments.push({kind:'neutral',title:'Un costo da sostenere',detail:l.fee+' monete pagate per viaggio o pedaggio.'});
