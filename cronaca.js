@@ -1,12 +1,12 @@
 /* Fictional voices and model-derived consequences. Independent from DOM and game engine. */
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.FeudoChronicle=api;})(globalThis,function(){
 'use strict';
-// Families recur across generations, not the same people living for centuries.
+// Fictional named voices stand for successive generations in each role, not people living for centuries.
 const families={
- field:['Casa di Alda · famiglie contadine','بيت ألدا · الأسر الفلاحية','A','field'],
- trade:['Casa di Martino · mercanti','بيت مارتينو · التجار','M','trade'],
- craft:['Casa di Pietro · artigiani','بيت بيترو · الحرفيون','P','craft'],
- lord:['La corte · amministratori del signore','الضيعة · وكلاء السيد','C','lord']
+ field:['Gisla · contadina','غيسلا · فلاحة','G','field'],
+ trade:['Oberto · mercante','أوبرتو · تاجر','O','trade'],
+ craft:['Lanfranco · fabbro','لانفرانكو · حدّاد','L','craft'],
+ lord:['Gualtiero · amministratore del signore','غوالتييرو · وكيل السيد','G','lord']
 };
 const voice=(id,it,ar)=>[families[id][0],it,families[id][1],ar];
 function situation(sceneId,s){
