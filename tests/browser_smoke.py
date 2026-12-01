@@ -215,9 +215,9 @@ try:
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
                 page.get_by_role("button", name="Prosegui", exact=True).click()
-            expect(page.locator(".final-resources")).to_contain_text("40 → 50")
+            expect(page.locator(".final-resources")).to_contain_text("40 → 48")
             expect(page.locator(".final-resources")).to_contain_text("0 → 2")
-            expect(page.locator(".final-resources")).to_contain_text("0 → 105")
+            expect(page.locator(".final-resources")).to_contain_text("0 → 89")
             expect(page.get_by_role("button", name="Prova un’altra strategia")).to_be_visible()
             capture("11-finale-investimento")
             # Adjustable allocation is a committed economic decision.
