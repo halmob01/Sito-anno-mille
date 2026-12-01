@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../classifica.js'),qrcode=require('../qrcode.js');
+test('classroom code and alias validation',async()=>{const code=C.randomCode();assert.ok(C.validCode(code));assert.equal(C.normalize('abcd-1234 abcd-1234'),'ABCD1234ABCD1234');assert.match(await C.hashCode(code),/^\\x[0-9a-f]{64}$/);assert.equal(C.validAlias('  '),false);assert.equal(C.validAlias('A'),true);});
+test('local QR encodes the student entry URL',()=>{const q=qrcode(0,'M');q.addData('https://halmob01.github.io/Sito-anno-mille/index.html#classe=ABCD1234ABCD1234');q.make();assert.ok(q.getModuleCount()>=21);assert.match(q.createSvgTag(5,20),/<svg/);});
