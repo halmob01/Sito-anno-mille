@@ -113,3 +113,8 @@ Audit JS eseguito: 181790 percorsi completi (sei combinazioni seed, tutte le qua
 ## Manodopera regolabile
 PR #18: CI 46610452776 fallita per inizializzazione del seed dalla pagina quiz, corretto il test. Modello: 2–6 artigiani, eccedenze 2n+1 dopo riserva, ampliamento 2 monete per posto oltre il secondo. Proiezione dichiarata con patto, usa le stesse regole del modello, inclusa scarsità di ferro. Quiz invariato. Obiettivo: interpretare il compromesso tra specializzazione e produzione di cibo. Test mirati 3/3 nell'harness JS. Limiti: CI/browser, revisione araba umana e aula da verificare.
 Audit JS: 513458 percorsi completi (inclusi tutti i quantitativi consentiti), 0 vicoli ciechi, 0 errori contabili.
+
+
+## Consiglio del borgo
+PR #18: CI 46611192568 superata, merge c27a9f3c7a7b92d32004726f78b6917992cbc7d1. Quarta stazione operativa: negoziazione dei tributi (4–7 sacchi, 2 monete per sacco ridotto), riconoscimento condizionato (2 artigiani e 5 monete), granaio comune (obiettivo 8–20). Obiettivo formativo: distinguere autonomia negoziata, associazione di mestiere e sicurezza alimentare; non implica abolizione della signoria. Evidenza osservabile: confronto tra proiezioni, spiegazione delle condizioni, esito politico separato dalla ricchezza. Quiz e classifica invariati. Coefficienti ipotetici. Verifiche: 4/4 test mirati in harness; audit di traiettorie e nuovi controlli browser. Limiti: CI aggiornata, revisione araba umana e aula da verificare.
+Audit JS: 3842645 percorsi completi (piani impliciti ed espliciti, sei scenari), 0 vicoli ciechi, 0 errori contabili.
