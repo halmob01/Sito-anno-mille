@@ -202,6 +202,7 @@ try:
             capture("10-risposta")
             assert not errors, errors
             # A second, investment-oriented trajectory, reached by actual game choices.
+            page.goto(url + "/index.html")
             page.evaluate("localStorage.setItem('feudo-ii-v2',JSON.stringify({...EpicaEngine.newSession(FeudoStory),eventSeed:0}))")
             page.goto(url + "/index.html")
             desired = ["Organizza la rotazione triennale", "Scambia una parte con attrezzi agricoli", "Organizza un mercato vicino al villaggio", "Apri una bottega presso il mercato", "Negozia regole e tributi con il signore"]
