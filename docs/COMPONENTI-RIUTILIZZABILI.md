@@ -1,0 +1,40 @@
+# Inventario dei componenti riutilizzabili — FEUDO II — Dal feudo alla città
+
+Analisi 2026-12-01 del ramo main (istantanea di origine del ramo della PR). Richiesta del docente: inventario di riuso trasversale. Solo documentazione, nessuna modifica a runtime, deploy o dati.
+
+Il gioco pubblico ha mostrato una durata osservata in aula di circa dieci minuti (segnalazione del docente). Il motore narrativo non ha preservato il ciclo gestionale di Feudo I; la ricostruzione deve usare Laika come candidato infrastrutturale e conservare il design del primo Feudo. Non confondere correttezza contabile con divertimento.
+
+## Legenda
+
+P = portabile dopo verifica; E = estrarre/adattare; D = riferimento progettuale o dati; X = non riutilizzare l'implementazione. A = prioritario, B = utile, C = solo se necessario. I riferimenti sono ai sorgenti presenti o, quando dichiarato, alla documentazione; non equivalgono a test eseguiti.
+
+## Componenti
+
+| ID | Sorgente | API/elementi | Funzione | Applicazione | Valutazione e vincoli |
+|---|---|---|---|---|---|
+| A01 | [agricoltura.js](../agricoltura.js) | rotation, harvest, balance | Calcolo puro di rotazione biennale/triennale, resa e bilancio di sacchi | Laboratori storici e simulazione agricola | P/A: coefficienti didattici; mantenere unità, conservazione e test |
+| A02 | [economia.js](../economia.js) | initial, season | Raccolto, semina, tributi, cibo, vendite, scorte, monete, artigianato e crescita | Nucleo contabile agricolo e gestione di filiera | E/A: dipende da agricoltura.js; separare configurazione da regole; non sommare due motori sullo stesso stock |
+| A03 | [economia.js](../economia.js) | assess, replay, allocatable | Vincola scelte e piani, ricostruisce i cinque raccolti dal ledger | Validazione delle azioni, replay e previsioni | E/A: legato agli ID delle cinque scene; verificare piani validi anche se il default non lo è; non riproporre il ciclo lineare |
+| A04 | [economia.js](../economia.js) | conditions, event, validSeed, terms | Imprevisti da seme, effetti persistenti, pedaggi, prezzi e termini politici | Modificatori persistenti e negoziazione | E/B: estrarre eventi e condizioni come dati; sei famiglie di semi, non simulazione generale |
+| A05 | [pianificazione.js](../pianificazione.js) | stations, plan | Chiama assess, espone bilancio, costi, metriche IT/AR e forecast | Anteprima operativa e feedback sul costo opportunità | E/B: dipende da economia e ID scena, non anticipare con certezza eventi ignoti |
+| A06 | [mappa.js](../mappa.js) | mapState, markup, changes | Proietta campi, edifici, merci, siccità, ponte e transizioni SVG | Atlante reattivo di sviluppo urbano | E/B: mappa-asset.js; oggi passiva; separare hotspot accessibili dalla regia |
+| A07 | [mappa-asset.js](../mappa-asset.js) | Primitivi SVG e miniature | Composizione di case, castello, chiesa, granaio, banco e carro | Kit medievale da adattare alla bottega Laika | E/B: controllare scala, epoca, diritti e token; non copiare il renderer |
+| A08 | [cronaca.js](../cronaca.js) | situation, reaction, turn, ending, achievements | Voci legate a stato, cronaca di conseguenze e profili finali | Feedback narrativo, gruppi con interessi e diario | E/B: nomi e soglie specifici; trasformare richieste in azioni vere |
+| A09 | [storia.js](../storia.js) | Scene e scelte | Testi, obiettivi e contenuti medievali | Pack tematico per la nuova versione | D/A: revisionare fonti, mantenere fatti e simulazione distinti |
+| A10 | [engine.js](../engine.js) | EpicaEngine, select, advance, rewind, restore | Scena → esito → scena; validazione e replay narrativo | Racconti a bivi e riflessione | P/C per narrazione; X come core del nuovo gestionale; origine linguaggio-comunita |
+| A11 | [locale.js](../locale.js) | get, set, pick, apply, bind | Preferenza IT/AR persistente e direzione RTL; pulsante compatto | Selettore condiviso tra gioco e verifica | E/A: parametrizzare chiavi, completare traduzioni dinamiche; non confondere selettore con localizzazione completa |
+| A12 | [verifica.js](../verifica.js) | shuffle, validState, save, render | Ordine stabile nel tentativo, feedback progressivo, stato separato e punteggio primo tentativo | Quiz formativi e attività di trasferimento | E/B: domande.js, locale.js e DOM; isolare valutatore, non trasformare punteggio in voto |
+| A13 | [laboratori.js](../laboratori.js) | Ordinamento, classificazione, scritto | Esercizi con progressione locale e riflessione non autocorretta | Compiti formativi diversificati | E/B: separare dati/valutatore/UI, traduzione incompleta |
+| A14 | [classifica.js](../classifica.js) | request, rpc, normalize, validCode, validAlias, randomCode, hashCode | Adattatore Supabase con codice sessione, alias, punteggi e richieste RPC | Classifica di classe con backend separato | E/A: parametrizzare gioco e max; RLS/RPC e migrazioni da verificare, score client non certificato; non copiare progetto, chiavi o endpoint |
+| A15 | [docente.js](../docente.js) | sessions, refresh, showQR, stop | Pannello docente, sessioni, QR, risultati e polling | Ingresso rapido e gestione classi | E/A: classifica.js, DOM, autenticazione e QR; verificare ruolo server e revoca; niente tracking |
+| A16 | [classe-studente.js](../classe-studente.js) | Join/leave e feedback | Adesione alla sessione e alias locale | Modalità studente condivisa | E/B: namespace, consenso e accesso server; non trattare alias come anonimato assoluto |
+| A17 | [scripts/build-site.cjs](../scripts/build-site.cjs) | Whitelist runtime → dist | Distribuzione controllata di file necessari | Pubblicare Pages senza fonti interne | P/A: adattare whitelist; non pubblicare reference/ |
+| A18 | [docs/QA.md](../docs/QA.md) | Test contabili, scenari e browser | Traccia dei controlli tecnici e dei limiti | Protocollo di regressione | D/A: aggiungere test ludici Laika, prova reale e revisione indipendente |
+
+## Adozione
+
+Fonti trasversali: [RIUSO](RIUSO.md), [ECONOMIA](ECONOMIA.md), [QA](QA.md), [Laika](https://github.com/halmob01/laika). La priorità è un prototipo verticale con turni e ordini; riusare i calcoli, non importare la sequenza a cinque scene. Prima di pubblicare: completare localizzazione e test server, separare quiz e gestione, preservare salvataggi precedenti.
+
+## Limiti e manutenzione
+
+Analisi statica di sorgenti e documentazione selezionati; non eseguiti test, browser, partite, verifiche di licenza, sicurezza o servizi remoti. Prima di importare fissare commit, licenze, dipendenze, schema, API e test; preferire moduli canonici condivisi a fork divergenti. Registrare adattamenti ed evidenze nel progetto ricevente. Aggiornare questo inventario quando cambiano le componenti.
