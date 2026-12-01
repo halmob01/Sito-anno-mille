@@ -98,3 +98,7 @@ Mappa 600×400 (rapporto 3:2 invariato), con maggiore profondità, campi recinta
 
 ## Gestione diretta del grano (iterazione 1)
 Obiettivo formativo: osservare il compromesso tra riserva, liquidità, investimento e costo commerciale; non è una domanda a risposta giusta. Opzioni accessibili via slider, tastiera e pulsanti ±. Piano conservato nella cronologia e ripristinato dopo ricarica/indietro; modello precedente senza piano compatibile. Le scelte di non vendita continuano a conservare le eccedenze. Quiz e classifica invariati. Nuovi test unitari su bilanci, vincoli e replay. Audit semantico: quantità didattiche, nessun dato storico nuovo; le traduzioni aggiunte richiedono revisione. Restano collaudo browser e in aula, ribilanciamento della rotazione, eventi persistenti, revisione narrativa e verifica classifica. CI della PR da osservare.
+
+
+## Bilanciamento e correzione mobile (PR #17)
+Run 46607017032: Node 28/28, audit IT/AR e build superati; Chromium fallito sul budget altezza mobile di 2400px. Compattati controlli, metriche, spaziatura e pannelli senza alzare il limite. Modello: triennale con riorganizzazione iniziale, biennale con passaggio tardivo acquistabile. Il vecchio replay resta compatibile tramite piano esplicito; non sono dati storici. Evidenze: confronto raccolto potenziale/effettivo, scorte e liquidità, opportunità di modificare strategia; nessuna valutazione sommativa. Nuovi test verificano il costo iniziale, la conversione e la conservazione di monete. Audit linguistico umano, CI aggiornata e prova aula ancora da svolgere.
