@@ -24,7 +24,7 @@ function mount(host,draft,changed){
  function render(focus){
   host.replaceChildren();
   const m=game.model,done=m.year===G.YEARS;
-  const header=node('div','field-game-head');header.append(node('h3','',t('Sei raccolti','ستة مواسم حصاد')),node('strong','',t('Anno','السنة')+' '+Math.min(m.year+1,G.YEARS)+' / '+G.YEARS));host.append(header);
+  const header=node('div','field-game-head');header.append(node('h3','',t('Sei raccolti','ستة مواسم حصاد')),node('strong','',done?t('Concluso','انتهت')+' · '+G.YEARS+'/'+G.YEARS:t('Anno','السنة')+' '+(m.year+1)+' / '+G.YEARS));host.append(header);
   const p=node('p','field-game-goal',t('Nutri tutti per sei anni. Alla fine: almeno 15 sacchi e 5 monete. Hai due ordini a raccolto.','أطعم الجميع لست سنوات. في النهاية: ١٥ كيسًا و٥ عملات على الأقل. لك أمران في كل حصاد.'));host.append(p);
   const stats=node('div','field-game-stats');
   for(const [name,value] of [[t('Grano','الحبوب'),m.stock],[t('Monete','العملات'),m.coins],[t('Abitanti','السكان'),m.people],[t('Resa per ha','الغلة للهكتار'),m.rate]]){const box=node('div');box.append(node('span','',name),node('b','',String(value)));stats.append(box);}
@@ -52,10 +52,10 @@ function mount(host,draft,changed){
    const harvest=btn(t('Raccogli →','احصد ←'),()=>{game=G.step(game,selected);selected=[];commit();render('heading');},'btn field-game-harvest');host.append(harvest);
    host.append(node('small','',t('Se non vendi, conservi tutte le eccedenze. Acquisto e vendita sono alternativi. Gli ordini non sono obbligatori.','إن لم تبع، تحتفظ بكل الفائض. لا يمكن الجمع بين الشراء والبيع. الأوامر اختيارية.')));
   }
-  if(game.history.length){const log=node('details','field-game-log'),sum=node('summary','',t('Cronaca dei raccolti','سجل الحصاد'));log.append(sum);for(const r of game.history){log.append(node('p','',t('Anno','السنة')+' '+r.year+' · '+t('Raccolto','المحصول')+' '+r.ledger.harvest+' · '+t('Scorte','المخزون')+' '+r.stock+' · '+t('Monete','العملات')+' '+r.coins+' · '+t('Mancano','النقص')+' '+r.ledger.shortage));}host.append(log);}
+  if(game.history.length){const log=node('details','field-game-log'),sum=node('summary','',t('Cronaca dei raccolti','سجل الحصاد'));log.append(sum);for(const r of game.history){log.append(node('p','',t('Anno','السنة')+' '+r.year+' · '+t('Raccolto','المحصول')+' '+r.ledger.harvest+' · '+t('Scorte','المخزون')+' '+r.stock+' · '+t('Monete','العملات')+' '+r.coins+' · '+t('Mancano','النقص')+' '+r.ledger.shortage+' · '+(r.orders.map(id=>t(labels[id][0],labels[id][1])).join(', ')||t('Nessun ordine','لا أوامر'))));}host.append(log);}
   const reset=btn(t('Ricomincia con gli stessi imprevisti','أعد اللعب مع الأحداث نفسها'),()=>{game=G.initial(game.seed);selected=[];commit();render('heading');});host.append(reset);
   host.append(node('small','muted',t('Simulazione con coefficienti ipotetici, non dati storici. La prova non cambia la partita principale.','محاكاة بأرقام افتراضية لا بيانات تاريخية. لا تغيّر التجربة اللعبة الرئيسية.')));
-  if(focus==='heading'){header.tabIndex=-1;header.focus({preventScroll:true});}else if(focus){host.querySelector('[data-order="'+focus+'"]')?.focus({preventScroll:true});}
+  if(focus==='heading'){header.tabIndex=-1;header.focus();}else if(focus){host.querySelector('[data-order="'+focus+'"]')?.focus({preventScroll:true});}
  }
  function commit(){changed({game,selected});}
  render();
