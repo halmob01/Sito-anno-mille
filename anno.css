@@ -229,3 +229,29 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:list-item
 /* Atlas legend, passive map. */
 .map-legend .legend-workshop:before{background:#c19a50;border-color:#172d3b}
 #map svg,.final-maps svg{shape-rendering:geometricPrecision}
+
+/* Gestione operativa */
+.grain-allocator[hidden]{display:none!important}.grain-allocator{display:grid;gap:.45rem;padding:.65rem;border:1px solid var(--ink);background:var(--paper)}.grain-allocator label{font-weight:800}.allocation-control{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.allocation-control input{flex:1;min-width:5rem;accent-color:var(--red)}.allocation-control button{min-width:44px}.allocation-control output{font-weight:800;font-variant-numeric:tabular-nums;min-width:5rem}.grain-allocator small{font-size:.78rem}
+
+.council>summary{min-height:44px;padding:.2rem 0}.grain-allocator{scroll-margin-top:1rem}
+
+/* Keep the operational viewport compact without dropping the existing 2400px QA budget. */
+.council:not([open]){display:block}.council[open]>summary{grid-column:1/-1}
+@media(max-width:52rem){
+.stage.stage-operation #panel{gap:.4rem;padding:.7rem}
+.stage.stage-operation .challenge-card,.stage.stage-operation .event-card{padding:.35rem .5rem;gap:.12rem}
+.stage.stage-operation .challenge-card p,.stage.stage-operation .event-card p{font-size:.84rem;line-height:1.3}
+.stage.stage-operation .choices{gap:.3rem}
+.stage.stage-operation .choice-option .btn{padding:.35rem .5rem;min-height:44px}
+.stage.stage-operation .choice-option .choice-tradeoff{padding:.15rem .4rem}
+.stage.stage-operation .operation-board,.stage.stage-operation .operation-workspace{gap:.4rem}
+.stage.stage-operation .operation-preview{padding:.45rem;gap:.3rem}
+.stage.stage-operation .operation-metrics>div{padding:.25rem;gap:.1rem}
+.stage.stage-operation .operation-metrics strong{font-size:1.15rem}
+.stage.stage-operation .operation-bar{height:1.25rem}
+.stage.stage-operation .operation-route>span:first-child,.stage.stage-operation .operation-route>strong{padding:.25rem}
+.stage.stage-operation .grain-allocator{gap:.15rem;padding:.4rem}
+.stage.stage-operation .allocation-control{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:.25rem}
+.stage.stage-operation .allocation-control input{width:100%;min-width:0}
+.stage.stage-operation .allocation-control output{min-width:0;font-size:.8rem}
+}

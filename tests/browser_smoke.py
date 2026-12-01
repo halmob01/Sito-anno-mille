@@ -110,7 +110,7 @@ try:
                         expect(page.locator('.operation-workspace > .operation-board')).to_have_count(1)
                         expect(page.locator('.decision-references .arabic-support')).to_have_count(1)
                         if width == 390:
-                            expect(page.locator('.operation-preview h4').first).to_be_focused()
+                            expect(page.locator('#reserve-slider') if page.locator('#reserve-slider').is_visible() else page.locator('.operation-preview h4').first).to_be_focused()
                         if width >= 1200:
                             assert page.locator('.operation-workspace > .operation-board').bounding_box()['x'] > page.locator('.choices').bounding_box()['x']
                         page.get_by_role('button', name='Cambia piano', exact=True).click()
@@ -215,11 +215,35 @@ try:
                 if page.get_by_role("link", name="Attività conclusiva").count():
                     break
                 page.get_by_role("button", name="Prosegui", exact=True).click()
-            expect(page.locator(".final-resources")).to_contain_text("40 → 50")
+            expect(page.locator(".final-resources")).to_contain_text("40 → 48")
             expect(page.locator(".final-resources")).to_contain_text("0 → 2")
-            expect(page.locator(".final-resources")).to_contain_text("0 → 105")
+            expect(page.locator(".final-resources")).to_contain_text("0 → 89")
             expect(page.get_by_role("button", name="Prova un’altra strategia")).to_be_visible()
             capture("11-finale-investimento")
+            # Adjustable allocation is a committed economic decision.
+            page.evaluate("localStorage.removeItem('feudo-ii-v2')")
+            page.goto(url + "/index.html")
+            for label in desired[:2]:
+                for _ in range(5):
+                    if page.get_by_role("button", name=label, exact=True).count():
+                        break
+                    page.get_by_role("button", name="Prosegui", exact=True).click()
+                page.get_by_role("button", name=label, exact=True).click()
+            slider = page.locator("#reserve-slider")
+            expect(slider).to_be_visible()
+            before = page.evaluate("localStorage.getItem('feudo-ii-v2')")
+            slider.press("End")
+            expect(page.get_by_role("button", name="Conferma il piano", exact=True)).to_be_disabled()
+            slider.press("Home")
+            slider.press("ArrowRight")
+            slider.press("ArrowRight")
+            expect(slider).to_have_value("2")
+            assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
+            page.get_by_role("button", name="Conferma il piano", exact=True).click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.at(-1).plan.reserve") == 2
+            page.reload()
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.at(-1).plan.reserve") == 2
+            expect(page.locator("#resources .resource").nth(2).locator("b")).to_have_text("2")
             # Map-only contact sheets derived from reachable economic states.
             page.evaluate("""() => {
                 const steps=[['rotazione','triennale'],['riserve','attrezzi'],['mercato','fiera'],['borgo','borgo'],['comune','patto']];
