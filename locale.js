@@ -9,6 +9,6 @@ const get=()=>current;
 const pick=(it,ar)=>current==='ar'?ar:it;
 function apply(doc){doc.documentElement.lang=current;doc.documentElement.dir=current==='ar'?'rtl':'ltr';}
 function set(value){current=normalize(value);try{storage?.setItem(key,current);}catch(_){}return current;}
-function bind(button,doc,onChange){const refresh=()=>{apply(doc);button.textContent=pick('العربية','Italiano');button.lang=pick('ar','it');button.setAttribute('aria-label',pick('Passa alla lingua araba','التبديل إلى الإيطالية'));};refresh();button.addEventListener('click',()=>{set(pick('ar','it'));refresh();onChange?.(current);});return refresh;}
+function bind(button,doc,onChange){const refresh=()=>{apply(doc);button.textContent=pick('AR','IT');button.lang=pick('ar','it');button.setAttribute('aria-label',pick('Passa alla lingua araba','التبديل إلى الإيطالية'));};refresh();button.addEventListener('click',()=>{set(pick('ar','it'));refresh();onChange?.(current);});return refresh;}
 return {get,set,pick,apply,bind,normalize};
 });
