@@ -38,8 +38,14 @@ try:
             capture("01-inizio")
             page.locator("#ledger summary").click()
             expect(page.locator("#ledger")).to_have_attribute("open", "")
-            page.locator(".arabic-support summary").click()
-            expect(page.locator(".arabic-support [dir=rtl]")).to_be_visible()
+            before = page.evaluate("localStorage.getItem('feudo-ii-v2')")
+            page.locator("#game-lang").click()
+            expect(page.locator("html")).to_have_attribute("lang", "ar")
+            expect(page.locator("html")).to_have_attribute("dir", "rtl")
+            expect(page.locator("#panel h2")).to_contain_text("عالم أنسيلمو")
+            assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
+            page.locator("#game-lang").click()
+            expect(page.locator("html")).to_have_attribute("lang", "it")
             for _ in range(2):
                 page.get_by_role("button", name="Prosegui", exact=True).click()
             expect(page.locator("#year")).to_be_visible()
@@ -86,8 +92,11 @@ try:
             page.emulate_media(reduced_motion="reduce")
             assert page.locator(".turn-grid>div").first.evaluate("(e) => getComputedStyle(e).animationName") == "none"
             page.emulate_media(reduced_motion="no-preference")
-            page.locator(".arabic-support summary").click()
-            expect(page.locator(".arabic-support [dir=rtl]")).to_contain_text("تحتفظ الجماعة")
+            before = page.evaluate("localStorage.getItem('feudo-ii-v2')")
+            page.locator("#game-lang").click()
+            expect(page.locator(".outcome")).to_contain_text("تحتفظ الجماعة")
+            assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
+            page.locator("#game-lang").click()
             blocked_seen = False
             operations_seen = 0
             for _ in range(25):
@@ -113,7 +122,7 @@ try:
                         expect(page.locator('.operation-intro .feudo-glyph')).to_be_visible()
                         expect(page.locator('.operation-workspace > .choices')).to_have_count(1)
                         expect(page.locator('.operation-workspace > .operation-board')).to_have_count(1)
-                        expect(page.locator('.decision-references .arabic-support')).to_have_count(1)
+                        expect(page.locator('.decision-references .arabic-support')).to_have_count(0)
                         if width == 390:
                             expect(page.locator('#reserve-slider') if page.locator('#reserve-slider').is_visible() else page.locator('#workers-slider') if page.locator('#workers-slider').is_visible() else page.locator('#terms-slider') if page.locator('#terms-slider').is_visible() else page.locator('#charter-request') if page.locator('#charter-request').is_visible() else page.locator('.operation-preview h4').first).to_be_focused()
                         if width >= 1200:
@@ -253,6 +262,11 @@ try:
             slider.press("ArrowRight")
             slider.press("ArrowRight")
             expect(slider).to_have_value("2")
+            page.locator("#game-lang").click()
+            expect(page.locator("#reserve-slider")).to_have_value("2")
+            expect(page.locator("html")).to_have_attribute("dir", "rtl")
+            page.locator("#game-lang").click()
+            expect(page.locator("#reserve-slider")).to_have_value("2")
             assert page.evaluate("localStorage.getItem('feudo-ii-v2')") == before
             page.get_by_role("button", name="Conferma il piano", exact=True).click()
             assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-v2')).decisions.at(-1).plan.reserve") == 2
