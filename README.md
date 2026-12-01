@@ -58,3 +58,6 @@ La coppia iniziale immaginaria è Anselmo e Berta. I nomi sono scelte narrative,
 
 ### Atlante reattivo
 Ponte interrotto e campi secchi riflettono le condizioni effettive del modello; carri con merci vendute, produzione artigiana e nuovi edifici hanno brevi animazioni soltanto dopo conferma. Nessuna interazione, animazione continua o effetto economico aggiuntivo; ricarica e mappe finali statiche; rispetto del movimento ridotto. Il ponte e le miniature sono rappresentazioni schematiche.
+
+### Localizzazione (bozza)
+Preferenza unica `feudo-language` tra gioco e attività finale; fallback alla precedente preferenza del quiz. Cambio lingua senza alterare decisioni, seed, punteggio e ordine delle risposte. Testi delle scene e scelte da `ar.js`, metriche da `pianificazione.js`, voci dalla cronaca. La bozza non va integrata prima della copertura completa di UI, mappa, feedback dinamici, laboratori, classifica studente e verifica RTL; revisione madrelingua necessaria.
