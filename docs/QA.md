@@ -133,3 +133,5 @@ PR #20, run 46617731939 riuscito, merge faef1514baba234f00184b12e81ea7584ea88640
 
 ## Localizzazione integrale — bozza
 PR #21: CI 46621320359 superata; merge 2f88ce79d2f91aeb3a5bd29caaa2d8b340b85f57. Iniziata preferenza lingua unica, RTL e selettore su gioco e quiz, scene/scelte, voci, metriche, notizie localizzate. **Bloccante per merge:** completare stringhe residue, motivazioni dei vincoli, finali, mappa SVG, laboratori e classifica studente; conservare anche il piano non confermato e i controlli in corso; audit IT/AR e Chromium in entrambe le lingue, revisione madrelingua. Non pubblicare questa bozza come traduzione integrale.
+
+Aggiunti mantenimento in memoria del piano e laboratorio agricolo durante il cambio lingua, aggiornamento capitoli e rimozione del riquadro di supporto. Test mirati del selettore 2/2 (harness), smoke aggiornato per cambio lingua, outcome e slider prima della conferma. La copertura delle stringhe è ancora incompleta: PR draft, nessun merge.
