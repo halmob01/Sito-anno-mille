@@ -1,7 +1,7 @@
 /* Build only explicitly approved runtime files; never copy reference or repository metadata. */
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist');
-const runtime=['index.html','verifica.html','stile.css','simulazione.css','anno.css','engine.js','agricoltura.js','economia.js','storia.js','mappa-asset.js','mappa.js','ar.js','cronaca.js','pianificazione.js','app.js','domande.js','verifica.js','laboratori.js'];
+const runtime=['index.html','verifica.html','stile.css','simulazione.css','anno.css','engine.js','agricoltura.js','economia.js','storia.js','mappa-asset.js','mappa.js','ar.js','cronaca.js','pianificazione.js','app.js','domande.js','verifica.js','laboratori.js','docente.html','classifica.css','classifica.js','classe-studente.js','classifica-quiz.js','docente.js'];
 for(const name of runtime){const source=path.join(root,name);if(!fs.lstatSync(source).isFile())throw Error('Not a regular file: '+name);}
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
 for(const name of runtime)fs.copyFileSync(path.join(root,name),path.join(dist,name));
