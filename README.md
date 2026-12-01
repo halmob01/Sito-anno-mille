@@ -61,3 +61,8 @@ Ponte interrotto e campi secchi riflettono le condizioni effettive del modello; 
 
 ### Localizzazione (bozza)
 Preferenza unica `feudo-language` tra gioco e attività finale; fallback alla precedente preferenza del quiz. Cambio lingua senza alterare decisioni, seed, punteggio e ordine delle risposte. Testi delle scene e scelte da `ar.js`, metriche da `pianificazione.js`, voci dalla cronaca. La bozza non va integrata prima della copertura completa di UI, mappa, feedback dinamici, laboratori, classifica studente e verifica RTL; revisione madrelingua necessaria.
+
+
+### Prototipo: sei raccolti
+
+Il laboratorio dei campi propone una partita di sei raccolti con due ordini per anno, meteo, mercato, scorte, conversione e investimenti. Riusa `Agricoltura` e `FeudoEconomy.season`; i due nuovi moduli separano le regole del laboratorio dalla UI. Confronto statico facoltativo, partita narrativa e classifica invariate. [Decisione di riuso e QA](docs/DECISIONE-RIUSO.md). Prototipo da validare con studenti; stato del laboratorio in memoria.
