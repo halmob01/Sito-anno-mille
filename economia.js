@@ -23,14 +23,18 @@ function season(s,{weather=1,save=5,sell=false,invest=false,migrate=false,fee=0,
 }
 const rules={
  rotazione:{biennale:s=>season({...s,fields:2}),triennale:s=>season({...s,fields:3})},
- riserve:{riserva:s=>season(s,{save:10}),attrezzi:s=>season({...s,market:true},{sell:true,invest:true}),scambio_misto:s=>season({...s,market:true},{sell:true,invest:true,save:15})},
- mercato:{locale:s=>season({...s,market:true,route:'local'},{sell:true,weather:.8}),fiera:s=>season({...s,market:true,route:'fair'},{sell:true,weather:.8,fee:3,price:2}),conserva:s=>season({...s,market:true,route:'local'},{weather:.8,save:15})},
+ riserve:{riserva:s=>season(s,{save:10}),attrezzi:(s,p)=>season({...s,market:true},{sell:true,invest:true,save:p?.reserve??5}),scambio_misto:(s,p)=>season({...s,market:true},{sell:true,invest:true,save:p?.reserve??15})},
+ mercato:{locale:(s,p)=>season({...s,market:true,route:'local'},{sell:true,weather:.8,save:p?.reserve??5}),fiera:(s,p)=>season({...s,market:true,route:'fair'},{sell:true,weather:.8,fee:3,price:2,save:p?.reserve??5}),conserva:s=>season({...s,market:true,route:'local'},{weather:.8,save:15})},
  borgo:{campagna:s=>season(s,{sell:true}),borgo:s=>season(s,{sell:true,migrate:true}),apprendista:s=>season(s,{sell:true,migrate:1})},
  comune:{patto:s=>season(s,{sell:true,save:8,workshop:true,goodsPrice:s.route==='fair'?7:5,fee:s.route==='fair'?2:0}),autonomia:s=>season(s,{sell:true,workshop:true,materialPrice:1,goodsPrice:s.route==='fair'?7:5,fee:s.route==='fair'?4:0}),riserva_comune:s=>season({...s,route:'local'},{sell:true,save:15,workshop:true})}
 };
-function assess(s,sceneId,choiceId){
+function allocatable(sceneId,choiceId){return (sceneId==='riserve'&&['attrezzi','scambio_misto'].includes(choiceId))||(sceneId==='mercato'&&['locale','fiera'].includes(choiceId));}
+function assess(s,sceneId,choiceId,plan){
  const apply=rules[sceneId]?.[choiceId];if(!apply)throw Error('Scelta economica sconosciuta');
- const next=apply(s);let reason='';
+ const baseline=apply(s);let reason='';
+ const limit=baseline.ledger.reserve+baseline.ledger.surplus;
+ if(plan!==undefined&&(!allocatable(sceneId,choiceId)||!plan||!Number.isInteger(plan.reserve)||plan.reserve<0||plan.reserve>limit))return {allowed:false,reason:'Quantità di grano non valida.',next:baseline};
+ const next=plan===undefined?baseline:apply(s,plan);
  if(sceneId==='riserve'&&['attrezzi','scambio_misto'].includes(choiceId)&&next.ledger.investment!==5)reason='Per acquistare gli attrezzi servono 5 monete, ottenibili anche vendendo le eccedenze di questo raccolto.';
  if(sceneId==='mercato'&&choiceId==='fiera'&&(next.ledger.fee!==3||next.ledger.sold===0))reason='Per partecipare alla fiera servono eccedenze da vendere e 3 monete per il viaggio.';
  if(sceneId==='borgo'&&choiceId==='borgo'&&next.artisans<=s.artisans)reason='La bottega a tempo pieno richiede un mercato attivo e almeno 5 sacchi eccedenti dopo aver coperto gli obblighi.';
@@ -39,5 +43,5 @@ function assess(s,sceneId,choiceId){
  return {allowed:!reason,reason,next};
 }
 function event(s,sceneId){if(sceneId==='riserve')return 'offer';if(sceneId==='mercato')return 'harvest';if(sceneId==='borgo')return s.route==='fair'?'order':'local_demand';if(sceneId==='comune')return s.route==='fair'?'toll':'winter';return null;}
-function replay(decisions){let s=initial();for(const d of decisions){const a=assess(s,d.sceneId,d.choiceId);if(!a.allowed)throw Error(a.reason);s=a.next;}return s;}
-return {initial,season,assess,replay,event};});
+function replay(decisions){let s=initial();for(const d of decisions){const a=assess(s,d.sceneId,d.choiceId,d.plan);if(!a.allowed)throw Error(a.reason);s=a.next;}return s;}
+return {initial,season,assess,replay,event,allocatable};});
