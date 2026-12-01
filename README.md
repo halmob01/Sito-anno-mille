@@ -50,3 +50,6 @@ Nel borgo si possono specializzare da 2 a 6 abitanti (restano le alternative 0 e
 
 ### Consiglio del borgo
 Il patto signorile consente di negoziare un tributo da 4 a 7 sacchi, versando 2 monete per ogni sacco in meno. L'associazione può chiedere un riconoscimento negoziato con almeno 2 artigiani e 5 monete (tributo 5 sacchi). Il granaio comune ha un obiettivo di 8–20 sacchi, limitato dalle risorse. L'anteprima e l'esito distinguono accordo, associazione, riconoscimento e riserva comune. Tutti i coefficienti sono ipotesi ludiche, non condizioni storiche universali. I default mantengono le risorse precedenti.
+
+### Cronaca delle famiglie
+Le case immaginarie di Alda, Martino e Pietro e gli amministratori della corte ricorrono attraverso le generazioni, con dialoghi che dipendono da scorte, investimenti, rotta commerciale e specializzazione. Una reazione segue ogni scelta. Il finale presenta traguardi non competitivi con condizioni ed evidenze, senza punteggio aggiuntivo; è possibile ripartire con lo stesso scenario per confrontare strategie. Economia e classifica immutate.
