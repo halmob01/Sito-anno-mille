@@ -39,7 +39,7 @@ function markup(model={},prefix='map'){
  const street=v.market?road('M322 263H583M322 314H583M375 196V352M480 196V352',6):road('M342 188Q364 207 372 247T406 282',6);
  const water='M270 -20C247 64 319 91 286 164S267 252 278 305S284 371 265 420';
  const bridge='<g data-landmark="bridge">'+path('M245 187L310 187','none',19,C.wood)+path('M245 187L310 187','none',13,'#c7a77a')+Array.from({length:7},(_,i)=>path('M'+(249+i*9)+' 181V193','none',1,'#8e6d4d')).join('')+path('M245 179H310M245 195H310','none',1.5,C.ink)+'</g>';
- const tools=v.improved?'<g data-tools="improved">'+path('M205 211l16 -20m-7 -4l13 8m-14 -7l-4 6','none',2.1,C.ink)+path('M222 212l9 -15m-4 -1l9 5','none',1.8,C.wood)+'</g>':'';
+ const tools=v.improved?'<g data-tools="improved">'+path('M143 211l16 -20m-7 -4l13 8m-14 -7l-4 6','none',2.1,C.ink)+path('M160 212l9 -15m-4 -1l9 5','none',1.8,C.wood)+'</g>':'';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="'+prefix+'-title '+prefix+'-desc" preserveAspectRatio="xMidYMid meet"><title id="'+prefix+'-title">Il territorio del feudo</title><desc id="'+prefix+'-desc">'+v.fields+' campi, '+v.people+' abitanti, '+v.artisans+' artigiani, mercato '+(v.market?'attivo':'non ancora attivo')+', '+(v.route==='fair'?'collegamento alla fiera':v.route==='local'?'scambi locali':'nessuna rete commerciale organizzata')+'. Le miniature sono schematiche.</desc>'+
  '<rect width="600" height="400" fill="#e9dfca"/>'+
  path('M0 0H600V72Q515 49 455 75T330 56Q185 13 0 108Z','#c9d6ad',0)+path('M0 105Q90 58 168 97T266 112L250 152Q126 134 0 167Z','#d7dcbc',0)+path('M0 349Q104 339 245 355L265 400H0Z','#d4dabc',0)+path('M320 75Q390 14 475 36T600 11V75Q511 72 478 81T320 112Z','#d0dab6',0)+
@@ -47,12 +47,12 @@ function markup(model={},prefix='map'){
  path(water,'none',43,'#90aead')+path(water,'none',35,'#bdd0d4')+path('M272 9Q257 56 280 84M289 117Q288 142 279 156M274 221Q267 254 276 276M280 326Q284 354 272 382','none',1.5,'#e1e9e2')+
  road('M125 120Q129 159 175 185L245 187M310 187Q404 177 590 184',13)+road('M175 185Q149 205 138 235M173 185L201 201',7)+street+
  trees+bridge+
- '<g data-landmark="castle">'+castle(82,121,.9)+'</g><g data-landmark="church">'+church(430,96,.86)+'</g>'+
+ '<g data-landmark="castle">'+castle(82,121,.9)+'</g><g data-landmark="church">'+church(430,84,.86)+'</g>'+
  fence(22,231,214)+fields+fence(22,346,214)+
- '<g data-landmark="granary">'+granary(181,205,.95,v.stock)+'</g>'+tools+
+ '<g data-landmark="granary" data-stock-level="'+Math.min(3,Math.ceil(v.stock/12))+'">'+granary(181,205,.95,v.stock)+'</g>'+tools+
  wall+buildings+market+tradeRoute+
  person(76,223,.85,C.wood)+person(154,352,.85,C.roof)+(v.market?cart(332,194,.72):'')+
- label(83,142,'CASTELLO')+label(411,107,'CHIESA')+label(177,223,'GRANAIO')+label(23,229,'CAMPI')+
+ label(83,142,'CASTELLO')+label(419,94,'CHIESA')+label(177,223,'GRANAIO')+label(23,229,'CAMPI')+
  (marketCount?label(365,104,v.route==='none'?'SCAMBI':'MERCATO'):'')+
  label(450,382,v.artisans?'BORGO ARTIGIANO':'VILLAGGIO','middle')+
  '</svg>';
