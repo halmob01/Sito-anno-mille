@@ -2,10 +2,12 @@
 
 ## Stato operativo corrente — leggere prima dei log storici
 
-- Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 aperta sul ramo feature/f02-14b-paced-campaign: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
+- Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 integrata dopo CI 46915869669 verde, merge 4aa17bcb: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
 - Direzione docente: semplicità e divertimento; blocco nuove meccaniche. Un solo flusso compatto, tutorial allineato, conferma davanti ai dettagli tecnici, bilancio compatto. Nessun altro motore. Manteniamo legacy per compatibilità e test.
 - Audit UX: 8+8 campagne con strategie che privilegiano rispettivamente rischio e rischio+capitale; 4→0 collassi, 0→8 picchi città, non playtest umano. Carte mostrano scorte e saldo in annata normale dai risultati canonici, consiglio tesoro scarso; nessun nuovo sistema. Vedi F02-14B-QUICK-PLAY.md.
-- Gate: run 46914018558: suite Node verde, browser fallito perché campaign() non passava game:game() e apriva il motore legacy sotto la chiave V8. Corretto il passaggio esplicito, stesso motore per prologo/tutorial/campagna. Rafforzato test mobile (prima scelta nel viewport, feedback focalizzato, AR e persistenza); nuova CI completa da verificare. Pilot umano non eseguito. Prossimo intervento: chiudere #42 solo dopo verifica, non avviare altre PR prima del collaudo; riequilibrare esclusivamente difetti emersi. Importazioni, classifica reale e test aula restano pendenti.
+- Gate: run 46914018558: suite Node verde, browser fallito perché campaign() non passava game:game() e apriva il motore legacy sotto la chiave V8. Corretto il passaggio esplicito, stesso motore per prologo/tutorial/campagna. Rafforzato test mobile (prima scelta nel viewport, feedback focalizzato, AR e persistenza); CI completa 46915869669 verde (incluso browser mobile e aula simulata). Pilot umano non eseguito. Correzione mirata F02-14c dopo audit automatico delle regressioni urbane; non estendere il sistema. Importazioni, classifica reale e test aula restano pendenti.
+
+- F02-14c: 18 perdite di rango urbano in 8 campagne baseline, spesso edifici intatti ma lavoro non agricolo in calo. Esposta una scelta di consolidamento con politiche esistenti, e spiegazione del lavoro urbano. 8 campagne con selezione consapevole della nuova carta: 720 alternative validate, 4 città e 4 borghi finali, 0 collassi; 32 regressioni (non risolte). Nessuna modifica alle regole. CI e prova umana da verificare; vedi F02-14C-URBAN-CHOICE.md.
 
 ## Log storico (non istruzioni operative)
 
