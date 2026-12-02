@@ -94,3 +94,20 @@ test('core stays independent of domain, language, UI and IO',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../core/campaign.js'),'utf8');
  assert.doesNotMatch(source,/\brequire\s*\(|\bimport\s|\b(?:document|window|localStorage|fetch|FeudoEconomy|FeudoCampaign)\b/);
 });
+
+test('Feudo: orders apply once even if a persistent policy is active',()=>{
+ const cfg=F.config();cfg.seasons=[{id:'one',until:6,span:6,maxOrders:2,data:{pauseOnShortage:false}}];
+ const g=F.create(cfg),s=g.commit(g.initial(0),{orders:['buy'],policy:{trade:'sell'}});
+ const rows=s.history[0].cycles.map(c=>c.ledger);
+ assert.equal(rows[0].purchased,8);assert.equal(rows[0].sold,0);assert.equal(rows.reduce((n,r)=>n+r.purchased,0),8);
+ assert.equal(rows.reduce((n,r)=>n+r.buyCost,0),6);assert.equal(F.summarizeTurn(s.history[0]).opening,10);
+ const t=g.commit(g.initial(0),{orders:['tools']});
+ assert.equal(t.history[0].cycles.reduce((n,c)=>n+c.ledger.investment,0),5);assert.equal(t.model.rate,11);
+});
+test('Feudo: the recovered six-harvest state still continues through the legacy four decisions',()=>{
+ const harvests=[['convert','sell'],['buy'],['sell'],['tools','buy'],['tools','buy'],['safe']];
+ const decisions=[{sceneId:'rotazione',choiceId:'triennale',plan:{harvests}},{sceneId:'riserve',choiceId:'attrezzi'},{sceneId:'mercato',choiceId:'fiera'},{sceneId:'borgo',choiceId:'borgo'},{sceneId:'comune',choiceId:'patto'}];
+ const states=E.timeline(decisions,0),end=E.replay(decisions,0);
+ assert.equal(states.length,11);assert.deepEqual(states.at(-1),end);assert.equal(end.year,10);assert.equal(end.artisans,2);assert.equal(end.government,'agreement');assert.equal(end.ledger.goods,2);
+ for(let i=1;i<states.length;i++){const a=states[i-1],b=states[i],l=b.ledger;assert.equal(a.stock+(l.purchased||0)+l.harvest,l.seed+l.tribute+l.food+l.sold+b.stock);}
+});
