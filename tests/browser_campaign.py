@@ -108,6 +108,24 @@ try:
             shot("ripresa")
             assert not errors,errors
             context.close()
+        context=browser.new_context(viewport={"width":390,"height":844},has_touch=True)
+        page=context.new_page()
+        page.goto(url+"?engine=8")
+        expect(page.locator("#campaign-join")).to_have_count(0)
+        page.get_by_role("button",name="Esercitazione senza classifica").click()
+        page.get_by_role("button",name="Salta il tutorial").click()
+        expect(page.locator("#council-brief")).to_be_visible()
+        expect(page.locator("#trade-policy option[value=safe]")).to_contain_text("24 sacchi")
+        page.locator('[data-order="convert"]').click()
+        page.locator(".field-game-harvest").click()
+        assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v8')).game.version")==8
+        assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v7')") is None
+        page.reload()
+        expect(page.locator("#council-brief")).to_be_visible()
+        expect(page.locator("#campaign-board")).to_be_hidden()
+        page.goto(url)
+        expect(page.locator("#campaign-join")).to_be_visible()
+        context.close()
         browser.close()
 finally:
     server.shutdown()
