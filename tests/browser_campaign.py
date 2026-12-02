@@ -26,6 +26,8 @@ try:
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),f"horizontal overflow {width}-{name}"
                 page.screenshot(path=str(shots/f"v2-{width}-{name}.png"),full_page=True,animations="disabled")
             expect(page.locator(".campaign-milestones [aria-current=step]")).to_have_text("Feudo rurale")
+            expect(page.locator("#forecast-scope")).to_be_visible()
+            expect(page.locator("#forecast-scope")).to_have_text("Il turno copre un raccolto.")
             shot("inizio")
             page.locator('[data-order="convert"]').click()
             expect(page.locator('[data-order="tools"]')).to_be_disabled()
@@ -70,6 +72,7 @@ try:
             expect(page.locator("html")).to_have_attribute("dir","rtl")
             expect(page.locator("#page-title")).to_contain_text("الإقطاعية")
             assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v7')")==saved
+            expect(page.locator("#forecast-scope")).to_contain_text("حصادًا واحدًا")
             shot("arabo")
             page.locator("#campaign-lang").click()
             # Exercise the actual browser controller on its deterministic seed with an
