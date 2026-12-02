@@ -112,13 +112,13 @@ function render(focus){
  if(tutorial&&s.cycle>0){right.append(node('p','',t('Prova completata. Il risultato non entra in classifica.','انتهى التدريب ولا يدخل في الترتيب.')));}else if(phase==='ready'){
   const card=node('div','field-game-news');card.append(node('strong','',t('Decisione del signore','قرار السيد')),node('p','',t('Scegli al massimo due ordini e una politica per le eccedenze. L’intervallo può interrompersi per una crisi.','اختر أمرين على الأكثر وسياسة للفائض. قد يتوقف الدور بسبب أزمة.')));
   if(s.version>=8&&!tutorial){
-   card.id='council-brief';
+   card.id='council-brief';if(compact){card.replaceChildren(node('strong','',t('Il consiglio','المجلس')));}
    const previous=s.history.at(-1),summary=previous&&S.summarizeTurn(previous);
    const report=summary?.flows.shortage>0?t('Le famiglie hanno sofferto la fame nello scorso turno. Prima di investire, controlla il raccolto e le riserve.','عانت الأسر من الجوع في الجولة السابقة. راجع المحصول والمخزون قبل الاستثمار.'):m.fields===2?t('Il fattore propone di cambiare rotazione: confronta il costo del passaggio e il raccolto.','يقترح الوكيل تغيير الدورة الزراعية: قارن تكلفة الانتقال والمحصول.'):m.stock<Math.ceil(m.people*.3)?t('Il fattore segnala poche scorte rispetto agli abitanti. Come vuoi affrontare il prossimo raccolto?','يشير الوكيل إلى قلة المخزون مقارنة بالسكان. كيف ستواجه الحصاد القادم؟'):!m.fairUnlocked?t('Un mercante propone di collegare il feudo alla fiera. Valuta il costo e le tue eccedenze.','يقترح تاجر ربط الإقطاعية بالمعرض. قيّم التكلفة والفائض.'):m.politics?.support.peasants<40?t('I contadini sono scontenti. Il consiglio chiede di rivedere i tributi.','الفلاحون غير راضين. يطلب المجلس مراجعة الإتاوات.'):t('Il consiglio discute lo sviluppo del borgo: valuta cantieri, lavoro e scambi senza esaurire il grano.','يناقش المجلس تطور البلدة: قيّم البناء والعمل والتجارة دون استنفاد الحبوب.');
    card.append(node('p','',report));
    if(summary?.completedProjects.length)card.append(node('p','',t('Cantieri completati: ','مشاريع مكتملة: ')+summary.completedProjects.map(id=>textPair(buildings[id])).join(', ')));
-   card.append(node('small','',t('La città mantiene il suo rango se conserva edifici, popolazione e lavoro urbano su più anni. Il lavoro attuale resta visibile separatamente.','تحافظ المدينة على مكانتها إذا احتفظت بالمباني والسكان والعمل الحضري لعدة سنوات. ويظهر العمل الحالي بشكل منفصل.')));
-   card.append(node('small','',t('Nel turno si segnala la prima carenza e un eventuale aggravamento; tutte le perdite restano nel bilancio.','تُعرض أول حالة نقص وأي تفاقم في الجولة؛ وتبقى جميع الخسائر في الميزان.')));
+   if(!compact)card.append(node('small','',t('La città mantiene il suo rango se conserva edifici, popolazione e lavoro urbano su più anni. Il lavoro attuale resta visibile separatamente.','تحافظ المدينة على مكانتها إذا احتفظت بالمباني والسكان والعمل الحضري لعدة سنوات. ويظهر العمل الحالي بشكل منفصل.')));
+   if(!compact)card.append(node('small','',t('Nel turno si segnala la prima carenza e un eventuale aggravamento; tutte le perdite restano nel bilancio.','تُعرض أول حالة نقص وأي تفاقم في الجولة؛ وتبقى جميع الخسائر في الميزان.')));
   }
   if(compact){
    // Concise, factual recap of the last completed turn. The ledger remains inspectable.
@@ -135,9 +135,10 @@ function render(focus){
     const c=option.command,chosen=(d.orders.length>0||Object.keys(d.policy).length>0)&&Quick.matches(c,d,s.policy);
     const b=btn('',()=>run(()=>session.setDraft(c),'quick-'+option.id),'quick-plan');
     b.dataset.quick=option.id;b.setAttribute('aria-pressed',String(chosen));
-    b.append(node('strong','',textPair(names[option.id])),node('span','',textPair(descriptions[option.id])));
-    const orderText=c.orders.length?c.orders.map(id=>textPair(labels[id])).join(' + '):t('Nessuna costruzione o investimento','لا بناء أو استثمار');
-    b.append(node('small','quick-order',orderText+' · '+option.cost+' '+t('monete di ordini','عملة للأوامر')));
+    const title=c.orders.length?textPair(labels[c.orders[0]]):option.id==='invest'?t('Conserva una riserva','احتفظ بمخزون'):textPair(names[option.id]);
+    const description=option.id==='invest'&&!c.orders.length?t('Vendi solo dopo aver formato una riserva; mantieni la politica di lavoro indicata.','بع فقط بعد تكوين مخزون؛ حافظ على سياسة العمل المحددة.'):textPair(descriptions[option.id]);
+    b.append(node('strong','',title),node('span','',description));
+    b.append(node('small','quick-order',textPair(names[option.id])+' · '+option.cost+' '+t('monete di ordini','عملة للأوامر')));
     if(chosen)b.append(node('small','',textPair(laborLabels[c.policy.labor])+' · '+textPair(routes[c.policy.route])+' · '+textPair(imports[c.policy.imports])+' · '+textPair(governance[c.policy.governance])));
     b.append(node('small',option.shortage[1]>0?'field-game-alert':'',t('Cibo mancante, normale / siccità: ','نقص الغذاء، عادي / جفاف: ')+option.shortage[1]+' / '+option.shortage[0]+t(' sacchi',' كيسًا')));
     menu.append(b);
