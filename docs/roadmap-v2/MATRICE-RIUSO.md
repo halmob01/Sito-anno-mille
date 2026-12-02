@@ -71,3 +71,7 @@ Adattati campi-ui.js e stili field-game della #24, renderer mappa e locale local
 ## F02-04
 
 Riusati vIntro/vTut del template come pattern, renderer agricolo V2 montabile, sessione storage-injected, mappa, classifica.js request/auth e QR vendor. Core/classroom.js parametrico e rankRows condiviso, SQL campaign staged su schema privato separato da quiz; schema reale verificato in sola lettura. Vedi F02-04-CLASSROOM-TUTORIAL.md. Nessun nuovo backend a pagamento o Google Sheets; nessuna modifica alla produzione. Test Node, RPC double browser e Postgres fixture da osservare.
+
+## F02-05
+
+Laika workersOf/targetsOf/recount/yieldOf riletti al commit fissato; adattamento per pool interi invece di token per persona in core/workforce.js. Recuperato vincolo agricolo di economia e pattern di anteprima lavoro/beni di pianificazione.js. Unico kernel di produzione, moduli demografia e policy specifici del pack. Fixture neutra e test di conservazione aggiunti. V2 conservata, V3 con namespace/versione separati. Vedi F02-05-POPULATION-LABOR.md.
