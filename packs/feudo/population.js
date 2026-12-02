@@ -30,7 +30,7 @@ function population(before,after,policy){
  const l=after.ledger;
  // Reuse the pre-existing kernel's food-dependent natural population change.
  const births=Math.max(0,after.people-before.people),deaths=Math.max(0,before.people-after.people);
- const arrivals=l.shortage===0&&after.stock>=20&&l.harvest>=before.people+l.seed+l.tribute&&after.people<500?Math.min(2,Math.floor(after.stock/20),500-after.people):0;
+ const arrivals=l.shortage===0&&after.stock>=20&&l.harvest+(l.marketPurchased??0)>=before.people+l.seed+l.tribute&&after.people<500?Math.min(2,Math.floor(after.stock/20),500-after.people):0;
  const departures=l.shortage>=Math.ceil(before.people/5)?Math.min(Math.max(0,after.people-1),Math.ceil(l.shortage/10)):0;
  const balance=W.reconcilePopulation(before.people,{births,deaths,arrivals,departures});
  const model={...after,people:balance.closing};
