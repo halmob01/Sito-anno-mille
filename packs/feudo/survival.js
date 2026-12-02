@@ -59,7 +59,7 @@ function domain(start={},version=4){
 const create=(override=config(),start)=>{if(![2,3,4].includes(override.version))throw Error('Unsupported survival version');return Core.createCampaign(override,domain(start,override.version));};
 // Information available before committing: normal harvest and pessimistic scenario, not the seed.
 function forecast(model,selected,trade,laborPlan,marketPolicy){
- if(!canOrder(model,selected)||!validTrade(trade))throw Error('Invalid plan');
+ if(!canOrder(model,selected)||!validTrade(trade)||(typeof model.fairUnlocked==='boolean'&&(!marketPolicy||!T.validPolicy(marketPolicy)||!P.validPlan(laborPlan)||(marketPolicy.route==='fair'&&!model.fairUnlocked&&!selected.includes('fair')))))throw Error('Invalid plan');
  const results=['drought','normal'].map(event=>harvest(model,selected,trade,event,laborPlan,marketPolicy));const rows=results.map(r=>r.next);
  return {harvest:rows.map(r=>r.ledger.harvest),shortage:rows.map(r=>r.ledger.shortage),stock:rows.map(r=>r.stock),goods:rows.map(r=>r.ledger.goods),netCraft:rows.map(r=>r.ledger.goodsRevenue-r.ledger.materialCost),workers:results[0].workers??null,market:marketPolicy?results.map(r=>({...r.quote,purchased:r.next.ledger.marketPurchased,buyCost:r.next.ledger.marketBuyCost,sold:r.next.ledger.sold,grainRevenue:r.next.ledger.grainRevenue})):null};
 }
