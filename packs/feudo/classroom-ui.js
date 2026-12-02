@@ -51,7 +51,7 @@ function completeTutorial(){set(gameKey()+':tutorial-done','yes');campaign();}
 function progress(s){
  const m=s.model;
  // Provisional formative score, compared only at equal historical checkpoints.
- return {revision:s.actions.length,cycle:s.cycle,score:Math.min(10000,Math.max(0,Math.round(m.people*10+Math.min(m.stock,100)+Math.min(m.coins,100)-m.foodLoss))),status:s.phase==='ended'?'ended':s.phase==='interrupted'?'interrupted':'playing'};
+ return {revision:s.actions.length,cycle:s.cycle,score:root.FeudoScore.profile(s).score,status:s.phase==='ended'?'ended':s.phase==='interrupted'?'interrupted':'playing'};
 }
 async function refresh(){
  if(mode!=='class')return;
