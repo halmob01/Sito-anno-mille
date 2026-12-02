@@ -133,3 +133,8 @@ Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingr
 ## F02-14 — audit strategie
 - A44: `scripts/simulate-campaign.cjs` esteso con porte `plan`, `respond`, `observe`, `details`; non cambia output legacy senza opzioni. Pattern di QA a seed accoppiati, conteggio decisioni/riprese, parità e misure di esito; adattare metriche al pack.
 - A45: `scripts/audit-gameplay.cjs` e `tests/gameplay-audit.test.cjs`: strategie, report e test di coerenza; usa kernel e forecast esistenti. Vedi `docs/roadmap-v2/F02-14-GAMEPLAY-AUDIT.md`. 56 campagne V8 eseguite; nuova CI Node e browser da verificare. Nessun nuovo motore.
+
+
+## F02-14b — ritmo candidato
+- A46: engine v8 via `S.create(S.config(8))`, stesso orchestratore e kernel, limiti interruzione per turno con escalation e riserva scalata. Pattern riusabile senza riscrivere il motore; soglie e narrativa sono del pack. `U.classifySustained` distingue ingresso da tenuta per media occupazione osservata; nessun bonus economico. Runner `game` iniettato e test `paced-campaign.test.cjs`.
+- Preview `?engine=8` separata da v7 e aula, storage separato, consigli contestuali da ledger e stato. Confronto e prove in `docs/roadmap-v2/F02-14B-PACED-CAMPAIGN.md`. CI e pilot pendenti.
