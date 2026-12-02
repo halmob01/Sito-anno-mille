@@ -118,3 +118,6 @@ Vedi [F02-07](roadmap-v2/F02-07-CONSTRUCTION-URBAN.md). Nuova CI da verificare.
 Vedi [F02-08](roadmap-v2/F02-08-SOCIETY-POLITICS.md); CI nuova da verificare.
 
 Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, successione, corporazioni, maestro artigiano oltre ai tre iniziali. Soglie cronologiche e percentuali sono ipotesi didattiche, non stime storiche; epidemia generica, non peste del 1348 (fuori campagna). Mortalità differita riconciliata nel ledger e nella forza lavoro. Test aggiunti. F02-10 subordinata a CI verde.
+
+## F02-10
+#36 integrata (CI 46831879928). UI: pannelli details, priorità crisi mobile, indicatore insediamento, dialoghi IT/AR e cronaca decisioni. Riuso renderer mappa.js/mappa-asset.js e identità Feudo I; strade urbane, mercato permanente, piazza civica e recinti coerenti con stato. Nessun nuovo motore o asset esterno. Test browser aggiornati, CI da verificare. Nessun deploy.
