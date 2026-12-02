@@ -6,10 +6,10 @@ const validPolicy=p=>['local','fair'].includes(p.route)&&importModes.includes(p.
 const supply=Object.freeze({normal:70,drought:25,rain:45,fair:100,tribute:55});
 function quote(model,event,route,workers,investmentReserve=0){
  if(!Object.hasOwn(supply,event)||!['local','fair'].includes(route)||!Number.isSafeInteger(workers.merchants)||workers.merchants<0)throw Error('Invalid trade scenario');
- const fair=route==='fair'&&model.fairUnlocked&&model.coins>=3+investmentReserve;
+ const fair=route==='fair'&&model.fairUnlocked&&model.coins>=(model.projects?.road?.remaining===0?1:3)+investmentReserve;
  const access=fair?'fair':'local',merchants=workers.merchants;
- const q=M.quote({supply:supply[event]+(fair?25:0),demand:60+Math.min(80,Math.floor(model.people/4))+(fair?45:0),minPrice:1,maxPrice:3,spread:3,importFloor:4,exportCapacity:(fair?24:8)+merchants*(fair?3:2),importCapacity:(fair?30:10)+merchants*(fair?3:2),fee:fair?3:0});
- return {...q,route:access,requestedRoute:route,materialPrice:event==='rain'?3:2,goodsPrice:fair?5:3,goodsLimit:Math.floor(model.people/8)+(fair?8:0)+merchants};
+ const q=M.quote({supply:supply[event]+(fair?25:0),demand:60+Math.min(80,Math.floor(model.people/4))+(fair?45:0),minPrice:1,maxPrice:3,spread:3,importFloor:4,exportCapacity:(fair?24:8)+merchants*(fair?3:2),importCapacity:(fair?30:10)+merchants*(fair?3:2),fee:fair?(model.projects?.road?.remaining===0?1:3):0});
+ return {...q,route:access,requestedRoute:route,materialPrice:event==='rain'?3:2,goodsPrice:(fair?5:3)+(model.projects?.workshop?.remaining===0?1:0),goodsLimit:Math.floor(model.people/8)+(fair?8:0)+merchants+(model.projects?.workshop?.remaining===0?8:0)};
 }
 function options(model,event,policy,workers,investmentReserve=0){
  if(!validPolicy(policy))throw Error('Invalid trade policy');
