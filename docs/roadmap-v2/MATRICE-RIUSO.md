@@ -79,3 +79,7 @@ Laika workersOf/targetsOf/recount/yieldOf riletti al commit fissato; adattamento
 ## F02-06
 
 Riletti trade/govern/season in economia e offerOpen/openMarket/turnAction buy in Laika. Recuperate nozioni di capacità e costi; core/market.js puro adatta risoluzione pluriennale a flussi con un solo ledger agricolo. Mappa e UI preesistenti, nuova policy import/rotta. V4 separata da v2/v3, nessuna migrazione o backend reale modificato. Vedi F02-06-TRADE.md.
+
+## F02-07
+
+Riletti committed, progress/work e done di Laika main blob 4f6e0ede4733ff33fd17c933b5a9c44a69f36206 (vecchio ref audit 404). Core/projects adatta il lifecycle a un pool di lavoro aggregato; pack urban parametrizza 7 progetti. Riuso E.season, core/workforce e market, asset e mappa Feudo già presenti. Un ledger. V5 separata, no deploy. Vedi F02-07-CONSTRUCTION-URBAN.md.
