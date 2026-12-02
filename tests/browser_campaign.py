@@ -67,6 +67,17 @@ try:
             page.on("dialog",lambda d:d.accept())
             page.locator(".campaign-reset").click()
             page.locator("#trade-policy").select_option("sell")
+            page.locator(".field-game-harvest").click()
+            page.locator("[data-order=build-granary]").click()
+            expect(page.locator("#campaign-forecast")).to_contain_text("Lavoratori al cantiere")
+            page.reload()
+            expect(page.locator("[data-order=build-granary]")).to_have_attribute("aria-pressed","true")
+            page.locator(".field-game-harvest").click()
+            expect(page.locator("#campaign-map [data-construction=granary]")).to_have_count(1)
+            expect(page.locator("#campaign-map [data-project=granary]")).to_have_count(0)
+            shot("cantiere")
+            page.locator(".campaign-reset").click()
+            page.locator("#trade-policy").select_option("sell")
             for _ in range(10):
                 if page.locator("#campaign-crisis").count() or page.locator("#campaign-end").count():break
                 page.locator(".field-game-harvest").click()
