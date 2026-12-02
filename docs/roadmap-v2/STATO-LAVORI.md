@@ -103,3 +103,6 @@ Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingr
 
 ## F02-14b — confronto Feudo I, candidato ritmo
 #41 integrata dopo run 46907778199 verde, 2f069b1. Confrontato direttamente index.html Feudo I (blob f1d603b3), loop evento/ordini/feedback e UI. Engine V8 candidato solo pratica, default e aula invariati. 16 campagne accoppiate: 86.5→43.25 riprese, 65.625→44.375 cicli carenza, città finale 2/8→4/8. Rango urbano e produzione distinti. Vedi F02-14B-PACED-CAMPAIGN.md. CI nuova, audit importazioni e pilot ancora aperti. Non promuovere o deployare.
+
+
+F02-14b estesa nella stessa PR #42 su richiesta docente: niente RTS complesso. Preview rapida con tre carte, obiettivi e feedback da ledger, HUD 3 risorse, dettagli opzionali. 24 campagne / 2097 alternative validate nel runtime JS; CI nuova e pilot da verificare. Vedi F02-14B-QUICK-PLAY.md. Nessun deploy.
