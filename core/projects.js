@@ -24,7 +24,7 @@ function maintain(defs,state,budget){
   const paid=budget-cost>=d.maintenance;
   if(paid)cost+=d.maintenance;
   const condition=paid?Math.min(3,previous+1):Math.max(0,previous-1);
-  built[id]=condition;if(paid&&condition>0)active.push(id);
+  built[id]=condition;if(condition>0)active.push(id);
   if(condition<previous)deteriorated.push(id);if(condition>previous)restored.push(id);
  }
  return {state:{built,site:state.site?{...state.site}:null},cost,active,deteriorated,restored};
