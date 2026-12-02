@@ -59,3 +59,7 @@ Vedi [baseline, commit e decisione](F02-01-BASELINE.md). Il template modulare `s
 ## Revisione temporale approvata
 
 F02-02 deve riusare season() come kernel di ciclo produttivo, non come stagione di campagna. Laika è candidato per orchestrazione, condizioni, RNG ed effetti; non assumere che il suo numero di turni equivalga a tempo storico. #24 fornisce la fixture annuale iniziale; estendere configurazione e orologio, non replicare il motore. Test di equivalenza tra raggruppamento pluriennale e cicli singoli a politiche uguali, interruzioni/resume, costi una tantum, confini stagione, replay e fixture neutra. Vedi PIANO-PR §2.1.
+
+## Integrazione F02-02 (in revisione)
+
+Recuperata la #24 al commit 47f44a3e6a27bf3bb5d08012d27344592a25d1bc; resolveCycle è condiviso fra fieldCampaign legacy e adapter V2. Orchestratore generico nuovo (core/campaign.js) con porte di dominio, senza importare turnAction di Laika. RNG del ramo #24 già proveniente da Laika. Test neutral e check confini ispirati ai test dei kit esistenti. Proiezione ledger del pack, nessuna duplicazione del bilancio. UI #24 e template restano candidati di F02-03/04. Vedi contratto [F02-02-CAMPAIGN-CORE.md](F02-02-CAMPAIGN-CORE.md); esiti nuova CI da verificare.
