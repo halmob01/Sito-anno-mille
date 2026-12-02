@@ -27,7 +27,7 @@ function govern(s,choice,p){const c=conditions(s),local=choice==='riserva_comune
  const paid=t.settlement<=n.coins&&n.ledger.unpaidTribute===0&&n.ledger.fee===fee?t.settlement:0;
  return {...n,coins:n.coins-paid,government:t.government,ledger:{...n.ledger,tributeDue:t.tribute,settlement:paid,settlementDue:t.settlement,commonReserve:local?t.reserve:0,extraToll:fair?c.extraToll:0,extraMaterial:c.extraMaterial}};
 }
-function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null,marketBonus=0,goodsLimit=Infinity}={}){
+function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null,marketBonus=0,goodsLimit=Infinity,exchange=null}={}){
  if(!Number.isInteger(tributeDue)||tributeDue<0||!Number.isFinite(weather)||weather<0||weather>2||!Number.isInteger(save)||save<0||!Number.isInteger(fee)||fee<0)throw Error('Invalid season');
  // Specialization reduces agricultural labor in subsequent seasons.
  if(!Number.isSafeInteger(marketBonus)||marketBonus<0||!(goodsLimit===Infinity||Number.isSafeInteger(goodsLimit)&&goodsLimit>=0))throw Error('Invalid production limit');
@@ -35,19 +35,22 @@ function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,i
  const labor=laborFactor??Math.max(.5,1-s.artisans/s.people);
  const potential=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor));
  const harvest=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor*transitionFactor));
- const seed=8,tribute=tributeDue,available=harvest+s.stock;
+ const seed=8,tribute=tributeDue;
+ const market=exchange?exchange({available:harvest+s.stock,need:seed+tribute+s.people,reserve:save,coins:s.coins,investmentReserve:invest?5:0,allowSale:sell&&s.market}):null;
+ const available=harvest+s.stock+(market?.purchased??0);
  const paidSeed=Math.min(seed,available),paidTribute=Math.min(tribute,available-paidSeed);
  const food=Math.min(s.people,available-paidSeed-paidTribute),shortage=s.people-food;
  const remaining=available-paidSeed-paidTribute-food;
  const stock=Math.min(save,remaining),surplus=remaining-stock;
- const sold=sell&&s.market?surplus:0;
- const goods=workshop&&s.market?Math.min(s.artisans,Math.floor(s.coins/materialPrice),goodsLimit):0,materialCost=goods*materialPrice,goodsRevenue=goods*goodsPrice,grainRevenue=sold*price+Math.min(sold,marketBonus);
- const grossCoins=s.coins+grainRevenue+goodsRevenue-materialCost,paidFee=Math.min(fee,grossCoins),coins=grossCoins-paidFee;
+ const sold=market?market.sold:sell&&s.market?surplus:0;
+ const craftBudget=market?s.coins-market.buyCost-market.fee-(invest?5:0):s.coins;
+ const goods=workshop&&s.market?Math.min(s.artisans,Math.floor(craftBudget/materialPrice),goodsLimit):0,materialCost=goods*materialPrice,goodsRevenue=goods*goodsPrice,grainRevenue=market?market.grainRevenue:sold*price+Math.min(sold,marketBonus);
+ const grossCoins=s.coins+grainRevenue+goodsRevenue-materialCost-(market?.buyCost??0),paidFee=market?market.fee:Math.min(fee,grossCoins),coins=grossCoins-paidFee;
  const investment=invest&&coins>=5?5:0;
  const people=shortage?Math.max(1,s.people-Math.ceil(shortage/4)):s.people+(surplus+stock>=10?2:0);
  const recruits=migrate===true?2:migrate||0;
  const artisans=recruits&&s.market&&shortage===0&&surplus>=2*recruits+1?Math.min(people,s.artisans+recruits):Math.min(people,s.artisans);
- return {...s,year:s.year+1,rate:s.rate+(investment?1:0),people,artisans,stock:stock+surplus-sold,coins:coins-investment,ledger:{harvest,transitionLoss:potential-harvest,opening:s.stock,seed:paidSeed,tribute:paidTribute,unpaidSeed:seed-paidSeed,unpaidTribute:tribute-paidTribute,food,shortage,reserve:stock,surplus,sold,investment,fee:paidFee,weather,grainRevenue,goods,materialCost,goodsRevenue}};
+ return {...s,year:s.year+1,rate:s.rate+(investment?1:0),people,artisans,stock:stock+surplus-sold,coins:coins-investment,ledger:{harvest,transitionLoss:potential-harvest,opening:s.stock+(market?.purchased??0),...(market?{market:market.quote,marketPurchased:market.purchased,marketBuyCost:market.buyCost}:{}),seed:paidSeed,tribute:paidTribute,unpaidSeed:seed-paidSeed,unpaidTribute:tribute-paidTribute,food,shortage,reserve:stock,surplus,sold,investment,fee:paidFee,weather,grainRevenue,goods,materialCost,goodsRevenue}};
 }
 // The opening agricultural campaign is an extension of the same ledger.
 // Seeded hash/draw: laika src/core/turns.js @ 413de4bb0008593e6d96ec00aeca2120a5863b9a.
@@ -87,7 +90,7 @@ function validOrders(m,orders){
 function available(g,id,selected=[]){return g.model.year<YEARS&&ids.includes(id)&&validOrders(g.model,[...new Set([...selected,id])]);}
 // One production cycle shared by the six-harvest adapter and the multiscale campaign.
 function resolveCycle(m,orders,eventId,tradePolicy='hold',fertilityFactor=1,production={}){
- if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus'].includes(k)))throw Error('Invalid production options');
+ if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus','exchange'].includes(k)))throw Error('Invalid production options');
  if(!Number.isFinite(fertilityFactor)||fertilityFactor<.5||fertilityFactor>1.2)throw Error('Invalid fertility factor');
  if(!validOrders(m,orders)||!Object.prototype.hasOwnProperty.call(events,eventId)||!['hold','sell','safe'].includes(tradePolicy))throw Error('Invalid production cycle');
  const buy=orders.includes('buy'),convert=orders.includes('convert'),tools=orders.includes('tools');
@@ -96,7 +99,7 @@ function resolveCycle(m,orders,eventId,tradePolicy='hold',fertilityFactor=1,prod
  // Buying grain and selling grain are mutually exclusive in a harvest. All orders must be affordable before harvest.
  const purchased=buy?8:0,buyCost=buy?costs.buy:0,conversion=convert?costs.convert:0;
  const e=events[eventId],next=E.season({...m,fields:convert?3:m.fields,stock:m.stock+purchased,coins:m.coins-buyCost-conversion},{weather:e.weather*fertilityFactor,tributeDue:e.tribute,price:e.price,transitionFactor:convert?.7:1,sell:trade,save:tradeMode==='safe'?20:5,invest:tools,...production});
- next.ledger={...next.ledger,fieldEvent:eventId,purchased,buyCost,conversionCost:conversion};return next;
+ next.ledger={...next.ledger,fieldEvent:eventId,purchased:purchased+(next.ledger.marketPurchased??0),buyCost:buyCost+(next.ledger.marketBuyCost??0),conversionCost:conversion};return next;
 }
 function step(g,orders){
  if(g.model.year>=YEARS||!validOrders(g.model,orders))throw Error('Invalid orders');

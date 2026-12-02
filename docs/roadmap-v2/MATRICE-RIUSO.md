@@ -75,3 +75,7 @@ Riusati vIntro/vTut del template come pattern, renderer agricolo V2 montabile, s
 ## F02-05
 
 Laika workersOf/targetsOf/recount/yieldOf riletti al commit fissato; adattamento per pool interi invece di token per persona in core/workforce.js. Recuperato vincolo agricolo di economia e pattern di anteprima lavoro/beni di pianificazione.js. Unico kernel di produzione, moduli demografia e policy specifici del pack. Fixture neutra e test di conservazione aggiunti. V2 conservata, V3 con namespace/versione separati. Vedi F02-05-POPULATION-LABOR.md.
+
+## F02-06
+
+Riletti trade/govern/season in economia e offerOpen/openMarket/turnAction buy in Laika. Recuperate nozioni di capacità e costi; core/market.js puro adatta risoluzione pluriennale a flussi con un solo ledger agricolo. Mappa e UI preesistenti, nuova policy import/rotta. V4 separata da v2/v3, nessuna migrazione o backend reale modificato. Vedi F02-06-TRADE.md.

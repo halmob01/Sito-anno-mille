@@ -15,8 +15,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 | F02-02 campaign-core | Integrata sul ramo di sviluppo; CI success | #27, 8e1f32a, run 46823311948 |
 | F02-03 campi-survival | Integrata sul ramo di sviluppo; CI success | #28, 7c09b45, run 46824594328 |
 | F02-04 onboarding-class-tutorial | Integrata sul ramo di sviluppo; CI success | #29, bdb5cbb, run 46826025579; SQL produzione non applicato |
-| F02-05 population-labor | In revisione: pack v3, lavoro e demografia, CI da verificare | feature/f02-05-population-labor, F02-05-POPULATION-LABOR.md |
-| F02-06 trade | Bloccato da F02-05 | — |
+| F02-05 population-labor | Integrata sul ramo di sviluppo; CI success | #30, 27df4c6, run 46827262072 |
+| F02-06 trade | In revisione: pack v4, prezzi, mercati e import, CI da verificare | feature/f02-06-trade, F02-06-TRADE.md |
 | F02-07 construction-urban | Bloccato da F02-06 | — |
 | F02-08 society-politics | Bloccato da F02-07 | — |
 | F02-09 events-gameplay | Bloccato da F02-08 | — |
@@ -57,3 +57,7 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 ## Aggiornamento F02-05
 
 - #29 integrata dopo CI 46826025579 verde (browser aula con RPC mock e SQL PostgreSQL fixture); backend reale non modificato. Pack v3 con allocazione, flussi demografici, anteprima condivisa, lavoro agricolo e produzione artigianale/ricavo mercanti. Riuso motore esistente e pattern Laika/pianificazione documentati. Namespace e classifica versionati; v2 replayabile, non migrata. Test scritti, CI da osservare. F02-06 dopo gate; nessun deploy. Coefficienti ipotetici, domanda/rotte e vera urbanizzazione da sviluppare; playtest e backend reale restano bloccanti del rilascio.
+
+## Aggiornamento F02-06
+
+- #30 integrata dopo CI 46827262072 verde; deploy skipped. Pack v4 con mercato locale e fiera, quote/capacità, import prima del consumo, budget riservato, prezzi senza arbitraggio puro, trasporto e materiali. Motore E.season unico; core/market.js generico, pack trade e UI esistente. V2/v3 replayabili con namespace separati; test scritti, CI da osservare. F02-07 dopo gate. Calibrazione, deterioramento scorte, playtest, backend reale ancora da verificare; nessun deploy.
