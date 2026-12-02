@@ -72,3 +72,5 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 
 ## F02-09
 #34 integrata con CI verde. Pack v7: core/event-deck.js neutro, eventi contestuali e impegni differiti, ledger e UI esistenti. Tre dilemmi iniziali; CI e calibrazione ancora da verificare. Nessun deploy.
+
+Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, successione, corporazioni, maestro artigiano oltre ai tre iniziali. Soglie cronologiche e percentuali sono ipotesi didattiche, non stime storiche; epidemia generica, non peste del 1348 (fuori campagna). Mortalità differita riconciliata nel ledger e nella forza lavoro. Test aggiunti. F02-10 subordinata a CI verde.
