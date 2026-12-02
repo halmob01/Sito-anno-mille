@@ -106,3 +106,7 @@ Vedi [F02-06](roadmap-v2/F02-06-TRADE.md). Nuova CI da verificare.
 | A40 | tests/construction-urban.test.cjs | neutral fixture, project/ledger/map parity | Test dei progetti, costo, decadenza e compatibilità |
 
 Vedi [F02-07](roadmap-v2/F02-07-CONSTRUCTION-URBAN.md). Nuova CI da verificare.
+
+## F02-08
+
+#32 integrata e #33 chiusa senza merge. Nuova baseline #32 conservata; ramo politics-aligned. core/interests.js (shift, transfer), packs/feudo/politics.js (initial, valid, cycle, resolve); riuso terms/govern, core campaign, market e renderer. Prelievo e tesoro riconciliati, accordo/imposizione/statuto, capacità commerciale legata al consenso. Pack v6, versioni precedenti conservate. Test aggiunti, CI da verificare. Vedi docs/roadmap-v2/F02-08-SOCIETY-POLITICS.md. Nessun deploy.
