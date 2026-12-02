@@ -103,3 +103,25 @@ Lezioni indicative: 1 prologo, sopravvivenza e agricoltura; 2 popolazione e scam
 4. Dopo gate e merge sul ramo di sviluppo verificato, passare al successivo. Fermarsi davanti a rischio dati, necessità di servizi a pagamento, licenze incerte, perdita di funzionalità o decisione di prodotto non autorizzata. Non pubblicare V2 finché il docente non ha validato il rilascio.
 
 Riferimenti di ingresso: [PR #23](https://github.com/halmob01/Sito-anno-mille/pull/23), [PR #24](https://github.com/halmob01/Sito-anno-mille/pull/24), [Autocorso inventario](https://github.com/halmob01/autocorso/blob/main/docs/INVENTARIO-RIUSO.md), [Laika kit](https://github.com/halmob01/laika/blob/main/docs/CREARE-UN-GIOCO.md), [Feudo I](https://github.com/halmob01/sito-feudo).
+
+
+## Estensione post-implementazione (F02-13–16)
+
+Le dodici fasi originarie sono integrate sul ramo V2 e passano la CI (baseline 5715a87); non equivalgono a rilascio. Sequenza approvata dal docente il 2 dicembre 2026 per consolidare il progetto:
+
+| Fase | Obiettivo | Gate prima di proseguire |
+|---|---|---|
+| F02-13 | Riconciliare PR, stato e istruzioni di consegna | Registro coerente con GitHub, CI, main intatto |
+| F02-14 | Audit gameplay e difficoltà | Report riproducibile con motore reale; test mirati; pilot umano dichiarato eseguito o pendente |
+| F02-15 | Hardening aula e dati | Test isolamento, retry, limiti anti-abuso, gestione dati e policy; nessuna migrazione live non autorizzata |
+| F02-16 | Collaudo e rilascio | Gate F02-12, approvazione docente, verifica visiva e live; rollback documentato |
+
+### F02-14 — criteri operativi
+- Leggere le due skill locali, inventario, pack e test esistenti prima di modificare. Estendere l'harness `scripts/simulate-campaign.cjs`, non duplicare il kernel.
+- Baseline 128 campagne: naive 32/32 collassi, strategie competenti 2/96 collassi, 20/96 cittadine raggiunte. Distinguere massimo sviluppo e stato finale. Aggiungere strategie subottimali ma plausibili, errori singoli e recuperi, medesimi seed per confronto. Misurare turni/interruzioni, cause di fallimento, andamento scorte, tempi di sblocco, dipendenza da singola politica e qualità delle relazioni.
+- Audit di prologo, leggibilità delle anteprime e causalità del feedback; verificare che una scelta comprensibile consenta di recuperare errori non terminali. Non semplificare indiscriminatamente né cambiare coefficienti senza evidenze.
+- Analizzare score attuale e incentivi politici (consenso, autonomia, autorità e obblighi); se si propone una nuova formula, motivarla didatticamente, verificare gli incentivi perversi, versionare il protocollo aula e isolare le classifiche. Nessuna variazione implicita della classifica.
+- Pilot umano distinto dalle simulazioni: partita completa, durata per lezione, comprensione del nesso rotazione/surplus/urbanizzazione e del conflitto sociale. Registrare osservazioni senza dati personali. Se non effettuabile, non dichiararlo superato.
+- Qualsiasi modifica richiede test regressivi, fixture neutra per core, audit IT/AR e inventario aggiornato. Mantenere invariati QR unico, alias, tutorial, salvataggi, mappa passiva e versionamento.
+
+F02-15 e F02-16 conservano tutti i gate di sicurezza, privacy e collaudo di [F02-12-RELEASE](F02-12-RELEASE.md). Punteggio ludico non certificato, non utilizzabile come voto. Nessuna pubblicazione automatica.
