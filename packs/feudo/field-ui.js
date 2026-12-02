@@ -17,7 +17,7 @@ const trade={hold:['Conserva tutte le eccedenze','احتفظ بكل الفائض
 const crops={Frumento:'قمح',Legumi:'بقوليات',Maggese:'أرض بور'};
 const seasons={land:['La terra','الأرض'],surplus:['Le eccedenze','الفائض'],borough:['Il borgo','البلدة'],town:['La città','المدينة']};
 const events={normal:['Annata normale','عام عادي'],drought:['Siccità','جفاف'],rain:['Piogge eccessive','أمطار غزيرة'],fair:['Mercanti alla fiera','تجار في المعرض'],tribute:['Tributo straordinario','إتاوة إضافية']};
-const crisis={protect:['Proteggi le scorte','احمِ المخزون','Sospendi le vendite, nessun acquisto.','أوقف البيع دون شراء حبوب.'],relief:['Compra provviste','اشترِ المؤن','6 monete per 8 sacchi, per il prossimo raccolto.','٦ عملات مقابل ٨ أكياس للحصاد القادم.'],'sell-tools':['Vendi un attrezzo','بع أداة','+4 monete, resa −1 dal prossimo raccolto.','٤ عملات إضافية وغلة أقل بوحدة في الحصاد القادم.']};
+const crisis={protect:['Proteggi le scorte','احمِ المخزون','Sospendi le vendite, nessun acquisto immediato.','أوقف البيع دون شراء فوري للحبوب.'],relief:['Compra provviste','اشترِ المؤن','6 monete per 8 sacchi, per il prossimo raccolto.','٦ عملات مقابل ٨ أكياس للحصاد القادم.'],'sell-tools':['Vendi un attrezzo','بع أداة','+4 monete, resa −1 dal prossimo raccolto.','٤ عملات إضافية وغلة أقل بوحدة في الحصاد القادم.']};
 
 function validateDraft(s,d){
  if(!d||!Array.isArray(d.orders)||!d.policy||typeof d.policy!=='object')throw Error('Invalid draft');
