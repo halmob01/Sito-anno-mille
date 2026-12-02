@@ -52,3 +52,12 @@ html[lang=ar] body,html[lang=ar] .campaign-shell h1,html[lang=ar] button,html[la
  .campaign-compact .campaign-plan .field-game-harvest{position:sticky;bottom:0;z-index:2}
 }
 @media(prefers-reduced-motion:reduce){.campaign-compact .recap-fresh{animation:none}}
+
+/* Keep the first meaningful decision near the top of a phone screen. */
+@media(max-width:52rem){
+ .campaign-compact .campaign-map svg{max-height:19vh}
+ .campaign-compact .campaign-goal{padding:.35rem .5rem}
+ .campaign-compact .field-game-news{padding:.45rem .6rem}
+ .campaign-compact .campaign-goal p,.campaign-compact .field-game-news p{margin:.15rem 0}
+ .campaign-compact .quick-plan{padding:.45rem .6rem}
+}
