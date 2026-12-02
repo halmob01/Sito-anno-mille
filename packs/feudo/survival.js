@@ -10,7 +10,7 @@ const validTrade=v=>['hold','sell','safe'].includes(v);
 const canOrder=(m,selected)=>Array.isArray(selected)&&selected.length<=2&&new Set(selected).size===selected.length&&selected.every(id=>ordersFor(m).includes(id))&&selected.reduce((sum,id)=>sum+costs[id],0)<=m.coins&&(!selected.includes('expand')||m.hectares<24)&&(!selected.includes('fair')||!m.fairUnlocked)&&(!selected.includes('charter')||Q.eligible(m))&&(!m.infrastructure||U.available(m,selected))&&G.validOrders(m,selected.filter(id=>id!=='expand'&&id!=='fair'&&id!=='charter'&&!id.startsWith('build-')));
 const reliefCost=m=>typeof m.fairUnlocked==='boolean'?T.reliefCost(m):6;
 const crisisChoices=m=>['protect',...(m.coins>=reliefCost(m)?['relief']:[]),...(m.rate>8?['sell-tools']:[])];
-function harvest(model,selected,trade,event,laborPlan,marketPolicy,raid=false){
+function harvest(model,selected,trade,event,laborPlan,marketPolicy,raid=false,paced=false){
  const active=laborPlan!==undefined,expanded=selected.includes('expand')?3:0,expansionCost=expanded?costs.expand:0;
  const fairOpened=selected.includes('fair'),fairCost=fairOpened?costs.fair:0;
  let before={...model,hectares:model.hectares+expanded,coins:model.coins-expansionCost-fairCost};
@@ -26,14 +26,14 @@ function harvest(model,selected,trade,event,laborPlan,marketPolicy,raid=false){
  if(production)before={...before,artisans:production.workers.artisans};
  const market=marketPolicy?T.options({...before,coins:before.coins-(selected.includes('convert')?costs.convert:0)},event,marketPolicy,production.workers,selected.includes('tools')?5:0,urban):null;
  if(market)before={...before,route:market.quote.route};
- let next=G.resolveCycle(before,selected.filter(id=>id!=='expand'&&id!=='fair'&&id!=='charter'&&!id.startsWith('build-')),event,trade,model.fertility/100,market?{...production.options,...market.production,...(urban?{millingFactor:urban.millingFactor}:{}),...(before.politics?{tributeDue:Q.tribute(before.politics,marketPolicy.governance,event)}:{})}:production?.options);
+ let next=G.resolveCycle(before,selected.filter(id=>id!=='expand'&&id!=='fair'&&id!=='charter'&&!id.startsWith('build-')),event,trade,model.fertility/100,market?{...production.options,...market.production,...(urban?{millingFactor:urban.millingFactor}:{}),...(before.politics?{tributeDue:Q.tribute(before.politics,marketPolicy.governance,event)}:{}),...(paced&&trade==='safe'?{save:Math.ceil(before.people*.6)}:{})}:production?.options);
  if(prepared){const u=U.finish(next,prepared,work,raid);next={...u.model,ledger:{...next.ledger,...u.ledger}};}
  return {next,expanded,expansionCost,workers:production?.workers,fairOpened,fairCost,quote:market?.quote,urban,charterCost};
 }
 function domain(start={},version=7){
- const active=version>=3,marketActive=version>=4,urbanActive=version>=5,politicalActive=version>=6,eventActive=version>=7;
+ const paced=version>=8,active=version>=3,marketActive=version>=4,urbanActive=version>=5,politicalActive=version>=6,eventActive=version>=7;
  return {
- initial({seed}){const base=G.initial(seed).model;const model={...base,...start,fertility:100,foodLoss:0,severeStreak:0,crises:0};return {model:marketActive?{...model,farmers:model.people,artisans:0,merchants:0,fairUnlocked:false,route:'local',...(urbanActive?{infrastructure:U.initial(),settlement:'manor'}:{}),...(politicalActive?{politics:Q.initial()}:{}) ,...(eventActive?{events:D.initial()}:{})}:active?{...model,farmers:model.people,artisans:0,merchants:0}:model,policy:marketActive?{trade:'hold',labor:'land',route:'local',imports:'none',...(politicalActive?{governance:'moderate'}:{})}:active?{trade:'hold',labor:'land'}:{trade:'hold'}};},
+ initial({seed}){const base=G.initial(seed).model;const model={...base,...start,fertility:100,foodLoss:0,severeStreak:0,crises:0,...(paced?{lastFoodTurn:-1,lastFoodSevere:false,lastDilemmaTurn:-1}:{})};return {model:marketActive?{...model,farmers:model.people,artisans:0,merchants:0,fairUnlocked:false,route:'local',...(urbanActive?{infrastructure:U.initial(),settlement:'manor'}:{}),...(politicalActive?{politics:Q.initial()}:{}) ,...(eventActive?{events:D.initial()}:{})}:active?{...model,farmers:model.people,artisans:0,merchants:0}:model,policy:marketActive?{trade:'hold',labor:'land',route:'local',imports:'none',...(politicalActive?{governance:'moderate'}:{})}:active?{trade:'hold',labor:'land'}:{trade:'hold'}};},
  prepare(model,policy,command){
   if(Object.keys(command.policy).some(k=>k!=='trade'&&(!active||k!=='labor')&&(!marketActive||!['route','imports'].includes(k))&&(!politicalActive||k!=='governance'))||!canOrder(model,command.orders))throw Error('Invalid order or budget');
   const next={...policy,...command.policy};if((politicalActive&&!Q.valid(next.governance))||!validTrade(next.trade)||(active&&!P.validPlan(next.labor))||(marketActive&&(!T.validPolicy(next)||(next.route==='fair'&&!model.fairUnlocked&&!command.orders.includes('fair')))))throw Error('Invalid policy');
@@ -41,9 +41,9 @@ function domain(start={},version=7){
  },
  cycle(model,policy,ctx){
   if(model.year!==ctx.cycle)throw Error('Clock mismatch');
-  const h=harvest(model,ctx.orders,policy.trade,G.eventAt(ctx.seed,ctx.cycle),active?policy.labor:undefined,marketActive?policy:undefined,urbanActive&&ctx.cycle>=6&&G.draw(ctx.seed,'raid',ctx.cycle)<.08);
+  const h=harvest(model,ctx.orders,policy.trade,G.eventAt(ctx.seed,ctx.cycle),active?policy.labor:undefined,marketActive?policy:undefined,urbanActive&&ctx.cycle>=6&&G.draw(ctx.seed,'raid',ctx.cycle)<.08,paced);
   const {expanded,expansionCost}=h;let next=h.next;
-  if(active){const p=P.population(model,next,policy.labor,h.urban);next={...p.model,ledger:{...next.ledger,population:p.balance,workforce:h.workers}};if(urbanActive)next.settlement=U.classify(next);}
+  if(active){const p=P.population(model,next,policy.labor,h.urban,paced);next={...p.model,ledger:{...next.ledger,population:p.balance,workforce:h.workers}};if(urbanActive)next.settlement=U.classify(next);}
   // A simplified index, not an agronomic estimate. Legumes/fallow mitigate depletion;
   // expansion temporarily reduces soil quality until new land is established.
   const fertility=Math.max(65,Math.min(100,model.fertility+(next.fields===3?2:-2)-(expanded?5:0)));
@@ -54,8 +54,8 @@ function domain(start={},version=7){
   if(eventActive){const d=D.mature(n);Object.assign(n,d.model);if(d.deaths||d.arrivals){const w=P.allocation(n,policy.labor);Object.assign(n,{farmers:w.farmers,artisans:w.artisans,merchants:w.merchants});}n.settlement=U.classify(n);n.ledger={...n.ledger,matured:d.matured,population:{...n.ledger.population,arrivals:n.ledger.population.arrivals+d.arrivals,deaths:n.ledger.population.deaths+d.deaths,closing:n.people}};}
   const result={model:n,ledger:n.ledger};
   if(n.people<=Math.ceil((start.people??40)/2)||severeStreak>=3)result.outcome='collapse';
-  else if(shortage>0&&ctx.season.data?.pauseOnShortage)result.interrupt={id:'food-shortage',choices:crisisChoices(n),data:{shortage,peopleLost:model.people-n.people}};
-  else if(politicalActive){const dispute=Q.conflict(n);if(dispute)result.interrupt=dispute;else if(eventActive){const offer=D.offer(n,key=>G.draw(ctx.seed,'dilemma-'+key,ctx.cycle));if(offer)result.interrupt=offer;}}
+  else if(shortage>0&&ctx.season.data?.pauseOnShortage&&(!paced||n.lastFoodTurn!==ctx.turn||severe&&!n.lastFoodSevere)){if(paced){n.lastFoodTurn=ctx.turn;n.lastFoodSevere=severe;}result.interrupt={id:'food-shortage',choices:crisisChoices(n),data:{shortage,peopleLost:model.people-n.people}};}
+  else if(politicalActive&&(!paced||n.lastDilemmaTurn!==ctx.turn)){const dispute=Q.conflict(n);if(dispute)result.interrupt=dispute;else if(eventActive){const offer=D.offer(n,key=>G.draw(ctx.seed,'dilemma-'+key,ctx.cycle));if(offer)result.interrupt=offer;}if(paced&&result.interrupt)n.lastDilemmaTurn=ctx.turn;}
   return result;
  },
  resolve(model,policy,choice,ctx){
@@ -69,11 +69,11 @@ function domain(start={},version=7){
  }
  };
 }
-const create=(override=config(),start)=>{if(![2,3,4,5,6,7].includes(override.version))throw Error('Unsupported survival version');return Core.createCampaign(override,domain(start,override.version));};
+const create=(override=config(),start)=>{if(![2,3,4,5,6,7,8].includes(override.version))throw Error('Unsupported survival version');return Core.createCampaign(override,domain(start,override.version));};
 // Information available before committing: normal harvest and pessimistic scenario, not the seed.
-function forecast(model,selected,trade,laborPlan,marketPolicy){
+function forecast(model,selected,trade,laborPlan,marketPolicy,version=7){
  if((model.politics&&!Q.valid(marketPolicy?.governance))||!canOrder(model,selected)||!validTrade(trade)||(typeof model.fairUnlocked==='boolean'&&(!marketPolicy||!T.validPolicy(marketPolicy)||!P.validPlan(laborPlan)||(marketPolicy.route==='fair'&&!model.fairUnlocked&&!selected.includes('fair')))))throw Error('Invalid plan');
- const results=['drought','normal'].map(event=>harvest(model,selected,trade,event,laborPlan,marketPolicy));const rows=results.map(r=>r.next);
+ const results=['drought','normal'].map(event=>harvest(model,selected,trade,event,laborPlan,marketPolicy,false,version>=8));const rows=results.map(r=>r.next);
  return {harvest:rows.map(r=>r.ledger.harvest),shortage:rows.map(r=>r.ledger.shortage),stock:rows.map(r=>r.stock),goods:rows.map(r=>r.ledger.goods),netCraft:rows.map(r=>r.ledger.goodsRevenue-r.ledger.materialCost),workers:results[0].workers??null,politics:model.politics?rows.map(r=>({tribute:r.ledger.tribute,unpaid:r.ledger.unpaidTribute})):null,construction:model.infrastructure?rows.map(r=>({labor:r.ledger.constructionLabor,maintenance:r.ledger.maintenanceCost,completed:r.ledger.completedProject,spoilage:r.ledger.spoilage})):null,market:marketPolicy?results.map(r=>({...r.quote,purchased:r.next.ledger.marketPurchased,buyCost:r.next.ledger.marketBuyCost,sold:r.next.ledger.sold,grainRevenue:r.next.ledger.grainRevenue})):null};
 }
 function summarizeTurn(turn){
