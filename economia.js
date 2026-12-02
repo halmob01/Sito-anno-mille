@@ -91,7 +91,7 @@ function validOrders(m,orders){
 function available(g,id,selected=[]){return g.model.year<YEARS&&ids.includes(id)&&validOrders(g.model,[...new Set([...selected,id])]);}
 // One production cycle shared by the six-harvest adapter and the multiscale campaign.
 function resolveCycle(m,orders,eventId,tradePolicy='hold',fertilityFactor=1,production={}){
- if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus','exchange','millingFactor','tributeDue'].includes(k)))throw Error('Invalid production options');
+ if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus','exchange','millingFactor','tributeDue','save'].includes(k)))throw Error('Invalid production options');
  if(!Number.isFinite(fertilityFactor)||fertilityFactor<.5||fertilityFactor>1.2)throw Error('Invalid fertility factor');
  if(!validOrders(m,orders)||!Object.prototype.hasOwnProperty.call(events,eventId)||!['hold','sell','safe'].includes(tradePolicy))throw Error('Invalid production cycle');
  const buy=orders.includes('buy'),convert=orders.includes('convert'),tools=orders.includes('tools');
