@@ -1,0 +1,53 @@
+# Matrice di riuso V2 — audit iniziale e inventario da completare
+
+Audit iniziale del 2 dicembre 2026. Consultati direttamente sorgenti e documenti elencati sotto; analisi statica, non collaudo. La PR F02-01 deve completare l'inventario sul tree reale, fissare i commit (non soltanto main), leggere dipendenze, test, licenze, PR aperte e prove CI. Per ogni nuova funzione cercare prima tutte le repo pertinenti nel catalogo centrale; non limitarsi ai nomi di questa tabella. Non copiare sorgenti private in un repo pubblico senza autorizzazione esplicita e verifica contenuto/licenza.
+
+Legenda: C = conservare, E = estrarre/parametrizzare, V = valutare con prova di parità, R = riferimento, N = nuovo solo se assente. I path sono verificati direttamente salvo indicazione «catalogo»/«inventario #23»; tali candidati vanno letti prima dell'adozione.
+
+| Sorgente | API, funzione o asset | Decisione iniziale / controllo |
+|---|---|---|
+| Feudo II agricoltura.js | rotation, harvest, balance | C/E: mantenere formule e test; rendere colture, unità e parametri dati, non stringhe italiane nel core. Blob 6cbce718da22c84c3f87187f301a8cc203b680d0. |
+| Feudo II economia.js | initial, season, assess, replay, conditions, event, terms, trade, specialize, govern | C/E: unico ledger, regole validate, estrarre dalla sequenza scene. Prima golden test; verificare limiti su popolazione, accumulazione e costi. Mai due motori sullo stock. |
+| Feudo II PR #24 campi-game.js, campi-ui.js, economia.js | fieldCampaign, harvests, seed, draft, adapter, continuità | V/C: bozza aperta; leggere patch, test e docs/DECISIONE-RIUSO.md; sei raccolti non diventano sottogioco separato. |
+| Feudo II pianificazione.js | plan, stations, metriche, forecast | E: anteprime e pannelli, stessa funzione di risoluzione; togliere ID scene e stringhe dal nucleo. |
+| Feudo II engine.js, storia.js | EpicaEngine e scene, scelte | R/E: narrazione, tutorial e dialoghi; non riutilizzare come loop economico. |
+| Feudo II cronaca.js, mappa.js, mappa-asset.js (inventario #23) | situation/reaction/turn/ending/achievements; mapState/markup/changes; miniature | E: proiezioni pure, cronaca causale, dati storici separati; SVG passivo e token. |
+| Feudo II locale.js | get/set/pick/apply/bind/normalize | E: preferenza persistente, dir/lang; rendere configurabili lingue, chiavi e fallback. |
+| Feudo II classifica.js | check, submit, login, signup, activate, sessions, results, create, close, validAlias, randomCode, hashCode | E: riusare API/adattatore; game e max ora fissi a feudo-ii/8, non riusare come score campagna. Parametrizzare trasporto e game key. Verificare RPC/RLS e migrazioni reali. |
+| Feudo II classe-studente.js | join/leave, #classe, validazione, localStorage | E: attualmente pannello details e submit al termine quiz; rendere ingresso obbligatorio per classe e idempotente, preservare salvataggi; evitare reset incondizionato quiz e nuova UUID al reload. |
+| Feudo II docente.js | showQR, refresh, sessions, links Map, fullscreen | E: QR singolo per sessione; links Map volatile da risolvere; classifica docente per anno/progresso, permessi. Riusare libreria QR e test esistenti, verificare licenza/pin. |
+| Feudo II verifica.js, domande.js, laboratori.js (inventario #23) | attività, feedback, shuffle, stato quiz | C/E: separati dal gioco; skill e test già disponibili, nessun quiz gate. |
+| Feudo II scripts/build-site.cjs, tests, docs/QA.md (inventario #23) | allowlist, Node, Chromium | C/E: preservare esclusione reference/; eseguire effettivo build/browser e aggiornare test. |
+| Feudo I sito-feudo/index.html | newState, beginTurn, ORDERS, tick, nextEv, checkCrisis, feudoScore, vIntro, vTut, vMap, renderHud, diffChips | E/R: ingresso nome, prologo, due ordini, ritmo, feedback, design mappa e font. Non copiare monolite, Google Sheets, tracking, token result o logica economica duplicata. Blob f1d603b3dfd99c02a433c6a60503e07f5965d5c8. |
+| Laika src/core/turns.js | draw, validateTurnGame, initGame, turnAction, workersOf, targetsOf, committed, yieldOf, ready, shortfalls, market, projects, reserve, crises, netChanges | V/E: candidato kit principale di orchestrazione; prova di parità su costi, azioni, ledger e durata dinamica. Se non compatibile usare adapter/estratti mirati, non sostituire economia. |
+| Laika docs/CREARE-UN-GIOCO.md, AGENTS.md | pack schemaVersion/contentVersion, condizioni/mutazioni dichiarative, effects e trigger, metodo incarichi | R/E: configurazione neutra, separazione pack e core, PR sequenziali e gate. I bivi aciclici delle scene non sono il ciclo annuale. |
+| Laika src/core schema/engine/queue/chain (citati in #24) | validazione, replay, code di conseguenze | V: leggere API effettive e test, non inventare firme. |
+| Laika bottega/README.md, catalogo.json e temi.json | catalogo, token, SVG, figure, movimenti, scene compiler | V/E: controllare epoca/diritti e confrontare asset singoli; solo quelli compatibili con medioevo. Non importare interi set russi o regia pesante. |
+| Laika scripts/allievo-finto.cjs | Playwright, touch viewport, screenshot e trascrizione | E: automatizzare campagne reali e misurare ritmo, non simulare solo funzioni JS. |
+| corso-arabofoni engine/local-progress.js | createLocalProgressStore, validazione, storage iniettato | E: pattern persistenza generico, versioning e porte; adattare schema gioco, non ricopiare progressi corso. |
+| corso-arabofoni scripts/check-boundaries.js | findViolations | E: test confini core/pack/UI e lingue; adattare ai moduli reali, coprire dipendenze DOM/rete. |
+| corso-arabofoni engine/exercise-registry.js, exercise-evaluators.js, milestone.js, tests/browser-*.mjs (catalogo) | valutazione pura, test browser | V: eventuale estrazione quiz/attività separate; no riscrittura se già adeguate. |
+| laboratorio-ele src/engine/progress.js (catalogo) | noteAttempt, evidenze, hint, errore | V: modello evidenze tutorial e verifica, non importare punteggi/telemetria. |
+| laboratorio-ele worker/auth.js e worker/index.js (catalogo) | autorizzazione, rate limit, validazione progressi | R: principi di sicurezza, non aggiungere secondo backend o login PIN agli studenti. |
+| proteotipo worker/questionario.ts | parseSubmission, LIMITS | R/E: validazione server bounded, non importare schema questionari; Blob 732b5386071a32c1f4cc0c7cf9f236de404ae432. |
+| design-exp kit/composizione, identita, movimento (catalogo) | griglia, token, tipografia, reduced motion | V: estratti compatibili, non cambiare identità Feudo. |
+| corso-arabofoni engine/structural.css (catalogo) | layout attività responsive | V: per UI riusabile senza portare CSS globale. |
+| m_app sw.js | cache shell, versioning | V: solo se necessario per ripresa offline, niente cache dati studenti o risposte API; attenzione a build stale. |
+| videogioco-scuola src (catalogo) | architettura TypeScript, Phaser, test | R/V: consultare pattern pertinenti, non importare Phaser se SVG e JS bastano. |
+| linguaggio-comunita, epica-romanzo (docs/RIUSO) | motore EpicaEngine, CSS e reference | R/C: preservare provenienza e asset approvati; non pubblicare reference/ e non ripristinare linearità. |
+| Supabase, schema reale e migrazioni Feudo II | auth docente, sessioni, ranking | V: leggere repository e istanza autorizzata, skill e docs attuali prima di modificare; nessun nuovo backend a priori. |
+| Altri repo didattici del catalogo, nuovi inventari per repo | UI, renderer, motori, classifica, QA | V: enumerare e registrare candidati e motivi di esclusione in F02-01, con ricerca GitHub e codice/test. |
+
+## Prova di parità richiesta F02-01/02
+
+Confrontare sulla stessa configurazione e seed: V1 cinque decisioni (regressione), #24 sei raccolti e prosecuzione, loop Feudo I, Laika turns, adapter proposto. Testare costi aggregati, ordini illegali, previsioni, raccolto unico, conservazione risorse, effetti differiti, salvataggi, crash/reload e mappa. Documentare tabella funzionalità → sorgente canonica → test → esito → scelta. Non scegliere il kit in base al nome; no fork integrale se rompe il modello. Verificare licenze anche per gli asset. Per i moduli nuovi scrivere un contratto e fixture neutra; il pack Feudo è l'unico luogo dove entrano Medioevo e testi specifici.
+
+## Fonti
+
+- [Inventario PR #23](https://github.com/halmob01/Sito-anno-mille/pull/23), [decisione PR #24](https://github.com/halmob01/Sito-anno-mille/blob/feature/campi-sei-raccolti/docs/DECISIONE-RIUSO.md), [motore](https://github.com/halmob01/Sito-anno-mille/blob/main/economia.js)
+- [Feudo I](https://github.com/halmob01/sito-feudo/blob/main/index.html)
+- [Laika turns](https://github.com/halmob01/laika/blob/main/src/core/turns.js), [Bottega](https://github.com/halmob01/laika/blob/main/bottega/README.md), [allievo finto](https://github.com/halmob01/laika/blob/main/scripts/allievo-finto.cjs)
+- [Autocorso inventario](https://github.com/halmob01/autocorso/blob/main/docs/INVENTARIO-RIUSO.md), [Autocorso AGENTS](https://github.com/halmob01/autocorso/blob/main/AGENTS.md)
+- [corso-arabofoni persistenza](https://github.com/halmob01/corso-arabofoni/blob/main/engine/local-progress.js), [confini](https://github.com/halmob01/corso-arabofoni/blob/main/scripts/check-boundaries.js)
+
+Questa matrice non sostituisce docs/COMPONENTI-RIUTILIZZABILI.md: integrare i due inventari evitando duplicazioni dopo #23. Il presente è audit iniziale di fonti selezionate, non una scansione esaustiva delle repo né una convalida di runtime.
