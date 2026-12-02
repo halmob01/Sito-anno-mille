@@ -1,0 +1,18 @@
+/* Explicit allowlist for a local/CI-only V2 preview; never included in the Pages artifact. */
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist-preview');
+const sources={
+ 'index.html':'preview/campaign.html','campaign.css':'preview/campaign.css',
+ 'stile.css':'stile.css','locale.js':'locale.js','agricoltura.js':'agricoltura.js','economia.js':'economia.js',
+ 'mappa-asset.js':'mappa-asset.js','mappa.js':'mappa.js','core/campaign.js':'core/campaign.js','core/session.js':'core/session.js',
+ 'packs/feudo/campaign.js':'packs/feudo/campaign.js','packs/feudo/survival.js':'packs/feudo/survival.js','packs/feudo/field-ui.js':'packs/feudo/field-ui.js'
+};
+fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
+for(const [dest,src] of Object.entries(sources)){
+ const file=path.join(root,src);if(!fs.lstatSync(file).isFile())throw Error('Not a regular file: '+src);
+ const target=path.join(dist,dest);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(file,target);
+}
+for(const match of fs.readFileSync(path.join(dist,'index.html'),'utf8').matchAll(/(?:src|href)="([^"]+)"/g)){
+ const target=match[1];if(!Object.hasOwn(sources,target)&&!target.startsWith('https://fonts.googleapis.com/css2?family='))throw Error('Unexpected reference: '+target);
+}
+console.log('Preview ready: '+Object.keys(sources).length+' runtime files, not a Pages artifact.');
