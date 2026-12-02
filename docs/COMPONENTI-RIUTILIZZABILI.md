@@ -128,3 +128,8 @@ Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, succes
 - `scripts/simulate-campaign.cjs`: `run(seed,strategy)`, `command(state,strategy)`, pattern simulatore strategico sul motore reale, report e fixture di raggiungibilità. Strategie specifiche Feudo; riusare struttura non coefficienti. Test `tests/balance.test.cjs`.
 
 Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingressi bloccati, identità esistenti ancora abilitate), remove-player (cancellazione individuale dal server, conferma docente). Riutilizzabili attraverso transport e RPC scoped. Un partecipante rimosso può iscriversi nuovamente se le iscrizioni sono aperte; sospenderle prima. Non cancellano il salvataggio locale. Fixture DB e browser aggiornate, CI da verificare. Non sostituiscono rate limit a livello API né policy di conservazione approvata. Nessun SQL live o deploy.
+
+
+## F02-14 — audit strategie
+- A44: `scripts/simulate-campaign.cjs` esteso con porte `plan`, `respond`, `observe`, `details`; non cambia output legacy senza opzioni. Pattern di QA a seed accoppiati, conteggio decisioni/riprese, parità e misure di esito; adattare metriche al pack.
+- A45: `scripts/audit-gameplay.cjs` e `tests/gameplay-audit.test.cjs`: strategie, report e test di coerenza; usa kernel e forecast esistenti. Vedi `docs/roadmap-v2/F02-14-GAMEPLAY-AUDIT.md`. 56 campagne V8 eseguite; nuova CI Node e browser da verificare. Nessun nuovo motore.
