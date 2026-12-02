@@ -61,3 +61,7 @@ Ponte interrotto e campi secchi riflettono le condizioni effettive del modello; 
 
 ### Localizzazione (bozza)
 Preferenza unica `feudo-language` tra gioco e attività finale; fallback alla precedente preferenza del quiz. Cambio lingua senza alterare decisioni, seed, punteggio e ordine delle risposte. Testi delle scene e scelte da `ar.js`, metriche da `pianificazione.js`, voci dalla cronaca. La bozza non va integrata prima della copertura completa di UI, mappa, feedback dinamici, laboratori, classifica studente e verifica RTL; revisione madrelingua necessaria.
+
+## Campagna V2 (sviluppo separato)
+
+[Piano esecutivo](docs/roadmap-v2/PIANO-PR.md), [inventario componenti](docs/COMPONENTI-RIUTILIZZABILI.md), [baseline e decisioni F02-01](docs/roadmap-v2/F02-01-BASELINE.md), [stato lavori](docs/roadmap-v2/STATO-LAVORI.md). Il runtime attuale è la V1. Il workflow pubblica automaticamente main dopo i test: la V2 resta su branch non pubblicati fino all'approvazione.
