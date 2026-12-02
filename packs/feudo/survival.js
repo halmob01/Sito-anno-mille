@@ -1,13 +1,14 @@
 /* Agricultural survival pack; only the existing production kernel computes the harvest. */
-(function(root,factory){const api=typeof module==='object'?factory(require('../../core/campaign.js'),require('../../economia.js'),require('./campaign.js'),require('./population.js'),require('./trade.js')):factory(root.CampaignCore,root.FeudoEconomy,root.FeudoCampaign,root.FeudoPopulation,root.FeudoTrade);if(typeof module==='object')module.exports=api;else root.FeudoSurvival=api;})(globalThis,function(Core,E,F,P,T){
+(function(root,factory){const api=typeof module==='object'?factory(require('../../core/campaign.js'),require('../../economia.js'),require('./campaign.js'),require('./population.js'),require('./trade.js'),require('./urban.js')):factory(root.CampaignCore,root.FeudoEconomy,root.FeudoCampaign,root.FeudoPopulation,root.FeudoTrade,root.FeudoUrban);if(typeof module==='object')module.exports=api;else root.FeudoSurvival=api;})(globalThis,function(Core,E,F,P,T,U){
 'use strict';
 const G=E.fieldCampaign;
-const config=(version=4)=>{const c=F.config();c.version=version;return c;};
+const config=(version=5)=>{const c=F.config();c.version=version;return c;};
 const orders=Object.freeze(['convert','tools','buy','expand']);
-const costs=Object.freeze({...G.costs,expand:8,fair:T.fairCost});
-const ordersFor=m=>typeof m.fairUnlocked==='boolean'?['convert','tools','expand','fair']:orders;
+const costs=Object.freeze({...G.costs,expand:8,fair:T.fairCost,...Object.fromEntries(Object.entries(U.catalog).map(([id,p])=>[id,p.cost]))});
+const building=id=>Object.hasOwn(U.catalog,id);
+const ordersFor=m=>m.projects?['convert','tools','expand','fair',...Object.keys(U.catalog)]:typeof m.fairUnlocked==='boolean'?['convert','tools','expand','fair']:orders;
 const validTrade=v=>['hold','sell','safe'].includes(v);
-const canOrder=(m,selected)=>Array.isArray(selected)&&selected.length<=2&&new Set(selected).size===selected.length&&selected.every(id=>ordersFor(m).includes(id))&&selected.reduce((sum,id)=>sum+costs[id],0)<=m.coins&&(!selected.includes('expand')||m.hectares<24)&&(!selected.includes('fair')||!m.fairUnlocked)&&G.validOrders(m,selected.filter(id=>id!=='expand'&&id!=='fair'));
+const canOrder=(m,selected)=>Array.isArray(selected)&&selected.length<=2&&new Set(selected).size===selected.length&&selected.every(id=>ordersFor(m).includes(id))&&selected.reduce((sum,id)=>sum+costs[id],0)<=m.coins&&(!selected.includes('expand')||m.hectares<24)&&(!selected.includes('fair')||!m.fairUnlocked)&&selected.filter(building).every(id=>U.eligible(m,id))&&G.validOrders(m,selected.filter(id=>id!=='expand'&&id!=='fair'&&!building(id)));
 const reliefCost=m=>typeof m.fairUnlocked==='boolean'?T.reliefCost(m):6;
 const crisisChoices=m=>['protect',...(m.coins>=reliefCost(m)?['relief']:[]),...(m.rate>8?['sell-tools']:[])];
 function harvest(model,selected,trade,event,laborPlan,marketPolicy){
@@ -15,17 +16,19 @@ function harvest(model,selected,trade,event,laborPlan,marketPolicy){
  const fairOpened=selected.includes('fair'),fairCost=fairOpened?costs.fair:0;
  let before={...model,hectares:model.hectares+expanded,coins:model.coins-expansionCost-fairCost};
  if(marketPolicy)before={...before,fairUnlocked:model.fairUnlocked||fairOpened};
+ const construction=model.projects?U.begin(before,selected.filter(building)):null;
+ if(construction)before=construction.model;
  const production=active?P.production(before,laborPlan):null;
  if(production)before={...before,artisans:production.workers.artisans};
  const market=marketPolicy?T.options({...before,coins:before.coins-(selected.includes('convert')?costs.convert:0)},event,marketPolicy,production.workers,selected.includes('tools')?5:0):null;
  if(market)before={...before,route:market.quote.route};
- const next=G.resolveCycle(before,selected.filter(id=>id!=='expand'&&id!=='fair'),event,trade,model.fertility/100,market?{...production.options,...market.production}:production?.options);
- return {next,expanded,expansionCost,workers:production?.workers,fairOpened,fairCost,quote:market?.quote};
+ const next=G.resolveCycle(before,selected.filter(id=>id!=='expand'&&id!=='fair'&&!building(id)),event,trade,model.fertility/100*(model.projects&&U.built(model,'mill')?1.1:1),market?{...production.options,...market.production}:production?.options);
+ return {next,expanded,expansionCost,workers:production?.workers,fairOpened,fairCost,constructionCost:construction?.cost??0,quote:market?.quote};
 }
-function domain(start={},version=4){
- const active=version>=3,marketActive=version>=4;
+function domain(start={},version=5){
+ const active=version>=3,marketActive=version>=4,urbanActive=version>=5;
  return {
- initial({seed}){const base=G.initial(seed).model;const model={...base,...start,fertility:100,foodLoss:0,severeStreak:0,crises:0};return {model:marketActive?{...model,farmers:model.people,artisans:0,merchants:0,fairUnlocked:false,route:'local'}:active?{...model,farmers:model.people,artisans:0,merchants:0}:model,policy:marketActive?{trade:'hold',labor:'land',route:'local',imports:'none'}:active?{trade:'hold',labor:'land'}:{trade:'hold'}};},
+ initial({seed}){const base=G.initial(seed).model;const model={...base,...start,...(urbanActive?{projects:{},settlement:'manor'}:{}),fertility:100,foodLoss:0,severeStreak:0,crises:0};return {model:marketActive?{...model,farmers:model.people,artisans:0,merchants:0,fairUnlocked:false,route:'local'}:active?{...model,farmers:model.people,artisans:0,merchants:0}:model,policy:marketActive?{trade:'hold',labor:'land',route:'local',imports:'none'}:active?{trade:'hold',labor:'land'}:{trade:'hold'}};},
  prepare(model,policy,command){
   if(Object.keys(command.policy).some(k=>k!=='trade'&&(!active||k!=='labor')&&(!marketActive||!['route','imports'].includes(k)))||!canOrder(model,command.orders))throw Error('Invalid order or budget');
   const next={...policy,...command.policy};if(!validTrade(next.trade)||(active&&!P.validPlan(next.labor))||(marketActive&&(!T.validPolicy(next)||(next.route==='fair'&&!model.fairUnlocked&&!command.orders.includes('fair')))))throw Error('Invalid policy');
@@ -42,6 +45,8 @@ function domain(start={},version=4){
   const shortage=next.ledger.shortage, severe=shortage>=Math.ceil(model.people/4);
   const severeStreak=severe?model.severeStreak+1:0;
   const n={...next,fertility,foodLoss:model.foodLoss+shortage,severeStreak,crises:model.crises+(shortage>0?1:0),ledger:{...next.ledger,expanded,expansionCost,fertilityBefore:model.fertility,fertilityAfter:fertility,...(marketActive?{fairOpened:h.fairOpened?1:0,fairCost:h.fairCost}: {})}};
+  const urban=urbanActive?U.finish(n):null;
+  if(urban){Object.assign(n,urban.model);n.ledger={...n.ledger,constructionCost:h.constructionCost,completed:urban.completed,settlement:n.settlement};}
   const result={model:n,ledger:n.ledger};
   if(n.people<=Math.ceil((start.people??40)/2)||severeStreak>=3)result.outcome='collapse';
   else if(shortage>0&&ctx.season.data?.pauseOnShortage)result.interrupt={id:'food-shortage',choices:crisisChoices(n),data:{shortage,peopleLost:model.people-n.people}};
@@ -56,7 +61,7 @@ function domain(start={},version=4){
  }
  };
 }
-const create=(override=config(),start)=>{if(![2,3,4].includes(override.version))throw Error('Unsupported survival version');return Core.createCampaign(override,domain(start,override.version));};
+const create=(override=config(),start)=>{if(![2,3,4,5].includes(override.version))throw Error('Unsupported survival version');return Core.createCampaign(override,domain(start,override.version));};
 // Information available before committing: normal harvest and pessimistic scenario, not the seed.
 function forecast(model,selected,trade,laborPlan,marketPolicy){
  if(!canOrder(model,selected)||!validTrade(trade)||(typeof model.fairUnlocked==='boolean'&&(!marketPolicy||!T.validPolicy(marketPolicy)||!P.validPlan(laborPlan)||(marketPolicy.route==='fair'&&!model.fairUnlocked&&!selected.includes('fair')))))throw Error('Invalid plan');
@@ -68,9 +73,10 @@ function summarizeTurn(turn){
  const sum=(rows,key)=>rows.reduce((n,r)=>n+(r[key]??0),0);
  const cycles=turn.cycles.map(r=>r.ledger),resolutions=turn.resolutions.map(r=>r.ledger);
  const expanded=sum(cycles,'expanded'),expansionCost=sum(cycles,'expansionCost'),relief=sum(resolutions,'purchased'),reliefCost=sum(resolutions,'buyCost'),toolRevenue=sum(resolutions,'toolRevenue');
+ const constructionCost=sum(cycles,'constructionCost'),completed=cycles.flatMap(r=>r.completed??[]);
  const fairCost=sum(cycles,'fairCost'),fairOpened=sum(cycles,'fairOpened'),marketPurchased=sum(cycles,'marketPurchased'),marketBuyCost=sum(cycles,'marketBuyCost'),goods=sum(cycles,'goods');
  const pop=cycles.filter(r=>r.population).map(r=>r.population);const population=pop.length?{opening:pop[0].opening,closing:pop.at(-1).closing,...Object.fromEntries(['births','deaths','arrivals','departures'].map(k=>[k,sum(pop,k)]))}:null;
- return {...base,population,closing:base.closing+relief,moneyChange:base.moneyChange-expansionCost-reliefCost+toolRevenue-fairCost,flows:{...base.flows,expanded,expansionCost,relief,reliefCost,toolRevenue,fairCost,fairOpened,marketPurchased,marketBuyCost,goods}};
+ return {...base,population,closing:base.closing+relief,moneyChange:base.moneyChange-expansionCost-reliefCost+toolRevenue-fairCost-constructionCost,completed,flows:{...base.flows,expanded,expansionCost,relief,reliefCost,toolRevenue,fairCost,fairOpened,marketPurchased,marketBuyCost,goods,constructionCost}};
 }
 return {create,config,orders,ordersFor,costs,canOrder,forecast,summarizeTurn,reliefCost};
 });
