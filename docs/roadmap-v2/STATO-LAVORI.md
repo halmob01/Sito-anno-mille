@@ -12,7 +12,7 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 | Incarico | Stato | Ref / evidenze |
 |---|---|---|
 | F02-01 baseline-riuso | In revisione: audit, inventario, golden test e decisioni consegnati; CI nuova da verificare | branch audit/f02-01-baseline-riuso, F02-01-BASELINE.md |
-| F02-02 annual-core | Bloccato da F02-01 | — |
+| F02-02 campaign-core | Bloccato da F02-01 | — |
 | F02-03 campi-survival | Bloccato da F02-02 | — |
 | F02-04 onboarding-class-tutorial | Bloccato da F02-03 | — |
 | F02-05 population-labor | Bloccato da F02-04 | — |
@@ -34,3 +34,7 @@ Data / ID incarico / PR / commit sorgenti e destinazione / componenti recuperati
 - Inventario #23 conservato nel ramo e AGENTS riconciliato. Scoperto template modulare sito-game-template1 con prologo, tutorial e HUD; esaminati anche doppione modernità, Laika core/test e altre sorgenti. Fonti e commit in F02-01-BASELINE.md.
 - Decisione: recuperare #24 e il suo ledger, estratti/adattatori di Laika, pattern UI del template, niente fork integrale. Nuovo test caratterizza la rotazione legacy e l'immutabilità; esito CI da verificare. Nessuna modifica runtime o deploy.
 - Prossimo: verificare CI della PR di audit, consolidare roadmap e inventario e usare branch V2 non pubblicato per F02-02. Non dichiarare completato il gate se restano verifiche mancanti. Licenze, parità adapter, screenshot e prova studenti da svolgere nelle fasi relative.
+
+## Decisione docente successiva all'audit
+
+Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni a durata configurabile; ciclo economico interno separato). PIANO-PR §2.1 è il contratto prevalente. Riuso, QR, prologo, classifica, mappa passiva e tutte le altre decisioni invariate. F02-02 ancora bloccata dal gate F02-01; nessuna modifica runtime. La nuova CI di #26 va verificata sul commit aggiornato prima di integrare il ramo.
