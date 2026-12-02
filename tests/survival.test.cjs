@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const S=require('../packs/feudo/survival.js'),Session=require('../core/session.js');
-const fixture=(span=1)=>({...S.config(),seasons:[{id:'land',until:12,span,maxOrders:2,data:{pauseOnShortage:true}}]});
+const fixture=(span=1)=>({...S.config(2),seasons:[{id:'land',until:12,span,maxOrders:2,data:{pauseOnShortage:true}}]});
 test('soil, conversion and expansion share the original production ledger',()=>{
  const g=S.create(fixture()),s=g.initial(0),draft={orders:['expand'],policy:{trade:'hold'}};
  assert.equal(S.canOrder(s.model,['expand','convert']),false);
