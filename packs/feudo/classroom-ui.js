@@ -18,9 +18,9 @@ const tutorialKey=()=>gameKey()+':tutorial';
 const status=()=>gate.querySelector('[role=status]');
 function entry(message=''){
  stage='entry';gate.hidden=false;host.hidden=true;board.hidden=true;intro.hidden=true;gate.replaceChildren();
- const h=make('h2',t('Entra nella campagna','ادخل الحملة'));gate.append(h);
+ const h=make('h2',candidate?t('Il tuo feudo','إقطاعيتك'):t('Entra nella campagna','ادخل الحملة'));gate.append(h);
+ if(candidate){gate.append(make('p',t('Parti da un piccolo feudo. Scegli come proteggerlo e trasformalo in una città.','ابدأ بإقطاعية صغيرة. اختر كيف تحميها وحوّلها إلى مدينة.')),button(t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null),'btn'),make('small',t('Partita di prova, salvata su questo dispositivo.','لعبة تجريبية محفوظة على هذا الجهاز.')));return;}
  const p=make('p',t('Se giochi con la classe, usa il QR del docente e inserisci il tuo nome breve.','إذا كنت تلعب مع الصف، استخدم رمز المعلم وأدخل اسمك المختصر.'));gate.append(p);
- if(candidate){gate.append(make('p',t('Prototipo V8: solo esercitazione locale, nessuna classifica.','نموذج تجريبي ٨: تدريب محلي فقط، دون ترتيب.')),button(t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null)));return;}
  const form=make('form');form.id='campaign-join';
  const old=client.read();
  const label=make('label',t('Codice della classe','رمز الصف'));label.htmlFor='join-code';
@@ -84,7 +84,7 @@ function boardShell(){
 }
 function campaign(){
  stage='campaign';gate.hidden=true;host.hidden=false;intro.hidden=false;
- renderer=root.FeudoFieldUI.mount(host,{storage,key:gameKey(),seed:identity?.seed??0,allowReset:mode!=='class',onChange:sync});
+ renderer=root.FeudoFieldUI.mount(host,{game:game(),storage,key:gameKey(),seed:identity?.seed??0,allowReset:mode!=='class',onChange:sync});
  if(mode==='class'){boardShell();sync(renderer.read().state);}else board.hidden=true;
 }
 L.bind(document.getElementById('campaign-lang'),document,()=>{if(stage==='entry')entry();else if(stage==='prologue')prologue();else{renderer?.render();if(stage==='campaign'&&mode==='class')boardShell();}});
