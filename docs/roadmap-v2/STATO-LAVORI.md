@@ -80,3 +80,5 @@ Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, succes
 
 ## F02-11
 #37 integrata, CI 46833598187 verde. #38 riallineata al ramo di integrazione. Simulazioni 128 campagne e score provvisorio 0–1000; report CI campaign-balance.json. Calibrazione subordinata ai risultati; compatibilità classifica e collaudo umano ancora aperti.
+
+- Report run 46835420831: 20/96 strategie competenti raggiungono cittadina, 41 borgo, 2 collassi; naive 32/32 collassi. Nessun coefficiente economico modificato. Test di raggiungibilità aggiunto, protocollo aula v8 separato dal replay v7. Vedi F02-11-BALANCE.md. Ultima CI da verificare.
