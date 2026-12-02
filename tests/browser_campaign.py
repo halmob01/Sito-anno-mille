@@ -116,9 +116,22 @@ try:
         page.get_by_role("button",name="Salta il tutorial").click()
         expect(page.locator("#council-brief")).to_be_visible()
         expect(page.locator("#trade-policy option[value=safe]")).to_contain_text("24 sacchi")
-        page.locator('[data-order="convert"]').click()
+        expect(page.locator("#quick-plans button")).to_have_count(3)
+        expect(page.locator("#campaign-goal")).to_be_visible()
+        expect(page.locator("[data-panel=manual-plan]")).not_to_have_attribute("open","")
+        expect(page.locator(".field-game-harvest")).to_be_disabled()
+        page.locator('[data-quick="invest"]').click()
+        expect(page.locator('[data-quick="invest"]')).to_have_attribute("aria-pressed","true")
+        expect(page.locator('[data-quick="invest"]')).to_contain_text("triennale")
+        assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v8')).game.actions.length")==0
+        page.reload()
+        expect(page.locator('[data-quick="invest"]')).to_have_attribute("aria-pressed","true")
         page.locator(".field-game-harvest").click()
+        expect(page.locator("#quick-recap")).to_be_visible()
+        expect(page.locator("#campaign-goal")).to_contain_text("1/1")
         assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v8')).game.version")==8
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        page.screenshot(path=str(shots/"v8-390-quick-turn.png"),full_page=True,animations="disabled")
         assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v7')") is None
         page.reload()
         expect(page.locator("#council-brief")).to_be_visible()
