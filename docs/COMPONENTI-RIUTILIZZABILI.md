@@ -86,3 +86,13 @@ Vedi [F02-04-CLASSROOM-TUTORIAL](roadmap-v2/F02-04-CLASSROOM-TUTORIAL.md); nessu
 | A34 | tests/population-labor.test.cjs | neutral fixture, labor/ledger parity | Test portabilità, conservazione e versionamento |
 
 Vedi [F02-05](roadmap-v2/F02-05-POPULATION-LABOR.md). CI nuova da verificare.
+
+## F02-06 — Commercio (in revisione)
+
+| ID | Sorgente | API | Riuso |
+|---|---|---|---|
+| A35 | core/market.js | quote, settle | Exchange puro con domanda/offerta, limiti, spread, capacità, budget e scorta obiettivo; neutro per giochi economici |
+| A36 | packs/feudo/trade.js | quote, options, validPolicy, reliefCost | Parametri commerciali specifici di Feudo, collegamento permanente e integrazione kernel |
+| A37 | tests/trade.test.cjs | neutral fixture, route/import/ledger parity | Test di conservazione, spread, capacità e compatibilità |
+
+Vedi [F02-06](roadmap-v2/F02-06-TRADE.md). Nuova CI da verificare.
