@@ -67,3 +67,7 @@ Recuperata la #24 al commit 47f44a3e6a27bf3bb5d08012d27344592a25d1bc; resolveCyc
 ## F02-03
 
 Adattati campi-ui.js e stili field-game della #24, renderer mappa e locale locali; motore unico E.season e core multiscala. Nuovo controller core/session.js con porta storage ispirata a corso-arabofoni; niente sorgente privato. La preview non usa backend o asset Bottega. Prologo e nome dal template in F02-04. Vedi F02-03-CAMPI-SURVIVAL.md per fonti e prove previste.
+
+## F02-04
+
+Riusati vIntro/vTut del template come pattern, renderer agricolo V2 montabile, sessione storage-injected, mappa, classifica.js request/auth e QR vendor. Core/classroom.js parametrico e rankRows condiviso, SQL campaign staged su schema privato separato da quiz; schema reale verificato in sola lettura. Vedi F02-04-CLASSROOM-TUTORIAL.md. Nessun nuovo backend a pagamento o Google Sheets; nessuna modifica alla produzione. Test Node, RPC double browser e Postgres fixture da osservare.

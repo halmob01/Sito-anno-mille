@@ -13,8 +13,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 |---|---|---|
 | F02-01 baseline-riuso | Integrata sul ramo di sviluppo; CI success | #26, 91ed4f8, run 46818104195; limiti documentati |
 | F02-02 campaign-core | Integrata sul ramo di sviluppo; CI success | #27, 8e1f32a, run 46823311948 |
-| F02-03 campi-survival | In revisione: prima verticale agricola e preview separate, CI da verificare | feature/f02-03-campi-survival, F02-03-CAMPI-SURVIVAL.md |
-| F02-04 onboarding-class-tutorial | Bloccato da F02-03 | — |
+| F02-03 campi-survival | Integrata sul ramo di sviluppo; CI success | #28, 7c09b45, run 46824594328 |
+| F02-04 onboarding-class-tutorial | In revisione: UI, RPC staged, test Node/browser/SQL; CI da verificare | feature/f02-04-classroom-tutorial, F02-04-CLASSROOM-TUTORIAL.md |
 | F02-05 population-labor | Bloccato da F02-04 | — |
 | F02-06 trade | Bloccato da F02-05 | — |
 | F02-07 construction-urban | Bloccato da F02-06 | — |
@@ -48,3 +48,8 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 ## Aggiornamento F02-03
 
 - #27 integrata nel ramo sviluppo, run 46823311948 success, deploy skipped. Recuperato pannello #24 e adattato al core; pack survival v2, terreno e fertilità, politiche, carestia con scelte, sconfitta, mappa passiva, storage/draft e cronaca di turni. Preview separata dist-preview, non Pages. Nuovi test unit e browser in CI; esito da osservare. Documentati riuso, coefficienti ipotetici, limiti e API. Non dichiarare F02-03 integrata prima della CI. F02-04 è bloccata dal gate F02-03.
+
+## Aggiornamento F02-04
+
+- #28 integrata dopo CI 46824594328 verde. Recuperati renderer e sessione V2, pattern prologo/nome/tutorial template Feudo I, trasporto e auth docente, QR e polling legacy. Nuovi controller aula e ranking parametrico; SQL staged, schema reale consultato in sola lettura. Nessuna modifica dati, schema o deploy Supabase/Pages.
+- G1 riuso e API documentati; G2/G3 test Node, due browser con RPC mock e Postgres isolato aggiunti, CI da osservare; G4 tutorial con motore reale e stato separato, IT/AR da rivedere; G5 inventario e log aggiornati. Prova reale Supabase, advisor, rate limit, retention e revisione in aula restano bloccanti del rilascio. Non dichiarare classifica remota operativa prima di applicazione e test autorizzati. F02-05 dopo gate e integrazione.

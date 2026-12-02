@@ -5,6 +5,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: classroom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +34,13 @@ jobs:
       - run: python3 tests/browser_smoke.py
       - run: node scripts/build-preview.cjs
       - run: python3 tests/browser_campaign.py
+      - run: python3 tests/browser_classroom.py
+      - name: Test campaign classroom SQL on disposable PostgreSQL
+        env:
+          PGPASSWORD: test-only
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          psql -h 127.0.0.1 -U postgres -d classroom_test -f tests/campaign-classroom-db.sql
       - uses: actions/upload-artifact@v4
         with:
           name: feudo-ii-campaign-preview

@@ -18,6 +18,8 @@ try:
             page=context.new_page();errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
             page.goto(url)
+            page.get_by_role("button",name="Esercitazione senza classifica").click()
+            page.get_by_role("button",name="Salta il tutorial").click()
             expect(page.locator("#campaign-map svg")).to_be_visible()
             expect(page.locator('[data-stat="stock"] b')).to_have_text("10")
             def shot(name):
