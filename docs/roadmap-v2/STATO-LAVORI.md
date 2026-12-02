@@ -85,3 +85,5 @@ Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, succes
 
 ## F02-12
 #38 integrata dopo CI 46836251872 verde. Protocollo aula v8, motore v7. SQL staged: limite score/ciclo e cancellazione sessione chiusa/scaduta con cascade, UI e fixture. Audit Supabase read-only eseguito; tabelle campagna assenti. Vedi F02-12-RELEASE.md. CI nuova, test umano, retention/anti-abuso, backend live e autorizzazione rilascio restano gate. Nessun deploy.
+
+Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingressi bloccati, identità esistenti ancora abilitate), remove-player (cancellazione individuale dal server, conferma docente). Riutilizzabili attraverso transport e RPC scoped. Un partecipante rimosso può iscriversi nuovamente se le iscrizioni sono aperte; sospenderle prima. Non cancellano il salvataggio locale. Fixture DB e browser aggiornate, CI da verificare. Non sostituiscono rate limit a livello API né policy di conservazione approvata. Nessun SQL live o deploy.
