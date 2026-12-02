@@ -9,7 +9,7 @@ function neutral({pause=true}={}){
   if(command.orders.some(x=>x!=='upgrade')||Object.keys(command.policy).some(k=>k!=='income'))throw Error('Invalid command');
   const p={...policy,...command.policy};if(!Number.isInteger(p.income)||p.income<0||p.income>5)throw Error('Invalid income');
   if(command.orders.includes('upgrade')){if(model.stock<2)throw Error('Insufficient stock');model.stock-=2;model.spent+=2;}
-  return {model,policy:p,public:{cost:command.orders.length*2}};
+  return {model,policy:p,public:{cost:command.orders.length*2},ledger:{cost:command.orders.length*2}};
  },
  cycle(model,policy,ctx){
   model.stock+=policy.income;
@@ -30,7 +30,7 @@ test('portable non-annual fixture: preview, pause at boundary, reload and exactl
  assert.deepEqual(g.restore(JSON.parse(JSON.stringify(g.serialize(p)))),p);
  assert.throws(()=>g.commit(p,{orders:[]}));assert.throws(()=>g.resume(p,'unknown'));
  const resumed=g.resume(p,'pay');assert.equal(resumed.cycle,3);assert.equal(resumed.model.stock,8);assert.equal(resumed.model.spent,2);
- assert.equal(resumed.history[0].cycles.length,3);assert.equal(resumed.history[0].resolutions.length,1);assert.equal(g.view(resumed).season,'late');
+ assert.deepEqual(resumed.history[0].preparedLedger,{cost:2});assert.equal(resumed.history[0].cycles.length,3);assert.equal(resumed.history[0].resolutions.length,1);assert.equal(g.view(resumed).season,'late');
  assert.throws(()=>g.resume(resumed,'pay'));
  const next=g.commit(resumed,{orders:[]});assert.equal(next.cycle,7);assert.equal(next.model.stock,16);
  const end=g.commit(next,{orders:[]});assert.equal(end.cycle,8);assert.equal(end.phase,'ended');assert.equal(end.history.at(-1).planned,1);
