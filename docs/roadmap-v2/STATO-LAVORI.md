@@ -11,8 +11,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 
 | Incarico | Stato | Ref / evidenze |
 |---|---|---|
-| F02-01 baseline-riuso | In revisione: audit, inventario, golden test e decisioni consegnati; CI nuova da verificare | branch audit/f02-01-baseline-riuso, F02-01-BASELINE.md |
-| F02-02 campaign-core | Bloccato da F02-01 | — |
+| F02-01 baseline-riuso | Integrata sul ramo di sviluppo; CI success | #26, 91ed4f8, run 46818104195; limiti documentati |
+| F02-02 campaign-core | In revisione: codice, adapter e regressioni consegnati; CI nuova da verificare | feature/f02-02-campaign-core, F02-02-CAMPAIGN-CORE.md |
 | F02-03 campi-survival | Bloccato da F02-02 | — |
 | F02-04 onboarding-class-tutorial | Bloccato da F02-03 | — |
 | F02-05 population-labor | Bloccato da F02-04 | — |
@@ -38,3 +38,9 @@ Data / ID incarico / PR / commit sorgenti e destinazione / componenti recuperati
 ## Decisione docente successiva all'audit
 
 Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni a durata configurabile; ciclo economico interno separato). PIANO-PR §2.1 è il contratto prevalente. Riuso, QR, prologo, classifica, mappa passiva e tutte le altre decisioni invariate. F02-02 ancora bloccata dal gate F02-01; nessuna modifica runtime. La nuova CI di #26 va verificata sul commit aggiornato prima di integrare il ramo.
+
+## Aggiornamento F02-02
+
+- #26 integrata nel ramo docs/roadmap-feudo-ii-campagna, non main, dopo CI 46818104195 verde. I limiti di audit e licenze persistono per le importazioni successive; nessun asset importato.
+- Implementato core/campaign.js multiscala, pack Feudo, aggregazione ledger, estrazione resolveCycle dal codice #24, test neutral e regressione. Fonte e API in [F02-02-CAMPAIGN-CORE.md](F02-02-CAMPAIGN-CORE.md). Configurazione 1000–1300 provvisoria, non bilanciata; crisi con checkpoint tecnico, non dilemma completo.
+- G1: confini e fixture neutra aggiunti, CI da verificare; G2: test scritti, esiti nuovi da verificare; G3: nessuna nuova UI, browser regressivo da CI; G4: nessun nuovo materiale didattico, audit IT/AR previsto; G5: registro e provenienza aggiornati, nessun deploy. Non passare a F02-03 prima del gate F02-02.
