@@ -116,7 +116,7 @@ function render(focus){
   if(compact&&!tutorial){
    card.id='council-brief';card.replaceChildren(node('strong','',t('Il consiglio','المجلس')));
    const previous=s.history.at(-1),summary=previous&&S.summarizeTurn(previous);
-   const report=summary?.flows.shortage>0?t('Le famiglie hanno sofferto la fame nello scorso turno. Prima di investire, controlla il raccolto e le riserve.','عانت الأسر من الجوع في الجولة السابقة. راجع المحصول والمخزون قبل الاستثمار.'):m.fields===2?t('Il fattore propone di cambiare rotazione: confronta il costo del passaggio e il raccolto.','يقترح الوكيل تغيير الدورة الزراعية: قارن تكلفة الانتقال والمحصول.'):m.stock<Math.ceil(m.people*.3)?t('Il fattore segnala poche scorte rispetto agli abitanti. Come vuoi affrontare il prossimo raccolto?','يشير الوكيل إلى قلة المخزون مقارنة بالسكان. كيف ستواجه الحصاد القادم؟'):!m.fairUnlocked?t('Un mercante propone di collegare il feudo alla fiera. Valuta il costo e le tue eccedenze.','يقترح تاجر ربط الإقطاعية بالمعرض. قيّم التكلفة والفائض.'):m.politics?.support.peasants<40?t('I contadini sono scontenti. Il consiglio chiede di rivedere i tributi.','الفلاحون غير راضين. يطلب المجلس مراجعة الإتاوات.'):t('Il consiglio discute lo sviluppo del borgo: valuta cantieri, lavoro e scambi senza esaurire il grano.','يناقش المجلس تطور البلدة: قيّم البناء والعمل والتجارة دون استنفاد الحبوب.');
+   const report=m.coins<5&&m.stock>=Math.ceil(m.people*.6)?t('Il tesoro è quasi vuoto, ma hai grano da parte. Puoi vendere una parte delle scorte per finanziare nuovi investimenti.','الخزينة شبه فارغة لكن لديك حبوب مخزنة. يمكنك بيع جزء من المخزون لتمويل استثمارات جديدة.'):summary?.flows.shortage>0?t('Le famiglie hanno sofferto la fame nello scorso turno. Prima di investire, controlla il raccolto e le riserve.','عانت الأسر من الجوع في الجولة السابقة. راجع المحصول والمخزون قبل الاستثمار.'):m.fields===2?t('Il fattore propone di cambiare rotazione: confronta il costo del passaggio e il raccolto.','يقترح الوكيل تغيير الدورة الزراعية: قارن تكلفة الانتقال والمحصول.'):m.stock<Math.ceil(m.people*.3)?t('Il fattore segnala poche scorte rispetto agli abitanti. Come vuoi affrontare il prossimo raccolto?','يشير الوكيل إلى قلة المخزون مقارنة بالسكان. كيف ستواجه الحصاد القادم؟'):!m.fairUnlocked?t('Un mercante propone di collegare il feudo alla fiera. Valuta il costo e le tue eccedenze.','يقترح تاجر ربط الإقطاعية بالمعرض. قيّم التكلفة والفائض.'):m.politics?.support.peasants<40?t('I contadini sono scontenti. Il consiglio chiede di rivedere i tributi.','الفلاحون غير راضين. يطلب المجلس مراجعة الإتاوات.'):t('Il consiglio discute lo sviluppo del borgo: valuta cantieri, lavoro e scambi senza esaurire il grano.','يناقش المجلس تطور البلدة: قيّم البناء والعمل والتجارة دون استنفاد الحبوب.');
    card.append(node('p','',report));
   }
   if(compact){
@@ -136,13 +136,14 @@ function render(focus){
     const c=option.command,chosen=(d.orders.length>0||Object.keys(d.policy).length>0)&&Quick.matches(c,d,s.policy);
     const b=btn('',()=>run(()=>session.setDraft(c),'quick-'+option.id),'quick-plan');
     b.dataset.quick=option.id;b.setAttribute('aria-pressed',String(chosen));
-    const title=c.orders.length?textPair(labels[c.orders[0]]):option.id==='invest'?t('Conserva una riserva','احتفظ بمخزون'):textPair(names[option.id]);
+    const title=c.orders.length?textPair(labels[c.orders[0]]):option.id==='invest'?t('Vendi con prudenza','بع بحذر'):option.id==='trade'?t('Vendi le eccedenze','بع الفائض'):textPair(names[option.id]);
     const description=c.orders.length?t(labels[c.orders[0]][2],labels[c.orders[0]][3]):option.id==='invest'?t('Vendi solo dopo aver formato una riserva.','بع فقط بعد تكوين مخزون.'):textPair(descriptions[option.id]);
     b.append(node('strong','',title),node('span','',description));
-    b.append(node('small','quick-order',option.cost+' '+t('monete di ordini','عملة للأوامر')+' · '+(option.shortage[1]>0?t('Rischio anche senza siccità','خطر حتى دون جفاف'):option.shortage[0]>0?t('Rischio in caso di siccità','خطر عند الجفاف'):t('Nessuna carenza nei due scenari','لا نقص في السيناريوهين'))));
+    b.append(node('small','quick-order',t('Annata normale: ','عام عادي: ')+option.stock[1]+' '+t('grano','حبوب')+' · '+option.coins[1]+' '+t('monete','عملات')));
+    b.append(node('small','muted',(option.shortage[1]>0?t('Rischio anche senza siccità','خطر حتى دون جفاف'):option.shortage[0]>0?t('Rischio in caso di siccità','خطر عند الجفاف'):t('Nessuna carenza nei due scenari','لا نقص في السيناريوهين'))));
     menu.append(b);
    }
-   plan.append(menu);
+   plan.append(menu,node('small','muted',t('Stime delle risorse dopo il primo raccolto, non risultati garantiti.','تقديرات الموارد بعد الحصاد الأول، وليست نتائج مضمونة.')));
   }
   const manual=node('div','campaign-manual');manual.append(count);
   const list=node('div','field-game-orders');list.setAttribute('role','group');list.setAttribute('aria-label',t('Ordini','الأوامر'));
