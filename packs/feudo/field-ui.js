@@ -123,7 +123,7 @@ function render(focus){
   if(compact){
    // Concise, factual recap of the last completed turn. The ledger remains inspectable.
    const last=s.history.at(-1),summary=last&&S.summarizeTurn(last);
-   if(summary){const recap=node('section','campaign-recap');recap.id='quick-recap';recap.append(node('strong','',t('L’ultimo turno','الجولة الأخيرة')));const facts=node('div','campaign-facts');for(const [label,value] of [[t('Grano','الحبوب'),summary.opening+' → '+summary.closing],[t('Monete','العملات'),(summary.moneyChange>0?'+':'')+summary.moneyChange],[t('Abitanti','السكان'),summary.population?summary.population.opening+' → '+summary.population.closing:String(m.people)]]){const chip=node('div');chip.append(node('small','',label),node('b','',String(value)));facts.append(chip);}recap.append(facts);if(summary.completedProjects.length)recap.append(node('p','',t('Costruito: ','تم البناء: ')+summary.completedProjects.map(id=>textPair(buildings[id])).join(', ')));if(summary.flows.shortage)recap.append(node('p','field-game-alert',t('Cibo mancante: ','نقص الغذاء: ')+summary.flows.shortage));right.append(recap);}
+   if(summary){const recap=node('section','campaign-recap');recap.id='quick-recap';if(focus==='heading')recap.classList.add('recap-fresh');recap.append(node('strong','',t('L’ultimo turno','الجولة الأخيرة')));const facts=node('div','campaign-facts');for(const [label,value] of [[t('Grano','الحبوب'),summary.opening+' → '+summary.closing],[t('Monete','العملات'),(summary.moneyChange>0?'+':'')+summary.moneyChange],[t('Abitanti','السكان'),summary.population?summary.population.opening+' → '+summary.population.closing:String(m.people)]]){const chip=node('div');chip.append(node('small','',label),node('b','',String(value)));facts.append(chip);}recap.append(facts);if(summary.completedProjects.length)recap.append(node('p','',t('Costruito: ','تم البناء: ')+summary.completedProjects.map(id=>textPair(buildings[id])).join(', ')));if(summary.flows.shortage)recap.append(node('p','field-game-alert',t('Cibo mancante: ','نقص الغذاء: ')+summary.flows.shortage));right.append(recap);}
   }
   right.append(card);
   const plan=node('div','campaign-plan');plan.append(node('p','field-game-count',t('Ordini scelti','الأوامر المختارة')+': '+selected.length+'/2'));
@@ -138,8 +138,8 @@ function render(focus){
     b.append(node('strong','',textPair(names[option.id])),node('span','',textPair(descriptions[option.id])));
     const orderText=c.orders.length?c.orders.map(id=>textPair(labels[id])).join(' + '):t('Nessuna costruzione o investimento','لا بناء أو استثمار');
     b.append(node('small','quick-order',orderText+' · '+option.cost+' '+t('monete di ordini','عملة للأوامر')));
-    b.append(node('small','',textPair(laborLabels[c.policy.labor])+' · '+textPair(routes[c.policy.route])+' · '+textPair(imports[c.policy.imports])+' · '+textPair(governance[c.policy.governance])));
-    b.append(node('small',option.shortage[1]>0?'field-game-alert':'',t('Prossimo raccolto, normale / siccità: grano rimasto ','الحصاد القادم، عادي / جفاف: الحبوب المتبقية ')+option.stock[1]+' / '+option.stock[0]+' · '+t('cibo mancante ','نقص الغذاء ')+option.shortage[1]+' / '+option.shortage[0]));
+    if(chosen)b.append(node('small','',textPair(laborLabels[c.policy.labor])+' · '+textPair(routes[c.policy.route])+' · '+textPair(imports[c.policy.imports])+' · '+textPair(governance[c.policy.governance])));
+    b.append(node('small',option.shortage[1]>0?'field-game-alert':'',t('Cibo mancante, normale / siccità: ','نقص الغذاء، عادي / جفاف: ')+option.shortage[1]+' / '+option.shortage[0]+t(' sacchi',' كيسًا')));
     menu.append(b);
    }
    plan.append(menu);
@@ -178,13 +178,14 @@ function render(focus){
  if(compact){
   const dossier=node('details','campaign-section');dossier.dataset.panel='territory-details';dossier.open=expanded.has('territory-details');dossier.append(node('summary','',t('Situazione del feudo e dati tecnici','وضع الإقطاعية والبيانات التقنية')));
   for(const item of [...left.children])if(item.matches('details,.field-game-rotation,.field-game-fields,.map-legend,.campaign-status'))dossier.append(item);
+  const extra=node('div','field-game-stats');for(const item of [...stats.children].slice(3))extra.append(item);dossier.append(extra);
   left.append(dossier);
   stats.classList.add('compact-stats');
  }
  const err=node('p','field-game-alert');err.dataset.error='';err.setAttribute('role','alert');right.append(err);
  const reset=btn(t('Ricomincia con gli stessi imprevisti','أعد اللعب مع الأحداث نفسها'),()=>{if(confirm(t('Cancellare questa partita sperimentale?','هل تريد حذف هذه اللعبة التجريبية؟')))run(()=>session.reset(),'heading');},'pill campaign-reset');if(allowReset&&!tutorial)right.append(reset);
  right.append(node('small','muted',t('Modello con coefficienti ipotetici, non dati storici. Le risorse passano da una stagione alla successiva; questa preview usa punti sperimentali e un backend di campagna separato.','نموذج بأرقام افتراضية لا بيانات تاريخية. تنتقل الموارد بين المراحل وتستخدم هذه النسخة نقاطًا تجريبية ونظامًا منفصلًا للحملة.')));
- if(focus==='heading')heading.focus();else if((['trade-policy','labor-policy','route-policy','import-policy','governance-policy'].includes(focus)))document.getElementById(focus)?.focus({preventScroll:true});else if(focus?.startsWith('quick-'))host.querySelector('[data-quick="'+focus.slice(6)+'"]')?.focus({preventScroll:true});else if(focus){const target=host.querySelector('[data-order="'+focus+'"]');if(target){const parent=target.closest('details');if(parent)parent.open=true;target.focus({preventScroll:true});}}
+ if(focus==='heading'){if(compact&&phase==='interrupted'){const crisisTitle=right.querySelector('#campaign-crisis h3');if(crisisTitle){crisisTitle.tabIndex=-1;crisisTitle.focus();}else heading.focus();}else heading.focus();}else if((['trade-policy','labor-policy','route-policy','import-policy','governance-policy'].includes(focus)))document.getElementById(focus)?.focus({preventScroll:true});else if(focus?.startsWith('quick-'))host.querySelector('[data-quick="'+focus.slice(6)+'"]')?.focus({preventScroll:true});else if(focus){const target=host.querySelector('[data-order="'+focus+'"]');if(target){const parent=target.closest('details');if(parent)parent.open=true;target.focus({preventScroll:true});}}
 }
 render();return {render,read:session.read};
 }
