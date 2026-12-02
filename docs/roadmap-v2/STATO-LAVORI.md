@@ -99,3 +99,7 @@ Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingr
 
 ## F02-14 — audit
 #40 integrata dopo CI 46842501034 verde. Audit 56 campagne: nessuna cittadina finale, prudente 90.375 riprese oltre 30 turni, errore iniziale 8/8 recupero e fine. Avvisi forecast sempre visibili. Vedi F02-14-GAMEPLAY-AUDIT.md; CI nuova, F02-14b e pilot umano pendenti. Nessuna variazione economica, protocollo, SQL o deploy.
+
+
+## F02-14b — confronto Feudo I, candidato ritmo
+#41 integrata dopo run 46907778199 verde, 2f069b1. Confrontato direttamente index.html Feudo I (blob f1d603b3), loop evento/ordini/feedback e UI. Engine V8 candidato solo pratica, default e aula invariati. 16 campagne accoppiate: 86.5→43.25 riprese, 65.625→44.375 cicli carenza, città finale 2/8→4/8. Rango urbano e produzione distinti. Vedi F02-14B-PACED-CAMPAIGN.md. CI nuova, audit importazioni e pilot ancora aperti. Non promuovere o deployare.
