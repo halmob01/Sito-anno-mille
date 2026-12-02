@@ -83,3 +83,7 @@ Riletti trade/govern/season in economia e offerOpen/openMarket/turnAction buy in
 ## F02-07
 
 Riletti committed, progress/work e done di Laika main blob 4f6e0ede4733ff33fd17c933b5a9c44a69f36206 (vecchio ref audit 404). Core/projects adatta il lifecycle a un pool di lavoro aggregato; pack urban parametrizza 7 progetti. Riuso E.season, core/workforce e market, asset e mappa Feudo già presenti. Un ledger. V5 separata, no deploy. Vedi F02-07-CONSTRUCTION-URBAN.md.
+
+## F02-08
+
+#32 integrata e #33 chiusa senza merge. Nuova baseline #32 conservata; ramo politics-aligned. core/interests.js (shift, transfer), packs/feudo/politics.js (initial, valid, cycle, resolve); riuso terms/govern, core campaign, market e renderer. Prelievo e tesoro riconciliati, accordo/imposizione/statuto, capacità commerciale legata al consenso. Pack v6, versioni precedenti conservate. Test aggiunti, CI da verificare. Vedi docs/roadmap-v2/F02-08-SOCIETY-POLITICS.md. Nessun deploy.
