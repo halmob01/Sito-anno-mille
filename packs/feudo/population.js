@@ -26,11 +26,11 @@ function production(model,id){
  const workers=allocation(model,id);
  return {workers,options:{laborFactor:workers.farmers/model.people,workshop:workers.artisans>0,goodsLimit:Math.max(0,Math.floor(model.people/8)),goodsPrice:3,materialPrice:2,marketBonus:workers.merchants}};
 }
-function population(before,after,policy){
+function population(before,after,policy,urban={}){
  const l=after.ledger;
  // Reuse the pre-existing kernel's food-dependent natural population change.
  const births=Math.max(0,after.people-before.people),deaths=Math.max(0,before.people-after.people);
- const arrivals=l.shortage===0&&after.stock>=20&&l.harvest+(l.marketPurchased??0)>=before.people+l.seed+l.tribute&&after.people<500?Math.min(2,Math.floor(after.stock/20),500-after.people):0;
+ const arrivals=l.shortage===0&&after.stock>=20&&l.harvest+(l.marketPurchased??0)>=before.people+l.seed+l.tribute&&after.people<500?Math.min(2+(urban.extraHousing??0),Math.floor(after.stock/20),500-after.people):0;
  const departures=l.shortage>=Math.ceil(before.people/5)?Math.min(Math.max(0,after.people-1),Math.ceil(l.shortage/10)):0;
  const balance=W.reconcilePopulation(before.people,{births,deaths,arrivals,departures});
  const model={...after,people:balance.closing};

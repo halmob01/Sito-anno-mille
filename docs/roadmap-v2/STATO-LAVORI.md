@@ -16,8 +16,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 | F02-03 campi-survival | Integrata sul ramo di sviluppo; CI success | #28, 7c09b45, run 46824594328 |
 | F02-04 onboarding-class-tutorial | Integrata sul ramo di sviluppo; CI success | #29, bdb5cbb, run 46826025579; SQL produzione non applicato |
 | F02-05 population-labor | Integrata sul ramo di sviluppo; CI success | #30, 27df4c6, run 46827262072 |
-| F02-06 trade | In revisione: pack v4, prezzi, mercati e import, CI da verificare | feature/f02-06-trade, F02-06-TRADE.md |
-| F02-07 construction-urban | Bloccato da F02-06 | — |
+| F02-06 trade | Integrata sul ramo di sviluppo; CI success | #31, 1fbf7ea, run 46828510334 |
+| F02-07 construction-urban | In revisione: pack v5, cantieri e insediamenti, CI da verificare | feature/f02-07-construction-urban, F02-07-CONSTRUCTION-URBAN.md |
 | F02-08 society-politics | Bloccato da F02-07 | — |
 | F02-09 events-gameplay | Bloccato da F02-08 | — |
 | F02-10 ui-map | Bloccato da F02-09 | — |
@@ -61,3 +61,7 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 ## Aggiornamento F02-06
 
 - #30 integrata dopo CI 46827262072 verde; deploy skipped. Pack v4 con mercato locale e fiera, quote/capacità, import prima del consumo, budget riservato, prezzi senza arbitraggio puro, trasporto e materiali. Motore E.season unico; core/market.js generico, pack trade e UI esistente. V2/v3 replayabili con namespace separati; test scritti, CI da osservare. F02-07 dopo gate. Calibrazione, deterioramento scorte, playtest, backend reale ancora da verificare; nessun deploy.
+
+## Aggiornamento F02-07
+
+- #31 integrata dopo CI 46828510334 verde, deploy skipped. Pack v5 con 7 progetti permanenti, prerequisiti/costi/crew/manutenzione, perdita stoccaggio e razzia, effetti su produzione e mercato, classificazione insediamento per stato. Core/projects.js neutro, pattern Laika (main blob 4f6e0ed; vecchio ref 404), mappa e ledger esistenti. V2–V4 replayabili; nessuna migrazione. Test scritti, CI da osservare. F02-08 dopo gate; percorso completo standard e bilanciamento ancora da provare. Nessun deploy.

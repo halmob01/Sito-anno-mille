@@ -52,11 +52,14 @@ try:
             page.reload()
             expect(page.locator("#import-policy")).to_have_value("need")
             shot("commercio")
-            saved=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")
+            expect(page.locator("#urban-current")).to_contain_text("Feudo rurale")
+            expect(page.locator("[data-order=build-market]")).to_be_disabled()
+            expect(page.locator("#campaign-map [data-project=market]")).to_have_count(0)
+            saved=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")
             page.locator("#campaign-lang").click()
             expect(page.locator("html")).to_have_attribute("dir","rtl")
             expect(page.locator("#page-title")).to_contain_text("الإقطاعية")
-            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")==saved
+            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")==saved
             shot("arabo")
             page.locator("#campaign-lang").click()
             # Exercise the actual browser controller on its deterministic seed with an
@@ -64,19 +67,30 @@ try:
             page.on("dialog",lambda d:d.accept())
             page.locator(".campaign-reset").click()
             page.locator("#trade-policy").select_option("sell")
+            page.locator(".field-game-harvest").click()
+            page.locator("[data-order=build-granary]").click()
+            expect(page.locator("#campaign-forecast")).to_contain_text("Lavoratori al cantiere")
+            page.reload()
+            expect(page.locator("[data-order=build-granary]")).to_have_attribute("aria-pressed","true")
+            page.locator(".field-game-harvest").click()
+            expect(page.locator("#campaign-map [data-construction=granary]")).to_have_count(1)
+            expect(page.locator("#campaign-map [data-project=granary]")).to_have_count(0)
+            shot("cantiere")
+            page.locator(".campaign-reset").click()
+            page.locator("#trade-policy").select_option("sell")
             for _ in range(10):
                 if page.locator("#campaign-crisis").count() or page.locator("#campaign-end").count():break
                 page.locator(".field-game-harvest").click()
             expect(page.locator("#campaign-crisis")).to_be_visible()
             shot("carestia")
-            before=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")
+            before=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")
             page.reload()
             expect(page.locator("#campaign-crisis")).to_be_visible()
-            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")==before
+            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")==before
             page.locator('[data-crisis="protect"]').click()
             # The next decision is either a normal turn or a later crisis in the
             # same multiyear interval. Never re-run the previous decision.
-            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v4')).game.actions.at(-1).type")=="resume"
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v5')).game.actions.at(-1).type")=="resume"
             shot("ripresa")
             assert not errors,errors
             context.close()

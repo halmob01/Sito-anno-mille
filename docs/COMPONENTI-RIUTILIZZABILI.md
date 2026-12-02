@@ -96,3 +96,13 @@ Vedi [F02-05](roadmap-v2/F02-05-POPULATION-LABOR.md). CI nuova da verificare.
 | A37 | tests/trade.test.cjs | neutral fixture, route/import/ledger parity | Test di conservazione, spread, capacità e compatibilità |
 
 Vedi [F02-06](roadmap-v2/F02-06-TRADE.md). Nuova CI da verificare.
+
+## F02-07 — Cantieri (in revisione)
+
+| ID | Sorgente | API | Riuso |
+|---|---|---|---|
+| A38 | core/projects.js | initial, canStart, start, maintain, advance | Lifecycle puro di progetti permanenti, costi e capacità lavoro, prerequisiti e condizione |
+| A39 | packs/feudo/urban.js | defs, prepare, work, benefits, finish, classify | Pack storico: infrastrutture e insediamento emergente, ledger e proiezioni |
+| A40 | tests/construction-urban.test.cjs | neutral fixture, project/ledger/map parity | Test dei progetti, costo, decadenza e compatibilità |
+
+Vedi [F02-07](roadmap-v2/F02-07-CONSTRUCTION-URBAN.md). Nuova CI da verificare.
