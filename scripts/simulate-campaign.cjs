@@ -2,8 +2,8 @@ const S=require('../packs/feudo/survival.js'),Score=require('../packs/feudo/scor
 const strategies=['naive','aggressive','prudent','mixed'];
 function command(s,strategy){const m=s.model,orders=[];const add=id=>{if(S.canOrder(m,[...orders,id]))orders.push(id);};if(strategy!=='naive'){if(m.fields!==3)add('convert');if(m.rate<12)add('tools');if(strategy!=='prudent'||m.stock>=20)add('expand');if(m.stock>=20){for(const id of ['build-granary','build-mill','build-housing','fair','build-bridge','build-workshops','build-market','build-walls'])add(id);}}
 const labor=strategy==='naive'?'land':m.stock>=Math.min(60,Math.ceil(m.people*.65))?(strategy==='aggressive'?'trade':strategy==='mixed'?'craft':'balanced'):'land';return {orders,policy:{trade:strategy==='aggressive'?'sell':strategy==='naive'?'hold':'safe',labor,route:m.fairUnlocked?'fair':'local',imports:strategy==='naive'?'none':'need',governance:'moderate'}};}
-function run(seed,strategy,{plan=command,respond=null,observe=()=>{},details=false}={}){
- const g=S.create();let s=g.initial(seed),steps=0,peak='manor',maxPeople=0,maxSpecialists=0,maxBuildings=0;
+function run(seed,strategy,{plan=command,respond=null,observe=()=>{},details=false,game=S.create()}={}){
+ const g=game;let s=g.initial(seed),steps=0,peak='manor',maxPeople=0,maxSpecialists=0,maxBuildings=0;
  const stages=['manor','village','borough','town'];
  observe(s,null);
  while(s.phase!=='ended'&&steps++<1000){
