@@ -50,7 +50,7 @@ function createCampaign(raw,domain){
  }
  function finish(s){
   const t=s.active;
-  s.history.push({id:t.id,season:t.season,start:t.start,end:s.cycle,planned:t.planned,orders:t.orders,policy:t.policy,cycles:t.cycles,resolutions:t.resolutions,outcome:s.outcome});
+  s.history.push({id:t.id,season:t.season,start:t.start,end:s.cycle,planned:t.planned,orders:t.orders,policy:t.policy,preparedLedger:t.preparedLedger,cycles:t.cycles,resolutions:t.resolutions,outcome:s.outcome});
   s.active=null;s.phase=s.outcome||s.cycle===end?'ended':'ready';return s;
  }
  function interruption(v){
@@ -76,7 +76,7 @@ function createCampaign(raw,domain){
   fail(a.orders.length<=season.maxOrders,'Order budget exceeded');
   // Pure domain validation. No hidden event resolution during preview.
   const p=json(domain.prepare(json(state.model),json(state.policy),json(a),ctx(state)));
-  fail(exact(p,['model','policy','public'])&&own(p,'model')&&record(p.policy),'Invalid prepared domain state');
+  fail(exact(p,['model','policy','public','ledger'])&&own(p,'model')&&record(p.policy)&&(!own(p,'ledger')||record(p.ledger)),'Invalid prepared domain state');
   return {a,season,p,span:Math.min(season.span,season.until-state.cycle,end-state.cycle)};
  }
  function preview(state,raw){
@@ -88,7 +88,7 @@ function createCampaign(raw,domain){
   fail(s.actions.length<MAX_ACTIONS,'Action limit');
   s.turn++;s.model=p.model;s.policy=p.policy;
   s.actions.push({type:'turn',command:a});
-  s.active={id:s.turn,season:season.id,start:s.cycle,planned:span,orders:a.orders,policy:json(s.policy),cycles:[],resolutions:[],interrupt:null};
+  s.active={id:s.turn,season:season.id,start:s.cycle,planned:span,orders:a.orders,policy:json(s.policy),preparedLedger:p.ledger??{},cycles:[],resolutions:[],interrupt:null};
   s.phase='running';return run(s);
  }
  function resume(state,choice){
