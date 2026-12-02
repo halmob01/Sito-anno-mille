@@ -5,7 +5,7 @@ const sources={
  'index.html':'preview/campaign.html','teacher.html':'preview/teacher.html','campaign.css':'preview/campaign.css',
  'classifica.js':'classifica.js','qrcode.js':'qrcode.js','core/classroom.js':'core/classroom.js','packs/feudo/classroom-ui.js':'packs/feudo/classroom-ui.js','packs/feudo/teacher-ui.js':'packs/feudo/teacher-ui.js',
  'stile.css':'stile.css','locale.js':'locale.js','agricoltura.js':'agricoltura.js','economia.js':'economia.js',
- 'mappa-asset.js':'mappa-asset.js','mappa.js':'mappa.js','core/campaign.js':'core/campaign.js','core/session.js':'core/session.js','core/workforce.js':'core/workforce.js','packs/feudo/population.js':'packs/feudo/population.js',
+ 'mappa-asset.js':'mappa-asset.js','mappa.js':'mappa.js','core/campaign.js':'core/campaign.js','core/session.js':'core/session.js','core/workforce.js':'core/workforce.js','core/market.js':'core/market.js','packs/feudo/trade.js':'packs/feudo/trade.js','packs/feudo/population.js':'packs/feudo/population.js',
  'packs/feudo/campaign.js':'packs/feudo/campaign.js','packs/feudo/survival.js':'packs/feudo/survival.js','packs/feudo/field-ui.js':'packs/feudo/field-ui.js'
 };
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
