@@ -4,6 +4,11 @@
 const S=root.FeudoSurvival,A=root.Agricoltura,L=root.FeudoLocale,t=L.pick;
 function mount(host,{game=S.create(),storage,key,seed=0,tutorial=false,onChange=()=>{},onFinish=()=>{},allowReset=true}={}){
 const labels={
+ mill:['Mulino','مطحنة','12 monete · 2 raccolti · resa +10%','١٢ عملة · حصادان · غلة أعلى'],
+ granary:['Granaio ampliato','مخزن موسع','10 monete · 2 raccolti · riserva prudente 40','١٠ عملات · حصادان · مخزون ٤٠'],
+ workshop:['Botteghe','ورش','16 monete · 3 raccolti · maggiori ricavi','١٦ عملة · ٣ حصادات · دخل أعلى'],
+ road:['Strada commerciale','طريق تجاري','18 monete · 3 raccolti · trasporto −2','١٨ عملة · ٣ حصادات · نقل أقل'],
+ walls:['Mura','أسوار','25 monete · 4 raccolti · difesa futura','٢٥ عملة · ٤ حصادات · دفاع مستقبلي'],
  fair:['Collega il feudo alla fiera','اربط الإقطاعية بالمعرض','12 monete una tantum; maggiore capacità di scambio.','١٢ عملة مرة واحدة؛ قدرة تبادل أكبر.'],
  convert:['Passa alla triennale','انتقل إلى الدورة الثلاثية','5 monete; raccolto −30% solo al passaggio.','٥ عملات؛ المحصول أقل بنسبة ٣٠٪ في سنة الانتقال فقط.'],
  tools:['Migliora gli attrezzi','حسّن الأدوات','5 monete; dal prossimo raccolto resa +1.','٥ عملات؛ تزيد غلة المحصول القادم بوحدة.'],
@@ -13,7 +18,7 @@ const labels={
 const laborLabels={land:['Tutti nei campi','الجميع في الحقول'],balanced:['Lavoro diversificato','عمل متنوع'],craft:['Priorità alle botteghe','أولوية للورش'],trade:['Priorità agli scambi','أولوية للتجارة']};
 const routes={local:['Mercato locale','السوق المحلية'],fair:['Fiera regionale','المعرض الإقليمي']};
 const imports={none:['Nessun acquisto automatico','لا شراء تلقائي'],need:['Compra solo per evitare carenze','اشتر لتجنب النقص فقط'],reserve:['Compra anche per una riserva di 20 sacchi','اشتر أيضًا لتكوين مخزون ٢٠ كيسًا']};
-const trade={hold:['Conserva tutte le eccedenze','احتفظ بكل الفائض'],sell:['Vendi: conserva 5 sacchi','بع واحتفظ بخمسة أكياس'],safe:['Vendi con prudenza: conserva 20 sacchi','بع بحذر واحتفظ بعشرين كيسًا']};
+const trade={hold:['Conserva tutte le eccedenze','احتفظ بكل الفائض'],sell:['Vendi: conserva 5 sacchi','بع واحتفظ بخمسة أكياس'],safe:['Vendi con prudenza: conserva 20 sacchi (40 con granaio)','بع بحذر واحتفظ بعشرين كيسًا']};
 const crops={Frumento:'قمح',Legumi:'بقوليات',Maggese:'أرض بور'};
 const seasons={land:['La terra','الأرض'],surplus:['Le eccedenze','الفائض'],borough:['Il borgo','البلدة'],town:['La città','المدينة']};
 const events={normal:['Annata normale','عام عادي'],drought:['Siccità','جفاف'],rain:['Piogge eccessive','أمطار غزيرة'],fair:['Mercanti alla fiera','تجار في المعرض'],tribute:['Tributo straordinario','إتاوة إضافية']};
@@ -34,7 +39,7 @@ function render(focus){
  host.replaceChildren();
  if(tutorial){const tip=node('section','campaign-status');tip.id='tutorial-guide';tip.append(node('strong','',t('Tutorial giocato','تدريب عملي')),node('p','',s.cycle===0?t('Osserva le scorte. Seleziona la rotazione triennale, confronta i due raccolti possibili e conferma. Questa è una prova separata.','راقب المخزون. اختر الدورة الثلاثية وقارن الحصادين المحتملين ثم أكد. هذا تدريب منفصل.'):t('Leggi il bilancio: il passaggio costa monete e riduce temporaneamente la resa. Ora inizia la partita vera con risorse intatte.','اقرأ الميزان: الانتقال يكلف عملات ويخفض الغلة مؤقتًا. ابدأ اللعبة الفعلية بمواردها الأصلية.')));if(s.cycle>0){tip.append(btn(t('Inizia la campagna','ابدأ الحملة'),onFinish,'btn'));host.append(tip);}else host.append(tip);}
  document.getElementById('page-title').textContent=t('Dal feudo alla città','من الإقطاعية إلى المدينة');
- document.getElementById('intro').textContent=t('Governi una dinastia: proteggi gli abitanti, accumula risorse e diversifica il lavoro. Le fasi urbane saranno sviluppate nelle prossime versioni.','تحكم سلالة: احمِ السكان وكوّن مخزونًا ونوّع العمل. ستُطوَّر المراحل الحضرية لاحقًا.');
+ document.getElementById('intro').textContent=t('Governi una dinastia: proteggi gli abitanti, accumula risorse e diversifica il lavoro. Costruisci infrastrutture e sviluppa il borgo.','تحكم سلالة: احمِ السكان وكوّن مخزونًا ونوّع العمل. ستُطوَّر المراحل الحضرية لاحقًا.');
  const stage=node('div','campaign-stage'),left=node('section'),right=node('section');stage.append(left,right);host.append(stage);
  const h=node('div','field-game-head'),heading=node('h3','',v.season?textPair(seasons[v.season]):t('Fine campagna','نهاية الحملة'));heading.tabIndex=-1;heading.id='campaign-heading';h.append(heading,node('strong','',t('Anno','السنة')+' '+v.date+' · '+t('Turno','الدور')+' '+s.turn));left.append(h);
  const stats=node('div','field-game-stats');
@@ -46,8 +51,9 @@ function render(focus){
  const map=node('div','campaign-map');map.id='campaign-map';
  // Map is passive; existing SVG renderer, never an input or a second model.
  map.innerHTML=root.FeudoMap.markup(m,'campaign-territory');
- if(L.get()==='ar'){const dict={CASTELLO:'القلعة',CHIESA:'الكنيسة',GRANAIO:'مخزن الحبوب',CAMPI:'الحقول',SCAMBI:'تبادل',MERCATO:'السوق',VILLAGGIO:'القرية','BORGO ARTIGIANO':'بلدة حرفية','VILLAGGIO DI MESTIERI':'قرية حرفية',FIERA:'المعرض'};for(const e of map.querySelectorAll('text'))if(dict[e.textContent])e.textContent=dict[e.textContent];map.querySelector('title').textContent='أرض الإقطاعية';map.querySelector('desc').textContent=m.fields+' حقول، '+m.people+' سكان، '+m.stock+' أكياس حبوب';}
+ if(L.get()==='ar'){const dict={FEUDO:'إقطاعية','CITTÀ':'مدينة',CASTELLO:'القلعة',CHIESA:'الكنيسة',GRANAIO:'مخزن الحبوب',CAMPI:'الحقول',SCAMBI:'تبادل',MERCATO:'السوق',VILLAGGIO:'القرية','BORGO ARTIGIANO':'بلدة حرفية','VILLAGGIO DI MESTIERI':'قرية حرفية',FIERA:'المعرض'};for(const e of map.querySelectorAll('text'))if(dict[e.textContent])e.textContent=dict[e.textContent];map.querySelector('title').textContent='أرض الإقطاعية';map.querySelector('desc').textContent=m.fields+' حقول، '+m.people+' سكان، '+m.stock+' أكياس حبوب';}
  left.append(map);
+ if(m.projects){const u=node('section','campaign-status');u.id='urban-current';const stages={manor:['Feudo','إقطاعية'],village:['Villaggio','قرية'],borough:['Borgo','بلدة'],town:['Cittadina','مدينة']};u.append(node('strong','',textPair(stages[m.settlement])));for(const [id,p] of Object.entries(m.projects))u.append(node('p','',textPair(labels[id])+' · '+(p.remaining?t('Raccolti di lavoro rimanenti','حصادات العمل المتبقية')+': '+p.remaining:t('Completato','مكتمل'))));u.append(node('small','',t('I cantieri si fermano durante le carenze alimentari. La crescita urbana dipende da abitanti, mestieri e infrastrutture.','تتوقف الأشغال عند نقص الغذاء. يعتمد نمو المدينة على السكان والمهن والبنية التحتية.')));left.append(u);}
  if(marketPolicy){const market=node('div','campaign-status');market.id='market-current';market.append(node('strong','',t('Rete commerciale','شبكة التجارة')),node('p','',textPair(routes[m.route])+' · '+(m.fairUnlocked?t('Collegamento alla fiera disponibile','الاتصال بالمعرض متاح'):t('Fiera non collegata','المعرض غير متصل'))));left.append(market);}
  const fieldCount=selected.includes('convert')?3:m.fields,hectares=m.hectares+(selected.includes('expand')?3:0);
  const fieldTitle=node('p','field-game-rotation',(fieldCount===2?t('Rotazione biennale','الدورة الثنائية'):t('Rotazione triennale','الدورة الثلاثية'))+' · '+(Math.round(hectares*(fieldCount-1)/fieldCount*10)/10)+' / '+hectares+' ha'+(selected.includes('convert')||selected.includes('expand')?' · '+t('Piano non confermato','خطة غير مؤكدة'):''));
@@ -60,6 +66,7 @@ function render(focus){
   if(summary.flows.shortage)result.append(node('p','field-game-alert',t('Carenza alimentare totale: ','نقص الغذاء الإجمالي: ')+summary.flows.shortage));
   if(summary.population){const p=summary.population;result.append(node('p','',t('Popolazione','السكان')+': '+p.opening+' → '+p.closing+' · '+t('Nascite','مواليد')+' +'+p.births+' · '+t('Morti','وفيات')+' −'+p.deaths+' · '+t('Arrivi','وافدون')+' +'+p.arrivals+' · '+t('Partenze','مغادرون')+' −'+p.departures));}
   if(l.market){const f=summary.flows;result.append(node('p','',t('Importazioni','الواردات')+': '+f.marketPurchased+' · '+t('Costo','التكلفة')+': '+f.marketBuyCost+' · '+t('Ricavi grano','دخل الحبوب')+': '+f.grainRevenue),node('p','',t('Beni venduti','السلع المباعة')+': '+f.goods+' · '+t('Materiali','المواد')+': '+f.materialCost+' · '+t('Ricavi botteghe','دخل الورش')+': '+f.goodsRevenue+' · '+t('Trasporti','النقل')+': '+f.fee+' · '+t('Collegamento','الاتصال')+': '+f.fairCost));}
+  if(m.projects)result.append(node('p','',t('Costi cantieri','تكلفة البناء')+': '+summary.flows.constructionCost+' · '+t('Completati','مكتمل')+': '+summary.completed.map(id=>textPair(labels[id])).join(', '))); 
   left.append(result);
  }
  if(warning){const w=node('p','field-game-alert',warning==='invalid-save'?t('Salvataggio non valido: non è stato ripristinato. La prossima conferma salverà una nuova partita.','لم يُستعد الحفظ غير الصالح. سيحفظ التأكيد القادم لعبة جديدة.'):t('Salvataggio non disponibile: la partita resta in questa pagina.','الحفظ غير متاح؛ تبقى اللعبة في هذه الصفحة.'));right.append(w);}
