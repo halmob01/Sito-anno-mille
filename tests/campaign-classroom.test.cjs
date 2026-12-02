@@ -15,3 +15,8 @@ test('transport separates game/version and anonymous vs teacher capability',asyn
  assert.equal(calls[0][0],'/rest/v1/rpc/campaign_student');assert.equal(calls[0][1].body.p_game,'neutral');assert.equal(calls[0][1].body.p_version,3);
  assert.equal(calls[1][1].token,'jwt');assert.equal(calls[0][1].token,undefined);
 });
+
+test('ranking compares equal historical checkpoints and disambiguates homonyms',()=>{
+ const rows=[{player:'a',alias:'Alex',cycle:1,score:400,status:'playing'},{player:'b',alias:'Alex',cycle:1,score:400,status:'playing'},{player:'c',alias:'C',cycle:2,score:300,status:'playing'},{player:'d',alias:'D',cycle:0,score:0,status:'joined'}];
+ const r=C.rankRows(rows);assert.deepEqual(r.map(x=>x.rank),[1,1,1,null]);assert.notEqual(r[1].displayAlias,r[2].displayAlias);assert.equal(rows[0].rank,undefined);
+});
