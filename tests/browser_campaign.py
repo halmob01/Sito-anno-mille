@@ -109,7 +109,8 @@ try:
             assert not errors,errors
             context.close()
         context=browser.new_context(viewport={"width":390,"height":844},has_touch=True)
-        page=context.new_page()
+        page=context.new_page();errors=[]
+        page.on("pageerror",lambda e: errors.append(str(e)))
         page.goto(url+"?engine=8")
         expect(page.locator("#campaign-join")).to_have_count(0)
         page.get_by_role("button",name="Esercitazione senza classifica").click()
@@ -126,6 +127,7 @@ try:
         expect(page.locator("#trade-policy option[value=safe]")).to_contain_text("24 sacchi")
         expect(page.locator("#quick-plans button")).to_have_count(3)
         expect(page.locator("#campaign-goal")).to_be_visible()
+        assert page.locator("#quick-plans button").first.bounding_box()["y"] < 844, "First choice below first phone viewport"
         assert not page.locator("[data-panel=manual-plan]").evaluate("(el) => el.open")
         expect(page.locator("#campaign-forecast")).to_be_hidden()
         expect(page.locator("#intro")).to_be_hidden()
@@ -139,6 +141,8 @@ try:
         expect(page.locator("#quick-confirmation")).to_be_visible()
         page.locator(".field-game-harvest").click()
         expect(page.locator("#quick-recap")).to_be_visible()
+        expect(page.locator("#quick-recap")).to_be_focused()
+        expect(page.locator("#quick-recap")).to_contain_text("10 → 11")
         expect(page.locator("#campaign-goal")).to_contain_text("1/1")
         assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v8')).game.version")==8
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
@@ -147,6 +151,14 @@ try:
         page.reload()
         expect(page.locator("#council-brief")).to_be_visible()
         expect(page.locator("#campaign-board")).to_be_hidden()
+        saved=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v8')")
+        page.locator("#campaign-lang").click()
+        expect(page.locator("html")).to_have_attribute("dir","rtl")
+        expect(page.locator("#quick-plans button")).to_have_count(3)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v8')")==saved
+        page.locator("#campaign-lang").click()
+        assert not errors,errors
         page.goto(url)
         expect(page.locator("#campaign-join")).to_be_visible()
         context.close()
