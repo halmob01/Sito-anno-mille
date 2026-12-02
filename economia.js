@@ -27,7 +27,7 @@ function govern(s,choice,p){const c=conditions(s),local=choice==='riserva_comune
  const paid=t.settlement<=n.coins&&n.ledger.unpaidTribute===0&&n.ledger.fee===fee?t.settlement:0;
  return {...n,coins:n.coins-paid,government:t.government,ledger:{...n.ledger,tributeDue:t.tribute,settlement:paid,settlementDue:t.settlement,commonReserve:local?t.reserve:0,extraToll:fair?c.extraToll:0,extraMaterial:c.extraMaterial}};
 }
-function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null}={}){
+function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null,marketBonus=0,goodsLimit=Infinity}={}){
  if(!Number.isInteger(tributeDue)||tributeDue<0||!Number.isFinite(weather)||weather<0||weather>2||!Number.isInteger(save)||save<0||!Number.isInteger(fee)||fee<0)throw Error('Invalid season');
  // Specialization reduces agricultural labor in subsequent seasons.
  if(laborFactor!==null&&(!Number.isFinite(laborFactor)||laborFactor<0||laborFactor>1))throw Error('Invalid labor factor');
@@ -40,7 +40,7 @@ function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,i
  const remaining=available-paidSeed-paidTribute-food;
  const stock=Math.min(save,remaining),surplus=remaining-stock;
  const sold=sell&&s.market?surplus:0;
- const goods=workshop&&s.market?Math.min(s.artisans,Math.floor(s.coins/materialPrice)):0,materialCost=goods*materialPrice,goodsRevenue=goods*goodsPrice,grainRevenue=sold*price;
+ const goods=workshop&&s.market?Math.min(s.artisans,Math.floor(s.coins/materialPrice),goodsLimit):0,materialCost=goods*materialPrice,goodsRevenue=goods*goodsPrice,grainRevenue=sold*price+Math.min(sold,marketBonus);
  const grossCoins=s.coins+grainRevenue+goodsRevenue-materialCost,paidFee=Math.min(fee,grossCoins),coins=grossCoins-paidFee;
  const investment=invest&&coins>=5?5:0;
  const people=shortage?Math.max(1,s.people-Math.ceil(shortage/4)):s.people+(surplus+stock>=10?2:0);
