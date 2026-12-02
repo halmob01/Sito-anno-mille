@@ -12,7 +12,7 @@ function mapState(model={}){
  const agriculturalPreview=Number.isFinite(model.fertility);
  const houses=agriculturalPreview?Math.min(15,Math.max(1,Math.round(people/10))):Math.min(15,Math.max(4,4+Math.floor(Math.max(0,people-40)/2)+artisans*2));
  const route=market&&(model.route==='fair'||model.route==='local')?model.route:'none';
- return {people,artisans,merchants:num(model.merchants),workforceModel:Number.isInteger(model.farmers),workshops:Number.isInteger(model.farmers)?Math.min(houses,Math.ceil(artisans/4)):artisans,market,fields,year,town,houses,stock:num(model.stock),coins:num(model.coins),walls:agriculturalPreview?false:town>=45,church:true,route,improved:num(model.rate,10)>10,bridgeClosed:model.aftermath==='bridge',dry:agriculturalPreview?model.ledger?.fieldEvent==='drought':model.aftermath==='drought'&&[.65,.9].includes(model.ledger?.weather),sold:num(model.ledger?.sold),goods:num(model.ledger?.goods),government:model.government??null};
+ return {people,artisans,merchants:num(model.merchants),workforceModel:Number.isInteger(model.farmers),workshops:Number.isInteger(model.farmers)?Math.min(houses,Math.ceil(artisans/4)):artisans,market,fields,year,town,houses,stock:num(model.stock),coins:num(model.coins),walls:model.projects?model.projects.walls?.remaining===0:agriculturalPreview?false:town>=45,church:true,route,improved:num(model.rate,10)>10,bridgeClosed:model.aftermath==='bridge',dry:agriculturalPreview?model.ledger?.fieldEvent==='drought':model.aftermath==='drought'&&[.65,.9].includes(model.ledger?.weather),sold:num(model.ledger?.sold),goods:num(model.ledger?.goods),government:model.government??null};
 }
 function field(x,y,w,h,crop,dry=false){
  const colors={Frumento:'#f6e7b8',Legumi:'#eef1d8',Maggese:'#d8cbb1'};
@@ -42,6 +42,7 @@ function markup(model={},prefix='map',previous=null){
  const water='M270 -20C247 64 319 91 286 164S267 252 278 305S284 371 265 420';
  const bridge=v.bridgeClosed?'<g data-landmark="bridge" data-bridge="closed">'+path('M245 187H266M289 187H310','none',17,C.wood)+path('M245 187H266M289 187H310','none',11,'#c7a77a')+path('M265 179l4 14m18-14l-4 14','none',2,C.dark)+path('M269 202l16 16m0-16l-16 16','none',3,'#843f3e')+'</g>':'<g data-landmark="bridge" data-bridge="open">'+path('M245 187L310 187','none',19,C.wood)+path('M245 187L310 187','none',13,'#c7a77a')+Array.from({length:7},(_,i)=>path('M'+(249+i*9)+' 181V193','none',1,'#8e6d4d')).join('')+path('M245 179H310M245 195H310','none',1.5,C.ink)+'</g>';
  const shipment=v.sold>0&&v.market?'<g data-shipment="grain"'+(changed?' class="map-shipment"':'')+'>'+cart(345,194,.72)+'</g>':'';const production=v.goods>0?'<g data-production="tools">'+slots.slice(0,Math.min(v.workshops,v.goods)).map(([x,y])=>'<g'+(changed?' class="map-workshop-smoke"':'')+'>'+ellipse(x+25,y-33,3,2,'#b8ad99')+ellipse(x+29,y-39,4,2.4,'#c9bfb0')+'</g>').join('')+'</g>':'';
+ const infrastructure=model.projects?Object.entries(model.projects).filter(([id])=>['mill','granary','workshop','road','walls'].includes(id)).map(([id,p],i)=>'<g data-project="'+id+'" data-complete="'+(p.remaining===0)+'">'+rect(20+i*43,365,35,18,p.remaining===0?C.wood:'#d8cbb1',1)+label(37+i*43,378,({mill:'M',granary:'G',workshop:'B',road:'S',walls:'D'})[id],'middle')+'</g>').join(''):'';
  const tools=v.improved?'<g data-tools="improved">'+path('M143 211l16 -20m-7 -4l13 8m-14 -7l-4 6','none',2.1,C.ink)+path('M160 212l9 -15m-4 -1l9 5','none',1.8,C.wood)+'</g>':'';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="'+prefix+'-title '+prefix+'-desc" preserveAspectRatio="xMidYMid meet"><title id="'+prefix+'-title">Il territorio del feudo</title><desc id="'+prefix+'-desc">'+v.fields+' campi, '+v.people+' abitanti, '+v.artisans+' artigiani, mercato '+(v.market?'attivo':'non ancora attivo')+', '+(v.route==='fair'?'collegamento alla fiera':v.route==='local'?'scambi locali':'nessuna rete commerciale organizzata')+(v.bridgeClosed?'. Ponte interrotto':'')+(v.dry?'. Campi colpiti dalla siccità':'')+(v.goods?'. '+v.goods+' utensili prodotti':'')+'. Le miniature sono schematiche.</desc>'+
  '<rect width="600" height="400" fill="#e9dfca"/>'+
@@ -53,11 +54,11 @@ function markup(model={},prefix='map',previous=null){
  '<g data-landmark="castle">'+castle(82,121,.9)+'</g><g data-landmark="church">'+church(430,84,.86)+'</g>'+
  fence(22,231,214)+fields+fence(22,346,214)+
  '<g data-landmark="granary" data-stock-level="'+Math.min(3,Math.ceil(v.stock/12))+'">'+granary(181,205,.95,v.stock)+'</g>'+tools+
- wall+buildings+market+tradeRoute+production+
+ wall+buildings+market+tradeRoute+production+infrastructure+
  person(76,223,.85,C.wood)+person(154,352,.85,C.roof)+(shipment|| (v.market?cart(332,194,.72):''))+
  label(83,142,'CASTELLO')+label(497,88,'CHIESA')+label(177,223,'GRANAIO')+label(23,229,'CAMPI')+
  (marketCount?label(365,104,v.route==='none'?'SCAMBI':'MERCATO'):'')+
- label(450,382,v.workforceModel?(v.artisans?'VILLAGGIO DI MESTIERI':'VILLAGGIO'):(v.artisans?'BORGO ARTIGIANO':'VILLAGGIO'),'middle')+
+ label(450,382,model.settlement?({manor:'FEUDO',village:'VILLAGGIO',borough:'BORGO ARTIGIANO',town:'CITTÀ'})[model.settlement]:v.workforceModel?(v.artisans?'VILLAGGIO DI MESTIERI':'VILLAGGIO'):(v.artisans?'BORGO ARTIGIANO':'VILLAGGIO'),'middle')+
  '</svg>';
 }
 function changes(model,previous){if(!previous||model.year<=previous.year)return [];const v=mapState(model),old=mapState(previous),out=[];if(v.fields!==old.fields)out.push('Nuova rotazione dei campi');if(v.bridgeClosed&&!old.bridgeClosed)out.push('Ponte interrotto');if(v.dry)out.push('Siccità nei campi');if(v.improved&&!old.improved)out.push('Attrezzi migliorati');if(v.artisans>old.artisans)out.push('+'+(v.artisans-old.artisans)+' artigiani');if(v.route!==old.route)out.push(v.route==='fair'?'Collegamento alla fiera':v.route==='local'?'Mercato locale':'Scambi occasionali');if(v.sold)out.push(v.sold+' sacchi venduti');if(v.goods)out.push(v.goods+' utensili venduti');return out;}
