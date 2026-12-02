@@ -87,3 +87,7 @@ Riletti committed, progress/work e done di Laika main blob 4f6e0ede4733ff33fd17c
 ## F02-08
 
 #32 preferita a #33 concorrente e integrata dopo CI verde. Recuperati terms/govern e season, interruzioni/replay del core, gruppi workforce e UI. core/relations.js puro, pack politics; costi politici nel ledger, nessun secondo motore. V6 distinta. Vedi F02-08-SOCIETY-POLITICS.md.
+
+## F02-09–11
+
+Riuso event-deck puro, renderer mappa/asset locali, identità Feudo I, pannelli details e cronaca di risoluzioni. core/scoring.js aggregazione parametrica, pack score separato, harness scripts/simulate-campaign.cjs usa il motore reale e pattern QA Laika. Contratto e risultati in F02-11-BALANCE.md. Nessun nuovo motore, nessun asset importato.
