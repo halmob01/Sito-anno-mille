@@ -9,7 +9,8 @@ function quote(model,event,route,workers,investmentReserve=0,urban={}){
  const travel=urban.bridge?1:3;
  const fair=route==='fair'&&model.fairUnlocked&&model.coins>=travel+investmentReserve;
  const access=fair?'fair':'local',merchants=workers.merchants;
- const q=M.quote({supply:supply[event]+(fair?25:0),demand:60+Math.min(80,Math.floor(model.people/4))+(fair?45:0),minPrice:1,maxPrice:3,spread:3,importFloor:4,exportCapacity:(fair?24:8)+merchants*(fair?3:2)+(urban.market?12:0),importCapacity:(fair?30:10)+merchants*(fair?3:2)+(urban.market?12:0),fee:fair?travel:0});
+ const cooperation=model.politics?model.politics.merchants<30?.5:model.politics.institution==='charter'?1.25:1:1;
+ const q=M.quote({supply:supply[event]+(fair?25:0),demand:60+Math.min(80,Math.floor(model.people/4))+(fair?45:0),minPrice:1,maxPrice:3,spread:3,importFloor:4,exportCapacity:Math.floor(((fair?24:8)+merchants*(fair?3:2)+(urban.market?12:0))*cooperation),importCapacity:Math.floor(((fair?30:10)+merchants*(fair?3:2)+(urban.market?12:0))*cooperation),fee:fair?travel:0});
  return {...q,route:access,requestedRoute:route,materialPrice:event==='rain'?3:2,goodsPrice:fair?5:3,goodsLimit:Math.floor(model.people/8)+(fair?8:0)+merchants+(urban.workshops?6:0)};
 }
 function options(model,event,policy,workers,investmentReserve=0,urban={}){
