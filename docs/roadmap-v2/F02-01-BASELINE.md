@@ -61,7 +61,7 @@ La #24 non è un nuovo motore: campi-game.js esporta economia.fieldCampaign e no
 | Capacità | Sorgente | Evidenza / gate successivo |
 |---|---|---|
 | formule agricole, anno, ledger | V1 agriculture/economy | Node test V1; fixture gold aggiunte qui |
-| ordini cumulativi, replay e continuità | #24 | CI verde, test campi; rifare a 60 anni |
+| ordini cumulativi, replay e continuità | #24 | CI verde, test campi; estendere a campagne multiscala |
 | due ordini, crisi e avviso | Feudo I/template | API letta, da adattare e verificare |
 | progetti, allocazione, mercato, effetti | Laika | test sorgente letti, adapter/parità da realizzare |
 | nome, tutorial e HUD | template | funzioni lette, test browser F02-04 |
@@ -86,3 +86,7 @@ G4: skill didattiche consultate in roadmap; audit IT/AR CI verde per baseline e 
 G5: inventari riconciliati, stato aggiornato; nessuna pubblicazione o modifica remota dati. PR #25 e #23 ancora da riconciliare in ordine; preservare questa evidenza.
 
 F02-01 è candidata al completamento dopo CI di questo ramo e revisione del perimetro di riuso. Non procedere a F02-02 come se il nuovo motore fosse già verificato.
+
+## Addendum: granularità temporale (decisione docente, 2 dicembre)
+
+Superata l'ipotesi dei 60 turni annuali. La campagna copre un arco storico di secoli; quattro stagioni orientative, prima agricola annuale, poi turni pluriennali configurabili. L'audit precedente resta valido: season() è il ciclo produttivo, #24 è la fixture agricola, Laika offre componenti per orchestrazione, non un secondo bilancio. F02-02 costruisce il core multiscala secondo PIANO-PR §2.1; F02-01 non implementa il motore. La parità annuale resta necessaria per preservare V1 e #24. Aggiungere prove su durata, eventi con pausa, ripresa, scadenze, politiche e aggregazione in F02-02.
