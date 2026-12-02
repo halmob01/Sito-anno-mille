@@ -9,9 +9,10 @@ function mapState(model={}){
  const num=(v,d=0)=>Number.isFinite(v)?Math.max(0,v):d;
  const people=num(model.people,40),artisans=num(model.artisans),market=!!model.market;
  const fields=model.fields===3?3:2,year=Math.floor(num(model.year)),town=Math.min(100,10+artisans*12+Math.max(0,people-40)*2);
- const houses=Math.min(15,Math.max(4,4+Math.floor(Math.max(0,people-40)/2)+artisans*2));
+ const agriculturalPreview=Number.isFinite(model.fertility);
+ const houses=agriculturalPreview?Math.min(15,Math.max(1,Math.round(people/10))):Math.min(15,Math.max(4,4+Math.floor(Math.max(0,people-40)/2)+artisans*2));
  const route=market&&(model.route==='fair'||model.route==='local')?model.route:'none';
- return {people,artisans,market,fields,year,town,houses,stock:num(model.stock),coins:num(model.coins),walls:town>=45,church:true,route,improved:num(model.rate,10)>10,bridgeClosed:model.aftermath==='bridge',dry:model.aftermath==='drought'&&[.65,.9].includes(model.ledger?.weather),sold:num(model.ledger?.sold),goods:num(model.ledger?.goods),government:model.government??null};
+ return {people,artisans,market,fields,year,town,houses,stock:num(model.stock),coins:num(model.coins),walls:agriculturalPreview?false:town>=45,church:true,route,improved:num(model.rate,10)>10,bridgeClosed:model.aftermath==='bridge',dry:agriculturalPreview?model.ledger?.fieldEvent==='drought':model.aftermath==='drought'&&[.65,.9].includes(model.ledger?.weather),sold:num(model.ledger?.sold),goods:num(model.ledger?.goods),government:model.government??null};
 }
 function field(x,y,w,h,crop,dry=false){
  const colors={Frumento:'#f6e7b8',Legumi:'#eef1d8',Maggese:'#d8cbb1'};
@@ -28,7 +29,8 @@ function label(x,y,t,align='start'){return '<text x="'+x+'" y="'+y+'" text-ancho
 function road(d,width=11){return path(d,'none',width+2,'#b9a98b')+path(d,'none',width,'#dfcfad');}
 function markup(model={},prefix='map',previous=null){
  const v=mapState(model),old=previous?mapState(previous):null,changed=!!old&&v.year>old.year,cropList=v.fields===3?crops:['Frumento','Maggese'];
- const fields=Array.from({length:v.fields},(_,i)=>field(22+i*(219/v.fields),240,219/v.fields-5,98,cropList[(i+v.year)%v.fields],v.dry)).join('');
+ const width=Number.isFinite(model.fertility)?Math.min(219,219*(model.hectares||12)/24):219;
+ const fields=Array.from({length:v.fields},(_,i)=>field(22+i*(width/v.fields),240,width/v.fields-5,98,cropList[(i+v.year)%v.fields],v.dry)).join('');
  const trees=[[20,50,.95],[43,39,.8],[18,87,.75],[52,81,.64],[212,48,.85],[235,61,.7],[204,84,.72],[564,51,.9],[584,73,.65],[574,107,.7],[24,382,.7],[55,379,.65],[202,382,.7],[236,375,.7],[310,91,.65],[313,53,.65],[300,379,.62],[577,380,.7]].map(([x,y,s],i)=>tree(x,y,s,i%2)).join('');
  const buildings=slots.slice(0,v.houses).map(([x,y],i)=>{const kind=i<v.artisans?'workshop':v.market&&i>=4?'urban':'rural',before=old&&(i<old.artisans?'workshop':old.market&&i>=4?'urban':'rural'),isNew=changed&&(i>=old.houses||kind!==before);return '<g data-building="'+kind+'"'+(isNew?' class="map-new-building"':'')+'>'+house(x,y,.88,kind,i)+'</g>';}).join('');
  const marketCount=v.market?(v.route==='none'?1:v.route==='fair'?4:3):0;
