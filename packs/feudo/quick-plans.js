@@ -22,7 +22,7 @@ function choices(s,game){
  ];
  return candidates.map(({id,orders,policy})=>{
   const command={orders,policy},preview=game.preview(s,command),forecast=S.forecast(m,orders,policy.trade,policy.labor,policy,s.version);
-  return {id,command,cost:preview.public.orderCost,shortage:forecast.shortage,stock:forecast.stock,span:preview.cycles};
+  return {id,command,cost:preview.public.orderCost,shortage:forecast.shortage,stock:forecast.stock,coins:forecast.coins,span:preview.cycles};
  });
 }
 function objective(s,game){
