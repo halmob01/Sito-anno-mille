@@ -12,8 +12,8 @@ function showQR(){const s=selected(),panel=$('qr-panel'),box=$('session-qr');box
  $('session-code').textContent='Codice: '+s.code.match(/.{4}/g).join('-');$('session-link').href=u.href;
 }
 async function refresh(){if(!token||!selected())return;const id=select.value,e=epoch;try{const r=requireOk(await api.teacher(token,'board',{id}));if(e!==epoch||id!==select.value)return;
- const board=$('rank');board.replaceChildren();let rank=0,cycle=-1,score=-1,count=0;
- for(const p of r.rows){if(p.cycle!==cycle){cycle=p.cycle;score=-1;count=0;rank=0;}count++;if(p.score!==score){score=p.score;rank=count;}const tr=document.createElement('tr');for(const v of [p.status==='joined'?'—':rank,p.alias,1000+p.cycle,p.score,p.status]){const td=document.createElement('td');td.textContent=v;tr.append(td);}board.append(tr);}
+ const board=$('rank');board.replaceChildren();
+ for(const p of root.CampaignClassroom.rankRows(r.rows)){const tr=document.createElement('tr');for(const v of [p.rank??'—',p.displayAlias,1000+p.cycle,p.score,p.status]){const td=document.createElement('td');td.textContent=v;tr.append(td);}board.append(tr);}
  status(r.rows.length+' partecipanti.');
  }catch(_){status('Classifica non raggiungibile. Riprova.');}}
 async function list(preferred){const e=epoch,selectedId=preferred||select.value,r=requireOk(await api.teacher(token,'list'));if(e!==epoch)return;sessions=r.sessions;select.replaceChildren();for(const s of sessions){const o=document.createElement('option');o.value=s.id;o.textContent=s.label+(s.closed||Date.parse(s.expires)<=Date.now()?' (chiusa)':'');select.append(o);}if(sessions.some(s=>s.id===selectedId))select.value=selectedId;showQR();await refresh();}
