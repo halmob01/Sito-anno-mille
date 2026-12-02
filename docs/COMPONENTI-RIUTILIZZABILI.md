@@ -64,3 +64,15 @@ Contratto, provenienza, esempio e limiti in [F02-02-CAMPAIGN-CORE](roadmap-v2/F0
 | A26 | scripts/build-preview.cjs, tests/browser_campaign.py | build isolata, test touch/desktop, screenshot | Pattern di preview senza deploy e QA browser |
 
 Vedi [contratto e QA F02-03](roadmap-v2/F02-03-CAMPI-SURVIVAL.md). Nessun asset nuovo; esiti CI da verificare.
+
+## Aula e tutorial F02-04 (in revisione)
+
+| ID | Sorgente | API | Riuso |
+|---|---|---|---|
+| A27 | core/classroom.js | transport, student, rankRows, normalize/validCode/validAlias | Controller aula neutro, game/version e trasporto iniettati, identità idempotente, classifica per checkpoint |
+| A28 | packs/feudo/field-ui.js | mount(host, options) → render/read | Renderer condiviso tutorial e campagna, storage/seed/azioni iniettati; pack-specifico |
+| A29 | supabase/campaign-classroom.sql | campaign_student / campaign_teacher | Contratto generico, ACL/ownership/capability, staged; non applicato, test SQL fixture |
+| A30 | packs/feudo/classroom-ui.js, teacher-ui.js | ingresso, prologo, QR, dashboard | Adattamento pattern Feudo I e docente V1; core condiviso, UI da parametrizzare al riuso successivo |
+| A31 | tests/browser_classroom.py, tests/campaign-classroom-db.sql | due context e fixture SQL | QA multi-client e autorizzazione senza dati reali |
+
+Vedi [F02-04-CLASSROOM-TUTORIAL](roadmap-v2/F02-04-CLASSROOM-TUTORIAL.md); nessun esito CI nuovo dichiarato, nessuna migrazione applicata.
