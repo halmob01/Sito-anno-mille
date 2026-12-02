@@ -106,3 +106,13 @@ Vedi [F02-06](roadmap-v2/F02-06-TRADE.md). Nuova CI da verificare.
 | A40 | tests/construction-urban.test.cjs | neutral fixture, project/ledger/map parity | Test dei progetti, costo, decadenza e compatibilità |
 
 Vedi [F02-07](roadmap-v2/F02-07-CONSTRUCTION-URBAN.md). Nuova CI da verificare.
+
+## F02-08 — Società e potere (in revisione)
+
+| ID | Sorgente | API | Riuso |
+|---|---|---|---|
+| A41 | core/relations.js | shift, lowest | Indicatori sociali limitati e selezione gruppo attivo; neutro per giochi politici e aziendali |
+| A42 | packs/feudo/politics.js | initial, tribute, eligible, grant, update, conflict, respond | Regole storiche parametrate, consenso, richieste, carta, costi e rendita |
+| A43 | tests/politics.test.cjs | neutral fixture, conflict, replay, ledger | Test di portabilità e conseguenze alternative |
+
+Vedi [F02-08](roadmap-v2/F02-08-SOCIETY-POLITICS.md); CI nuova da verificare.
