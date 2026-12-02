@@ -16,8 +16,9 @@ Aggiornato 2026-12-02 — F02-13. **Questa sezione prevale sul diario storico so
 | F02-10 ui-map | Integrata nel ramo V2; CI verde | #37, 388ae1e, [run 46833598187](https://github.com/halmob01/Sito-anno-mille/actions/runs/46833598187) |
 | F02-11 balance-score | Integrata nel ramo V2; CI verde | #38, afaefaf, [run 46836251872](https://github.com/halmob01/Sito-anno-mille/actions/runs/46836251872) |
 | F02-12 classroom-release | Integrata nel ramo V2; CI verde | #39, 5715a87, [run 46839765192](https://github.com/halmob01/Sito-anno-mille/actions/runs/46839765192) |
-| F02-13 consolidation | PR documentale in revisione | Questo aggiornamento; nuova CI da verificare |
-| F02-14 gameplay audit | Prossimo incarico dopo F02-13 | Simulazioni mirate, UX, pilot umano |
+| F02-13 consolidation | Integrata; CI verde | #40, 05617b3, run 46842501034 |
+| F02-14 gameplay audit | In revisione: 56 simulazioni reali, UX avvisi | F02-14-GAMEPLAY-AUDIT.md; CI nuova da verificare, pilot non eseguito |
+| F02-14b ritmo/stabilità | Bloccante prima del rilascio | Ridurre riprese ripetitive e rendere cittadina finale raggiungibile |
 | F02-15 classroom hardening | Da fare | Anti-abuso, privacy, test Supabase isolato |
 | F02-16 release | Bloccato | Collaudo reale, approvazione docente, deploy |
 
@@ -94,3 +95,7 @@ Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, succes
 #38 integrata dopo CI 46836251872 verde. Protocollo aula v8, motore v7. SQL staged: limite score/ciclo e cancellazione sessione chiusa/scaduta con cascade, UI e fixture. Audit Supabase read-only eseguito; tabelle campagna assenti. Vedi F02-12-RELEASE.md. CI nuova, test umano, retention/anti-abuso, backend live e autorizzazione rilascio restano gate. Nessun deploy.
 
 Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingressi bloccati, identità esistenti ancora abilitate), remove-player (cancellazione individuale dal server, conferma docente). Riutilizzabili attraverso transport e RPC scoped. Un partecipante rimosso può iscriversi nuovamente se le iscrizioni sono aperte; sospenderle prima. Non cancellano il salvataggio locale. Fixture DB e browser aggiornate, CI da verificare. Non sostituiscono rate limit a livello API né policy di conservazione approvata. Nessun SQL live o deploy.
+
+
+## F02-14 — audit
+#40 integrata dopo CI 46842501034 verde. Audit 56 campagne: nessuna cittadina finale, prudente 90.375 riprese oltre 30 turni, errore iniziale 8/8 recupero e fine. Avvisi forecast sempre visibili. Vedi F02-14-GAMEPLAY-AUDIT.md; CI nuova, F02-14b e pilot umano pendenti. Nessuna variazione economica, protocollo, SQL o deploy.
