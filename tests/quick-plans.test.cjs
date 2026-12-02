@@ -14,6 +14,7 @@ test('quick plans are ordinary legal commands with real forecasts and no mutatio
     assert.equal(p.cost,g.preview(s,p.command).public.orderCost);
     const f=S.forecast(s.model,p.command.orders,p.command.policy.trade,p.command.policy.labor,p.command.policy,s.version);
     assert.deepEqual(p.shortage,f.shortage);
+    assert.deepEqual(p.coins,f.coins);assert.deepEqual(p.stock,f.stock);assert.ok(p.coins.every(n=>Number.isFinite(n)&&n>=0));
     checked++;
    }
    return plans[style==='rotate'?s.turn%3:style==='invest'?1:2].command;
