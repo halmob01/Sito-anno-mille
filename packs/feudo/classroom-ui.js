@@ -10,13 +10,16 @@ const set=(k,v)=>{try{storage?.setItem(k,v);}catch(_){}};
 const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='pill')=>{const b=make('button',text);b.type='button';b.className=cls;b.onclick=fn;return b;};
 const code=root.CampaignClassroom.normalize(new URLSearchParams(location.hash.slice(1)).get('classe')||'');
+const candidate=new URLSearchParams(location.search).get('engine')==='8'&&!code;
+const game=()=>S.create(S.config(candidate?8:7));
 let mode=null,identity=null,renderer=null,stage='entry',pending=null,busy=false;
-const gameKey=()=>mode==='class'?'feudo-campaign-save-v8:'+identity.session+':'+identity.player:'feudo-ii-campaign-preview-v7';
+const gameKey=()=>mode==='class'?'feudo-campaign-save-v8:'+identity.session+':'+identity.player:(candidate?'feudo-ii-campaign-preview-v8':'feudo-ii-campaign-preview-v7');
 const tutorialKey=()=>gameKey()+':tutorial';
 const status=()=>gate.querySelector('[role=status]');
 function entry(message=''){
  stage='entry';gate.hidden=false;host.hidden=true;board.hidden=true;intro.hidden=true;gate.replaceChildren();
- const h=make('h2',t('Entra nella campagna','ادخل الحملة'));gate.append(h);
+ const h=make('h2',candidate?t('Il tuo feudo','إقطاعيتك'):t('Entra nella campagna','ادخل الحملة'));gate.append(h);
+ if(candidate){gate.append(make('p',t('Parti da un piccolo feudo. Scegli come proteggerlo e trasformalo in una città.','ابدأ بإقطاعية صغيرة. اختر كيف تحميها وحوّلها إلى مدينة.')),button(t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null),'btn'),make('small',t('Partita di prova, salvata su questo dispositivo.','لعبة تجريبية محفوظة على هذا الجهاز.')));return;}
  const p=make('p',t('Se giochi con la classe, usa il QR del docente e inserisci il tuo nome breve.','إذا كنت تلعب مع الصف، استخدم رمز المعلم وأدخل اسمك المختصر.'));gate.append(p);
  const form=make('form');form.id='campaign-join';
  const old=client.read();
@@ -27,17 +30,17 @@ function entry(message=''){
  const submit=make('button',t('Entra nella partita','ادخل اللعبة'));submit.className='btn';submit.type='submit';form.append(label,field,nameLabel,name,submit);gate.append(form);
  const msg=make('p',message);msg.setAttribute('role','status');gate.append(msg);
  if(old)gate.append(button(t('Dissocia questa identità locale','افصل هذه الهوية المحلية'),()=>{if(confirm(t('Cambiare classe? I salvataggi precedenti restano sul dispositivo, ma questa identità non sarà recuperabile senza il suo codice personale.','تغيير الصف؟ تبقى ملفات الحفظ ولكن لن يمكن استعادة الهوية دون رمزها.'))){client.leave();entry();}}));
- if(!code)gate.append(button(t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null)));
+ if(!code){gate.append(button(t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null)));const link=make('a',t('Prova il ritmo sperimentale V8 (senza classifica)','جرّب الإيقاع التجريبي ٨ دون ترتيب'));link.href='?engine=8';gate.append(link);}
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;msg.textContent=t('Connessione alla classe…','الاتصال بالصف…');try{identity=await client.join(field.value,name.value);start('class',identity);}catch(_){msg.textContent=t('Ingresso non riuscito. Controlla codice e nome, oppure riprova: nessuna partita viene avviata senza classifica.','تعذر الدخول. تحقق من الرمز والاسم أو أعد المحاولة.');}finally{submit.disabled=false;}};
 }
 function start(kind,p){
- mode=kind;identity=p;set('feudo-campaign-mode-v8',kind);
+ mode=kind;identity=p;if(!candidate)set('feudo-campaign-mode-v8',kind);
  if(get(gameKey()+':tutorial-done')==='yes'||get(gameKey()))campaign();else prologue();
 }
 function prologue(){
  stage='prologue';gate.hidden=false;host.hidden=true;board.hidden=true;intro.hidden=true;gate.replaceChildren();
  gate.append(make('h2',t('Anno Mille: una terra da governare','عام ١٠٠٠: أرض تحكمها')));
- const map=make('div');map.className='campaign-map';map.innerHTML=root.FeudoMap.markup(S.create().initial(identity?.seed??0).model,'prologue');gate.append(map);
+ const map=make('div');map.className='campaign-map';map.innerHTML=root.FeudoMap.markup(game().initial(identity?.seed??0).model,'prologue');gate.append(map);
  gate.append(make('p',t('Sei alla guida di una dinastia signorile. I contadini coltivano i campi; dal raccolto devi ricavare sementi, tributi e cibo. Le eccedenze possono diventare riserve, monete e investimenti.','أنت تقود سلالة إقطاعية. من الحصاد تحتاج إلى البذور والإتاوات والغذاء؛ ويمكن استثمار الفائض.')),
  make('p',t('Il tuo obiettivo: trasformare il feudo in un centro prospero senza perdere la popolazione. La campagna attraversa più secoli.','هدفك تحويل الإقطاعية إلى مركز مزدهر دون خسارة السكان. تمتد الحملة عبر قرون.')),
  button(t('Prova il primo raccolto','جرّب الحصاد الأول'),tutorial,'btn'),
@@ -45,7 +48,7 @@ function prologue(){
 }
 function tutorial(){
  stage='tutorial';gate.hidden=true;host.hidden=false;board.hidden=true;intro.hidden=false;
- renderer=root.FeudoFieldUI.mount(host,{storage,key:tutorialKey(),seed:0,tutorial:true,allowReset:false,onFinish:completeTutorial});
+ renderer=root.FeudoFieldUI.mount(host,{game:game(),storage,key:tutorialKey(),seed:0,tutorial:true,allowReset:false,onFinish:completeTutorial});
 }
 function completeTutorial(){set(gameKey()+':tutorial-done','yes');campaign();}
 function progress(s){
@@ -81,12 +84,13 @@ function boardShell(){
 }
 function campaign(){
  stage='campaign';gate.hidden=true;host.hidden=false;intro.hidden=false;
- renderer=root.FeudoFieldUI.mount(host,{storage,key:gameKey(),seed:identity?.seed??0,allowReset:mode!=='class',onChange:sync});
+ renderer=root.FeudoFieldUI.mount(host,{game:game(),storage,key:gameKey(),seed:identity?.seed??0,allowReset:mode!=='class',onChange:sync});
  if(mode==='class'){boardShell();sync(renderer.read().state);}else board.hidden=true;
 }
 L.bind(document.getElementById('campaign-lang'),document,()=>{if(stage==='entry')entry();else if(stage==='prologue')prologue();else{renderer?.render();if(stage==='campaign'&&mode==='class')boardShell();}});
 const old=client.read();
-if(old?.registered&&(!code||code===old.code)&&get('feudo-campaign-mode-v8')==='class')start('class',old);
+if(candidate){if(get('feudo-ii-campaign-preview-v8')||get('feudo-ii-campaign-preview-v8:tutorial-done')==='yes')start('practice',null);else entry();}
+else if(old?.registered&&(!code||code===old.code)&&get('feudo-campaign-mode-v8')==='class')start('class',old);
 else if(!code&&get('feudo-campaign-mode-v8')==='practice')start('practice',null);
 else entry();
 })(globalThis);

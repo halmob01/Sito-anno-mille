@@ -2,6 +2,10 @@
 
 Decisioni del docente del 2 dicembre 2026. **Punto di ingresso obbligatorio per gli agenti.** Questo piano guida una campagna gestionale, non una nuova sequenza di scene. Leggere anche [MATRICE-RIUSO](MATRICE-RIUSO.md) e [STATO-LAVORI](STATO-LAVORI.md) prima di intervenire.
 
+## Decisione più recente: consolidamento, non estensione (2 dicembre 2026)
+
+**Un solo motore, un solo percorso di gioco rapido.** La complessità già costruita resta sotto il cofano; non aggiungere sistemi, risorse, edifici, tecnologie o interfacce parallele fino al pilot. Feudo I come riferimento di immediatezza, non un RTS/Age of Empires. UI candidata: mappa, tre risorse, problema concreto, tre azioni, conferma, conseguenza. Tutorial con lo stesso percorso; dettagli tecnici facoltativi. Cinque minuti = blocco di gioco soddisfacente, non durata dell'intera campagna. Le versioni storiche si mantengono per regressione e ripresa, non come nuove modalità da moltiplicare. Prima di altra implementazione: chiudere #42 verde, verificare la preview su telefono, misurare il primo turno e almeno un blocco breve; poi solo correzioni motivate da evidenza. In aula e su main resta la versione precedente finché il docente non approva. Vedi F02-14B-QUICK-PLAY.md per contratto e limiti.
+
 ## 1. Canone di prodotto (vincolante)
 
 - Gioco ibrido gestionale, survival, strategico; il giocatore governa come signore feudale. Si parte da un piccolo feudo e si tenta di farne una cittadina economicamente sviluppata. L'obiettivo è comprendere le relazioni fra rivoluzione agricola, surplus, demografia, lavoro, commercio, urbanizzazione e trasformazione istituzionale, non rispondere a quiz per avanzare.

@@ -1,5 +1,14 @@
 # Stato lavori — campagna V2
 
+## Stato operativo corrente — leggere prima dei log storici
+
+- Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 aperta sul ramo feature/f02-14b-paced-campaign: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
+- Direzione docente: semplicità e divertimento; blocco nuove meccaniche. Un solo flusso compatto, tutorial allineato, conferma davanti ai dettagli tecnici, bilancio compatto. Nessun altro motore. Manteniamo legacy per compatibilità e test.
+- Audit UX: 8+8 campagne con strategie che privilegiano rispettivamente rischio e rischio+capitale; 4→0 collassi, 0→8 picchi città, non playtest umano. Carte mostrano scorte e saldo in annata normale dai risultati canonici, consiglio tesoro scarso; nessun nuovo sistema. Vedi F02-14B-QUICK-PLAY.md.
+- Gate: run 46914018558: suite Node verde, browser fallito perché campaign() non passava game:game() e apriva il motore legacy sotto la chiave V8. Corretto il passaggio esplicito, stesso motore per prologo/tutorial/campagna. Rafforzato test mobile (prima scelta nel viewport, feedback focalizzato, AR e persistenza); nuova CI completa da verificare. Pilot umano non eseguito. Prossimo intervento: chiudere #42 solo dopo verifica, non avviare altre PR prima del collaudo; riequilibrare esclusivamente difetti emersi. Importazioni, classifica reale e test aula restano pendenti.
+
+## Log storico (non istruzioni operative)
+
 Aggiornato 2026-12-02 — F02-13. **Questa sezione prevale sul diario storico sottostante.** Le fasi 01–12 sono integrate nel ramo `docs/roadmap-feudo-ii-campagna`, non in main. Baseline consolidata 5715a87; V1 pubblica resta a 784df12. Motore v7, protocollo aula v8. Non applicare SQL live né pubblicare #25 prima dei gate F02-14–16.
 
 | Incarico | Stato | Ref / evidenze |
@@ -99,3 +108,10 @@ Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingr
 
 ## F02-14 — audit
 #40 integrata dopo CI 46842501034 verde. Audit 56 campagne: nessuna cittadina finale, prudente 90.375 riprese oltre 30 turni, errore iniziale 8/8 recupero e fine. Avvisi forecast sempre visibili. Vedi F02-14-GAMEPLAY-AUDIT.md; CI nuova, F02-14b e pilot umano pendenti. Nessuna variazione economica, protocollo, SQL o deploy.
+
+
+## F02-14b — confronto Feudo I, candidato ritmo
+#41 integrata dopo run 46907778199 verde, 2f069b1. Confrontato direttamente index.html Feudo I (blob f1d603b3), loop evento/ordini/feedback e UI. Engine V8 candidato solo pratica, default e aula invariati. 16 campagne accoppiate: 86.5→43.25 riprese, 65.625→44.375 cicli carenza, città finale 2/8→4/8. Rango urbano e produzione distinti. Vedi F02-14B-PACED-CAMPAIGN.md. CI nuova, audit importazioni e pilot ancora aperti. Non promuovere o deployare.
+
+
+F02-14b estesa nella stessa PR #42 su richiesta docente: niente RTS complesso. Preview rapida con tre carte, obiettivi e feedback da ledger, HUD 3 risorse, dettagli opzionali. 24 campagne / 2097 alternative validate nel runtime JS; CI nuova e pilot da verificare. Vedi F02-14B-QUICK-PLAY.md. Nessun deploy.
