@@ -1,5 +1,13 @@
 # Stato lavori — campagna V2
 
+## Stato operativo corrente — leggere prima dei log storici
+
+- Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 aperta sul ramo feature/f02-14b-paced-campaign: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
+- Direzione docente: semplicità e divertimento; blocco nuove meccaniche. Un solo flusso compatto, tutorial allineato, conferma davanti ai dettagli tecnici, bilancio compatto. Nessun altro motore. Manteniamo legacy per compatibilità e test.
+- Gate: suite Node verde sul precedente head della #42 (run 46912798362, browser non ancora verificato al controllo); head successivo richiede nuova CI completa. Pilot umano non eseguito. Prossimo intervento: chiudere #42 solo dopo verifica, non avviare altre PR prima del collaudo; riequilibrare esclusivamente difetti emersi. Importazioni, classifica reale e test aula restano pendenti.
+
+## Log storico (non istruzioni operative)
+
 Aggiornato 2026-12-02 — F02-13. **Questa sezione prevale sul diario storico sottostante.** Le fasi 01–12 sono integrate nel ramo `docs/roadmap-feudo-ii-campagna`, non in main. Baseline consolidata 5715a87; V1 pubblica resta a 784df12. Motore v7, protocollo aula v8. Non applicare SQL live né pubblicare #25 prima dei gate F02-14–16.
 
 | Incarico | Stato | Ref / evidenze |
