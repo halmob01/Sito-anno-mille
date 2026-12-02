@@ -47,6 +47,63 @@ function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,i
  const artisans=recruits&&s.market&&shortage===0&&surplus>=2*recruits+1?Math.min(people,s.artisans+recruits):Math.min(people,s.artisans);
  return {...s,year:s.year+1,rate:s.rate+(investment?1:0),people,artisans,stock:stock+surplus-sold,coins:coins-investment,ledger:{harvest,transitionLoss:potential-harvest,opening:s.stock,seed:paidSeed,tribute:paidTribute,unpaidSeed:seed-paidSeed,unpaidTribute:tribute-paidTribute,food,shortage,reserve:stock,surplus,sold,investment,fee:paidFee,weather,grainRevenue,goods,materialCost,goodsRevenue}};
 }
+// The opening agricultural campaign is an extension of the same ledger.
+// Seeded hash/draw: laika src/core/turns.js @ 413de4bb0008593e6d96ec00aeca2120a5863b9a.
+const fieldCampaign=(function(E){
+function hash(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+  return h;
+}
+function draw(seed, ...parts) {
+  let t = hash(seed + '|' + parts.join('|')) + 0x6D2B79F5;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const YEARS=6;
+const ids=Object.freeze(['convert','tools','buy','sell','safe']);
+const events=Object.freeze({
+ normal:{weather:1,tribute:7,price:1},
+ drought:{weather:.60,tribute:7,price:1},
+ rain:{weather:.75,tribute:7,price:1},
+ fair:{weather:1,tribute:7,price:2},
+ tribute:{weather:.9,tribute:12,price:1}
+});
+function initial(seed=0){if(!E.validSeed(seed))throw Error('Invalid seed');return {seed,model:{...E.initial(seed),coins:8,stock:10,market:true},history:[],shortage:0};}
+function eventAt(seed,y){if(!E.validSeed(seed)||!Number.isSafeInteger(y)||y<0)throw Error('Invalid event index');const opening=['normal',draw(seed,1)<.5?'drought':'rain','fair','tribute',draw(seed,4)<.5?'drought':'rain',draw(seed,5)<.5?'normal':'fair'];if(y<YEARS)return opening[y];const choices=Object.keys(events);return choices[Math.floor(draw(seed,'cycle',y)*choices.length)];}
+function event(g){return g.model.year>=YEARS?null:eventAt(g.seed,g.model.year);}
+const costs=Object.freeze({convert:5,tools:5,buy:6,sell:0,safe:0});
+function validOrders(m,orders){
+ if(!Array.isArray(orders)||new Set(orders).size!==orders.length||orders.length>2||orders.some(x=>!ids.includes(x))||orders.reduce((sum,x)=>sum+costs[x],0)>m.coins)return false;
+ if(orders.includes('sell')&&orders.includes('safe'))return false;
+ if(orders.includes('buy')&&(orders.includes('sell')||orders.includes('safe')))return false;
+ if(orders.includes('convert')&&m.fields!==2)return false;
+ if(orders.includes('tools')&&m.rate>=12)return false;
+ return true;
+}
+function available(g,id,selected=[]){return g.model.year<YEARS&&ids.includes(id)&&validOrders(g.model,[...new Set([...selected,id])]);}
+// One production cycle shared by the six-harvest adapter and the multiscale campaign.
+function resolveCycle(m,orders,eventId,tradePolicy='hold'){
+ if(!validOrders(m,orders)||!Object.prototype.hasOwnProperty.call(events,eventId)||!['hold','sell','safe'].includes(tradePolicy))throw Error('Invalid production cycle');
+ const buy=orders.includes('buy'),convert=orders.includes('convert'),tools=orders.includes('tools');
+ const tradeMode=buy?'hold':orders.includes('sell')?'sell':orders.includes('safe')?'safe':tradePolicy;
+ const trade=tradeMode!=='hold';
+ // Buying grain and selling grain are mutually exclusive in a harvest. All orders must be affordable before harvest.
+ const purchased=buy?8:0,buyCost=buy?costs.buy:0,conversion=convert?costs.convert:0;
+ const e=events[eventId],next=E.season({...m,fields:convert?3:m.fields,stock:m.stock+purchased,coins:m.coins-buyCost-conversion},{weather:e.weather,tributeDue:e.tribute,price:e.price,transitionFactor:convert?.7:1,sell:trade,save:tradeMode==='safe'?20:5,invest:tools});
+ next.ledger={...next.ledger,fieldEvent:eventId,purchased,buyCost,conversionCost:conversion};return next;
+}
+function step(g,orders){
+ if(g.model.year>=YEARS||!validOrders(g.model,orders))throw Error('Invalid orders');
+ const next=resolveCycle(g.model,orders,event(g)),{purchased,buyCost,conversionCost:conversion}=next.ledger;
+ const record={year:next.year,event:event(g),orders:[...orders],purchased,buyCost,conversion,fields:next.fields,stock:next.stock,coins:next.coins,people:next.people,rate:next.rate,ledger:{...next.ledger}};
+ return {seed:g.seed,model:next,history:[...g.history,record],shortage:g.shortage+next.ledger.shortage};
+}
+function replay(seed,history){if(!Array.isArray(history)||history.length>YEARS)throw Error('Invalid history');return history.reduce((g,orders)=>step(g,orders),initial(seed));}
+function goals(g){return {food:g.shortage===0,stock:g.model.stock>=15,coins:g.model.coins>=5};}
+return {YEARS,ids,events,costs,initial,event,eventAt,available,validOrders,resolveCycle,step,replay,goals};
+})({initial,season,validSeed});
 const rules={
  rotazione:{biennale:s=>season({...s,fields:2}),triennale:(s,p)=>season({...s,fields:3},{transitionFactor:p?.transition===true?.7:1})},
  riserve:{riserva:s=>season(s,{save:10}),attrezzi:(s,p)=>season({...s,market:true},{sell:true,invest:true,save:p?.reserve??5}),scambio_misto:(s,p)=>season({...s,market:true},{sell:true,invest:true,save:p?.reserve??15})},
@@ -58,6 +115,16 @@ function allocatable(sceneId,choiceId){return (sceneId==='riserve'&&['attrezzi',
 function assess(s,sceneId,choiceId,plan){
  const apply=rules[sceneId]?.[choiceId];if(!apply)throw Error('Scelta economica sconosciuta');
  const baseline=apply(s);let reason='';
+ // The six harvests replace the original first harvest; never charge it twice.
+ if(sceneId==='rotazione'&&plan&&Object.prototype.hasOwnProperty.call(plan,'harvests')){
+  try{
+   if(s.year!==0||Object.keys(plan).length!==1||!Array.isArray(plan.harvests)||plan.harvests.length!==fieldCampaign.YEARS)throw Error('Invalid field campaign');
+   const g=fieldCampaign.replay(s.eventSeed??0,plan.harvests);
+   if(g.model.fields!==(choiceId==='triennale'?3:2))throw Error('Rotation mismatch');
+   return {allowed:true,reason:'',next:g.model};
+  }catch(_){return {allowed:false,reason:'Cronaca dei raccolti non valida.',next:baseline};}
+ }
+
  const limit=baseline.ledger.reserve+baseline.ledger.surplus;
  const transition=sceneId==='rotazione'&&choiceId==='triennale'&&plan?.transition===true&&Object.keys(plan).length===1;
  const allocation=allocatable(sceneId,choiceId)&&plan&&Number.isInteger(plan.reserve)&&plan.reserve>=0&&plan.reserve<=limit&&Object.keys(plan).every(k=>k==='reserve'||k==='convert')&&(plan.convert===undefined||typeof plan.convert==='boolean');
@@ -82,4 +149,25 @@ function assess(s,sceneId,choiceId,plan){
 }
 function event(s,sceneId){if(sceneId==='riserve')return 'offer';if(sceneId==='mercato')return marketEvent(s);if(sceneId==='borgo')return borgoEvent(s);if(sceneId==='comune')return s.route==='fair'?'toll':'winter';return null;}
 function replay(decisions,seed){let s=initial(seed);for(const d of decisions){const a=assess(s,d.sceneId,d.choiceId,d.plan);if(!a.allowed)throw Error(a.reason);s=a.next;}return s;}
-return {initial,season,assess,replay,event,allocatable,conditions,validSeed,terms};});
+// All actual harvests, including intermediate agricultural years; used by the final chronicle.
+function timeline(decisions,seed){
+ const integrated=Array.isArray(decisions[0]?.plan?.harvests);
+ let s=integrated?fieldCampaign.initial(seed??0).model:initial(seed);
+ const states=[s];
+ for(const d of decisions){
+  const a=assess(s,d.sceneId,d.choiceId,d.plan);if(!a.allowed)throw Error(a.reason);
+  if(d.sceneId==='rotazione'&&d.plan?.harvests){
+   let g=fieldCampaign.initial(seed??0);
+   for(const orders of d.plan.harvests){g=fieldCampaign.step(g,orders);states.push(g.model);}
+  }else states.push(a.next);
+  s=a.next;
+ }
+ return states;
+}
+function restoreFieldDraft(seed,raw){
+ if(!raw||!Array.isArray(raw.harvests)||!Array.isArray(raw.selected)||raw.selected.length>2||new Set(raw.selected).size!==raw.selected.length)throw Error('Invalid field draft');
+ const game=fieldCampaign.replay(seed??0,raw.harvests);
+ if(raw.selected.some(id=>!fieldCampaign.available(game,id,raw.selected)))throw Error('Invalid field orders');
+ return {harvests:game.history.map(r=>r.orders),selected:[...raw.selected]};
+}
+return {initial,season,assess,replay,timeline,fieldCampaign,restoreFieldDraft,event,allocatable,conditions,validSeed,terms};});
