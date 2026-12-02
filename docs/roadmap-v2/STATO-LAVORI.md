@@ -4,7 +4,7 @@
 
 - Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 aperta sul ramo feature/f02-14b-paced-campaign: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
 - Direzione docente: semplicità e divertimento; blocco nuove meccaniche. Un solo flusso compatto, tutorial allineato, conferma davanti ai dettagli tecnici, bilancio compatto. Nessun altro motore. Manteniamo legacy per compatibilità e test.
-- Gate: suite Node verde sul precedente head della #42 (run 46912798362, browser non ancora verificato al controllo); head successivo richiede nuova CI completa. Pilot umano non eseguito. Prossimo intervento: chiudere #42 solo dopo verifica, non avviare altre PR prima del collaudo; riequilibrare esclusivamente difetti emersi. Importazioni, classifica reale e test aula restano pendenti.
+- Gate: run 46914018558: suite Node verde, browser fallito perché campaign() non passava game:game() e apriva il motore legacy sotto la chiave V8. Corretto il passaggio esplicito, stesso motore per prologo/tutorial/campagna. Rafforzato test mobile (prima scelta nel viewport, feedback focalizzato, AR e persistenza); nuova CI completa da verificare. Pilot umano non eseguito. Prossimo intervento: chiudere #42 solo dopo verifica, non avviare altre PR prima del collaudo; riequilibrare esclusivamente difetti emersi. Importazioni, classifica reale e test aula restano pendenti.
 
 ## Log storico (non istruzioni operative)
 
