@@ -66,3 +66,73 @@ do $$ begin
  if public.campaign_student('test-game',2,'board','{"code":"1111111111111111","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}')->>'ok'<>'false' then raise exception 'expired session accessible';end if;
 end $$;
 reset role;
+
+-- Retention: only the owning teacher can remove a closed or expired session.
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+do $$ begin
+ if public.campaign_teacher('test-game',2,'delete',jsonb_build_object('id',current_setting('test.session_a')))->>'ok'<>'false' then raise exception 'cross-teacher deletion'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+do $$ begin
+ if public.campaign_teacher('test-game',2,'delete',jsonb_build_object('id',current_setting('test.session_a')))->>'ok'<>'true' then raise exception 'expired deletion failed'; end if;
+end $$;
+reset role;
+do $$ begin
+ if exists(select 1 from classroom_private.campaign_sessions where id::text=current_setting('test.session_a')) or exists(select 1 from classroom_private.campaign_players where session_id::text=current_setting('test.session_a')) then raise exception 'retention cascade failed'; end if;
+end $$;
+set role authenticated;
+do $$ declare r jsonb; sid text; begin
+ r:=public.campaign_teacher('feudo-campaign',8,'create','{"label":"V8","days":1,"code":"8888888888888888","seed":42}');
+ if r->>'ok'<>'true' then raise exception 'v8 create failed';end if;
+ sid:=r->>'id';
+ if public.campaign_teacher('feudo-campaign',8,'delete',jsonb_build_object('id',sid))->>'ok'<>'false' then raise exception 'active deletion accepted';end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub','',false);
+set role anon;
+do $$ declare r jsonb; begin
+ r:=public.campaign_student('feudo-campaign',8,'join','{"code":"8888888888888888","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","alias":"Test"}');
+ if r->>'ok'<>'true' then raise exception 'v8 join failed';end if;
+ if public.campaign_student('feudo-campaign',8,'update','{"code":"8888888888888888","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","revision":1,"cycle":301,"score":999,"status":"playing"}')->>'ok'<>'false' then raise exception 'cycle bound';end if;
+ if public.campaign_student('feudo-campaign',8,'update','{"code":"8888888888888888","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","revision":1,"cycle":100,"score":1001,"status":"playing"}')->>'ok'<>'false' then raise exception 'score bound';end if;
+ if public.campaign_student('feudo-campaign',8,'update','{"code":"8888888888888888","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","revision":1,"cycle":100,"score":1000,"status":"playing"}')->>'ok'<>'true' then raise exception 'valid progress rejected';end if;
+end $$;
+reset role;
+
+select id as session_v8 from classroom_private.campaign_sessions where code='8888888888888888' \gset
+select player_id as player_v8 from classroom_private.campaign_players where session_id=:'session_v8' \gset
+select set_config('test.session_v8',:'session_v8',false),set_config('test.player_v8',:'player_v8',false);
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+do $$ begin
+ if public.campaign_teacher('feudo-campaign',8,'pause-enrollment',jsonb_build_object('id',current_setting('test.session_v8')))->>'ok'<>'false' then raise exception 'cross-teacher pause';end if;
+ if public.campaign_teacher('feudo-campaign',8,'remove-player',jsonb_build_object('id',current_setting('test.session_v8'),'player',current_setting('test.player_v8')))->>'ok'<>'false' then raise exception 'cross-teacher removal';end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+do $$ begin
+ if public.campaign_teacher('feudo-campaign',8,'pause-enrollment',jsonb_build_object('id',current_setting('test.session_v8')))->>'ok'<>'true' then raise exception 'pause failed';end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub','',false);
+set role anon;
+do $$ begin
+ if public.campaign_student('feudo-campaign',8,'join','{"code":"8888888888888888","secret":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","alias":"New"}')->>'error'<>'enrollment-paused' then raise exception 'new join accepted during pause';end if;
+ if public.campaign_student('feudo-campaign',8,'join','{"code":"8888888888888888","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","alias":"Test"}')->>'ok'<>'true' then raise exception 'existing participant blocked';end if;
+ if public.campaign_student('feudo-campaign',8,'board','{"code":"8888888888888888","secret":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}')->>'ok'<>'true' then raise exception 'existing board blocked';end if;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+do $$ begin
+ if public.campaign_teacher('feudo-campaign',8,'remove-player',jsonb_build_object('id',current_setting('test.session_v8'),'player',current_setting('test.player_v8')))->>'ok'<>'true' then raise exception 'removal failed';end if;
+end $$;
+reset role;
+do $$ begin
+ if exists(select 1 from classroom_private.campaign_players where player_id::text=current_setting('test.player_v8')) then raise exception 'participant not removed';end if;
+end $$;
+set role authenticated;
+do $$ begin
+ if public.campaign_teacher('feudo-campaign',8,'resume-enrollment',jsonb_build_object('id',current_setting('test.session_v8')))->>'ok'<>'true' then raise exception 'resume failed';end if;
+end $$;
+reset role;

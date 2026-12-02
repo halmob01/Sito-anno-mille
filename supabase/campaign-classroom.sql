@@ -9,7 +9,8 @@ create table classroom_private.campaign_sessions (
  code text not null unique check(code ~ '^[A-F0-9]{16}$'),
  seed bigint not null check(seed between 0 and 4294967295),
  created_at timestamptz not null default now(), expires_at timestamptz not null,
- closed_at timestamptz
+ closed_at timestamptz,
+ enrollment_open boolean not null default true
 );
 create table classroom_private.campaign_players (
  session_id uuid not null references classroom_private.campaign_sessions(id) on delete cascade,
@@ -51,6 +52,7 @@ begin
   if alias_text is null or char_length(alias_text) not between 1 and 24 or alias_text ~ '[[:cntrl:]]' then return '{"ok":false,"error":"invalid-alias"}';end if;
   if p.player_id is not null and p.alias<>alias_text then return '{"ok":false,"error":"identity-conflict"}';end if;
   if p.player_id is null then
+   if not s.enrollment_open then return '{"ok":false,"error":"enrollment-paused"}';end if;
    if (select count(*) from classroom_private.campaign_players where session_id=s.id)>=60 then return '{"ok":false,"error":"class-full"}';end if;
    insert into classroom_private.campaign_players(session_id,secret_hash,alias) values(s.id,digest,alias_text) returning * into p;
   end if;
@@ -62,7 +64,7 @@ begin
   if coalesce(p_data->>'revision','') !~ '^[0-9]{1,5}$' or coalesce(p_data->>'cycle','') !~ '^[0-9]{1,5}$'
    or coalesce(p_data->>'score','') !~ '^[0-9]{1,5}$' then return '{"ok":false,"error":"invalid-progress"}';end if;
   rev:=(p_data->>'revision')::integer;cyc:=(p_data->>'cycle')::integer;pts:=(p_data->>'score')::integer;stat:=p_data->>'status';
-  if rev>30000 or cyc>10000 or pts>10000 or stat is null or stat not in ('playing','interrupted','ended') then return '{"ok":false,"error":"invalid-progress"}';end if;
+  if (p_game='feudo-campaign' and p_version=8 and (cyc>300 or pts>1000)) or rev>30000 or cyc>10000 or pts>10000 or stat is null or stat not in ('playing','interrupted','ended') then return '{"ok":false,"error":"invalid-progress"}';end if;
   if rev=p.revision and cyc=p.cycle and pts=p.score and stat=p.status then return '{"ok":true}';end if;
   if rev<=p.revision or cyc<p.cycle or p.status='ended' then return '{"ok":false,"error":"stale-progress"}';end if;
   update classroom_private.campaign_players set revision=rev,cycle=cyc,score=pts,status=stat where session_id=s.id and player_id=p.player_id;
@@ -79,7 +81,7 @@ begin
  or p_game is null or p_game !~ '^[a-z][a-z0-9_-]{0,63}$' or p_version is null or p_version<1
  or p_data is null or jsonb_typeof(p_data)<>'object' or pg_column_size(p_data)>2048 then return '{"ok":false,"error":"unauthorized"}';end if;
  if p_op='list' then
-  return jsonb_build_object('ok',true,'sessions',coalesce((select jsonb_agg(jsonb_build_object('id',id,'label',label,'code',code,'expires',expires_at,'closed',closed_at) order by created_at desc) from (select * from classroom_private.campaign_sessions where teacher_id=uid and game_key=p_game and version=p_version order by created_at desc limit 100) q),'[]'::jsonb));
+  return jsonb_build_object('ok',true,'sessions',coalesce((select jsonb_agg(jsonb_build_object('id',id,'label',label,'code',code,'expires',expires_at,'closed',closed_at,'enrollmentOpen',enrollment_open) order by created_at desc) from (select * from classroom_private.campaign_sessions where teacher_id=uid and game_key=p_game and version=p_version order by created_at desc limit 100) q),'[]'::jsonb));
  end if;
  if p_op='create' then
   lab:=btrim(p_data->>'label');code_text:=p_data->>'code';
@@ -92,6 +94,20 @@ begin
  select * into s from classroom_private.campaign_sessions where id::text=p_data->>'id' and teacher_id=uid and game_key=p_game and version=p_version;
  if not found then return '{"ok":false,"error":"session-unavailable"}';end if;
  if p_op='board' then return jsonb_build_object('ok',true,'rows',classroom_private.campaign_rows(s.id));end if;
+ if p_op='pause-enrollment' or p_op='resume-enrollment' then
+  if s.closed_at is not null or s.expires_at<=now() then return '{"ok":false,"error":"session-unavailable"}';end if;
+  update classroom_private.campaign_sessions set enrollment_open=(p_op='resume-enrollment') where id=s.id and teacher_id=uid and closed_at is null and expires_at>now();
+  return '{"ok":true}';
+ end if;
+ if p_op='remove-player' then
+  delete from classroom_private.campaign_players where session_id=s.id and player_id::text=p_data->>'player';
+  return '{"ok":true}';
+ end if;
+ if p_op='delete' then
+  if s.closed_at is null and s.expires_at>now() then return '{"ok":false,"error":"close-first"}';end if;
+  delete from classroom_private.campaign_sessions where id=s.id and teacher_id=uid;
+  return '{"ok":true}';
+ end if;
  if p_op='close' then update classroom_private.campaign_sessions set closed_at=coalesce(closed_at,now()) where id=s.id;return '{"ok":true}';end if;
  return '{"ok":false,"error":"invalid-operation"}';
 end;$$;

@@ -82,3 +82,8 @@ Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, succes
 #37 integrata, CI 46833598187 verde. #38 riallineata al ramo di integrazione. Simulazioni 128 campagne e score provvisorio 0–1000; report CI campaign-balance.json. Calibrazione subordinata ai risultati; compatibilità classifica e collaudo umano ancora aperti.
 
 - Report run 46835420831: 20/96 strategie competenti raggiungono cittadina, 41 borgo, 2 collassi; naive 32/32 collassi. Nessun coefficiente economico modificato. Test di raggiungibilità aggiunto, protocollo aula v8 separato dal replay v7. Vedi F02-11-BALANCE.md. Ultima CI da verificare.
+
+## F02-12
+#38 integrata dopo CI 46836251872 verde. Protocollo aula v8, motore v7. SQL staged: limite score/ciclo e cancellazione sessione chiusa/scaduta con cascade, UI e fixture. Audit Supabase read-only eseguito; tabelle campagna assenti. Vedi F02-12-RELEASE.md. CI nuova, test umano, retention/anti-abuso, backend live e autorizzazione rilascio restano gate. Nessun deploy.
+
+Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingressi bloccati, identità esistenti ancora abilitate), remove-player (cancellazione individuale dal server, conferma docente). Riutilizzabili attraverso transport e RPC scoped. Un partecipante rimosso può iscriversi nuovamente se le iscrizioni sono aperte; sospenderle prima. Non cancellano il salvataggio locale. Fixture DB e browser aggiornate, CI da verificare. Non sostituiscono rate limit a livello API né policy di conservazione approvata. Nessun SQL live o deploy.
