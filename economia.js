@@ -84,14 +84,15 @@ function validOrders(m,orders){
 }
 function available(g,id,selected=[]){return g.model.year<YEARS&&ids.includes(id)&&validOrders(g.model,[...new Set([...selected,id])]);}
 // One production cycle shared by the six-harvest adapter and the multiscale campaign.
-function resolveCycle(m,orders,eventId,tradePolicy='hold'){
+function resolveCycle(m,orders,eventId,tradePolicy='hold',fertilityFactor=1){
+ if(!Number.isFinite(fertilityFactor)||fertilityFactor<.5||fertilityFactor>1.2)throw Error('Invalid fertility factor');
  if(!validOrders(m,orders)||!Object.prototype.hasOwnProperty.call(events,eventId)||!['hold','sell','safe'].includes(tradePolicy))throw Error('Invalid production cycle');
  const buy=orders.includes('buy'),convert=orders.includes('convert'),tools=orders.includes('tools');
  const tradeMode=buy?'hold':orders.includes('sell')?'sell':orders.includes('safe')?'safe':tradePolicy;
  const trade=tradeMode!=='hold';
  // Buying grain and selling grain are mutually exclusive in a harvest. All orders must be affordable before harvest.
  const purchased=buy?8:0,buyCost=buy?costs.buy:0,conversion=convert?costs.convert:0;
- const e=events[eventId],next=E.season({...m,fields:convert?3:m.fields,stock:m.stock+purchased,coins:m.coins-buyCost-conversion},{weather:e.weather,tributeDue:e.tribute,price:e.price,transitionFactor:convert?.7:1,sell:trade,save:tradeMode==='safe'?20:5,invest:tools});
+ const e=events[eventId],next=E.season({...m,fields:convert?3:m.fields,stock:m.stock+purchased,coins:m.coins-buyCost-conversion},{weather:e.weather*fertilityFactor,tributeDue:e.tribute,price:e.price,transitionFactor:convert?.7:1,sell:trade,save:tradeMode==='safe'?20:5,invest:tools});
  next.ledger={...next.ledger,fieldEvent:eventId,purchased,buyCost,conversionCost:conversion};return next;
 }
 function step(g,orders){
