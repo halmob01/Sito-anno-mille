@@ -14,8 +14,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 | F02-01 baseline-riuso | Integrata sul ramo di sviluppo; CI success | #26, 91ed4f8, run 46818104195; limiti documentati |
 | F02-02 campaign-core | Integrata sul ramo di sviluppo; CI success | #27, 8e1f32a, run 46823311948 |
 | F02-03 campi-survival | Integrata sul ramo di sviluppo; CI success | #28, 7c09b45, run 46824594328 |
-| F02-04 onboarding-class-tutorial | In revisione: UI, RPC staged, test Node/browser/SQL; CI da verificare | feature/f02-04-classroom-tutorial, F02-04-CLASSROOM-TUTORIAL.md |
-| F02-05 population-labor | Bloccato da F02-04 | — |
+| F02-04 onboarding-class-tutorial | Integrata sul ramo di sviluppo; CI success | #29, bdb5cbb, run 46826025579; SQL produzione non applicato |
+| F02-05 population-labor | In revisione: pack v3, lavoro e demografia, CI da verificare | feature/f02-05-population-labor, F02-05-POPULATION-LABOR.md |
 | F02-06 trade | Bloccato da F02-05 | — |
 | F02-07 construction-urban | Bloccato da F02-06 | — |
 | F02-08 society-politics | Bloccato da F02-07 | — |
@@ -53,3 +53,7 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 
 - #28 integrata dopo CI 46824594328 verde. Recuperati renderer e sessione V2, pattern prologo/nome/tutorial template Feudo I, trasporto e auth docente, QR e polling legacy. Nuovi controller aula e ranking parametrico; SQL staged, schema reale consultato in sola lettura. Nessuna modifica dati, schema o deploy Supabase/Pages.
 - G1 riuso e API documentati; G2/G3 test Node, due browser con RPC mock e Postgres isolato aggiunti, CI da osservare; G4 tutorial con motore reale e stato separato, IT/AR da rivedere; G5 inventario e log aggiornati. Prova reale Supabase, advisor, rate limit, retention e revisione in aula restano bloccanti del rilascio. Non dichiarare classifica remota operativa prima di applicazione e test autorizzati. F02-05 dopo gate e integrazione.
+
+## Aggiornamento F02-05
+
+- #29 integrata dopo CI 46826025579 verde (browser aula con RPC mock e SQL PostgreSQL fixture); backend reale non modificato. Pack v3 con allocazione, flussi demografici, anteprima condivisa, lavoro agricolo e produzione artigianale/ricavo mercanti. Riuso motore esistente e pattern Laika/pianificazione documentati. Namespace e classifica versionati; v2 replayabile, non migrata. Test scritti, CI da osservare. F02-06 dopo gate; nessun deploy. Coefficienti ipotetici, domanda/rotte e vera urbanizzazione da sviluppare; playtest e backend reale restano bloccanti del rilascio.
