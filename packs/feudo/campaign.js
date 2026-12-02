@@ -33,5 +33,16 @@ const domain={
  resolve(model,policy,choice){if(choice!=='continue')throw Error('Invalid choice');return {model,policy,ledger:{}};}
 };
 const create=(override=config)=>Core.createCampaign(override,domain);
-return {create,config:()=>JSON.parse(JSON.stringify(config))};
+// Aggregation is domain-specific: sum flows, never sum opening/closing stocks.
+function summarizeTurn(turn){
+ const rows=turn.cycles.map(r=>r.ledger);
+ if(!rows.length)return null;
+ const fields=['harvest','purchased','seed','tribute','food','shortage','sold','unpaidSeed','unpaidTribute','grainRevenue','goodsRevenue','materialCost','buyCost','conversionCost','investment','fee'];
+ const flows=Object.fromEntries(fields.map(k=>[k,rows.reduce((n,r)=>n+(r[k]??0),0)]));
+ const opening=rows[0].opening-(rows[0].purchased??0);
+ const closing=opening+flows.harvest+flows.purchased-flows.seed-flows.tribute-flows.food-flows.sold;
+ const moneyChange=flows.grainRevenue+flows.goodsRevenue-flows.materialCost-flows.buyCost-flows.conversionCost-flows.investment-flows.fee;
+ return {cycles:rows.length,opening,closing,moneyChange,flows};
+}
+return {create,summarizeTurn,config:()=>JSON.parse(JSON.stringify(config))};
 });
