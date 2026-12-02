@@ -30,6 +30,7 @@ function govern(s,choice,p){const c=conditions(s),local=choice==='riserva_comune
 function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null,marketBonus=0,goodsLimit=Infinity}={}){
  if(!Number.isInteger(tributeDue)||tributeDue<0||!Number.isFinite(weather)||weather<0||weather>2||!Number.isInteger(save)||save<0||!Number.isInteger(fee)||fee<0)throw Error('Invalid season');
  // Specialization reduces agricultural labor in subsequent seasons.
+ if(!Number.isSafeInteger(marketBonus)||marketBonus<0||!(goodsLimit===Infinity||Number.isSafeInteger(goodsLimit)&&goodsLimit>=0))throw Error('Invalid production limit');
  if(laborFactor!==null&&(!Number.isFinite(laborFactor)||laborFactor<0||laborFactor>1))throw Error('Invalid labor factor');
  const labor=laborFactor??Math.max(.5,1-s.artisans/s.people);
  const potential=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor));
@@ -86,6 +87,7 @@ function validOrders(m,orders){
 function available(g,id,selected=[]){return g.model.year<YEARS&&ids.includes(id)&&validOrders(g.model,[...new Set([...selected,id])]);}
 // One production cycle shared by the six-harvest adapter and the multiscale campaign.
 function resolveCycle(m,orders,eventId,tradePolicy='hold',fertilityFactor=1,production={}){
+ if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus'].includes(k)))throw Error('Invalid production options');
  if(!Number.isFinite(fertilityFactor)||fertilityFactor<.5||fertilityFactor>1.2)throw Error('Invalid fertility factor');
  if(!validOrders(m,orders)||!Object.prototype.hasOwnProperty.call(events,eventId)||!['hold','sell','safe'].includes(tradePolicy))throw Error('Invalid production cycle');
  const buy=orders.includes('buy'),convert=orders.includes('convert'),tools=orders.includes('tools');
