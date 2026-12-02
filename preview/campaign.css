@@ -61,3 +61,5 @@ html[lang=ar] body,html[lang=ar] .campaign-shell h1,html[lang=ar] button,html[la
  .campaign-compact .campaign-goal p,.campaign-compact .field-game-news p{margin:.15rem 0}
  .campaign-compact .quick-plan{padding:.45rem .6rem}
 }
+
+.campaign-compact .quick-plan[aria-pressed=true] .muted{color:inherit}
