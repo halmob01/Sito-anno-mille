@@ -58,11 +58,10 @@ async function refresh(){
  try{const rows=await client.board();if(mode!=='class')return;renderBoard(rows);}catch(_){board.querySelector('[role=status]').textContent=t('Classifica non raggiungibile. Riprova.','تعذر الوصول إلى الترتيب. أعد المحاولة.');}
 }
 function renderBoard(rows){
- const table=board.querySelector('tbody');table.replaceChildren();let rank=0,lastCycle=-1,lastScore=-1,count=0;
- for(const r of rows.slice().sort((a,b)=>b.cycle-a.cycle||b.score-a.score||String(a.player).localeCompare(String(b.player)))){
-  if(r.cycle!==lastCycle){rank=0;count=0;lastScore=-1;lastCycle=r.cycle;}count++;if(r.score!==lastScore){rank=count;lastScore=r.score;}
+ const table=board.querySelector('tbody');table.replaceChildren();
+ for(const r of root.CampaignClassroom.rankRows(rows)){
   const tr=make('tr');if(r.player===identity.player)tr.setAttribute('aria-current','true');
-  for(const v of [r.status==='joined'?'—':rank,r.alias+(r.player===identity.player?t(' (tu)',' (أنت)'):''),1000+r.cycle,r.score,r.status])tr.append(make('td',String(v)));table.append(tr);
+  for(const v of [r.rank??'—',r.displayAlias+(r.player===identity.player?t(' (tu)',' (أنت)'):''),1000+r.cycle,r.score,r.status])tr.append(make('td',String(v)));table.append(tr);
  }
  board.querySelector('[role=status]').textContent=t('Classifica aggiornata · confronta punteggi allo stesso anno.','تم تحديث الترتيب · قارن النقاط في السنة نفسها.');
 }
