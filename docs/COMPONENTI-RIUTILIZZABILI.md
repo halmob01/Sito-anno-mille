@@ -121,3 +121,8 @@ Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, succes
 
 ## F02-10
 #36 integrata (CI 46831879928). UI: pannelli details, priorità crisi mobile, indicatore insediamento, dialoghi IT/AR e cronaca decisioni. Riuso renderer mappa.js/mappa-asset.js e identità Feudo I; strade urbane, mercato permanente, piazza civica e recinti coerenti con stato. Nessun nuovo motore o asset esterno. Test browser aggiornati, CI da verificare. Nessun deploy.
+
+### F02-11 — valutazione e simulazione
+- `core/scoring.js`: `ratio(value,target)`, `weighted(metrics)` con value/target/peso; aggregazione pura per score, target positivi e valori finiti. Riutilizzabile per altri gestionali didattici; metriche in pack.
+- `packs/feudo/score.js`: `profile(state)`, 5 dimensioni formative; adattare i pesi al dominio, non usare come voto certificato.
+- `scripts/simulate-campaign.cjs`: `run(seed,strategy)`, `command(state,strategy)`, pattern simulatore strategico sul motore reale, report e fixture di raggiungibilità. Strategie specifiche Feudo; riusare struttura non coefficienti. Test `tests/balance.test.cjs`.
