@@ -42,3 +42,14 @@ Analisi statica di sorgenti e documentazione selezionati; non eseguiti test, bro
 ## Campagna V2
 
 Vedi [roadmap e audit F02-01](roadmap-v2/PIANO-PR.md), [matrice trasversale](roadmap-v2/MATRICE-RIUSO.md) e [decisione baseline](roadmap-v2/F02-01-BASELINE.md). Le voci A01–A18 restano l'indice locale; ogni importazione va verificata e documentata. Inventario originale dalla PR #23, head c7e07b8a2c5351c8548af5b117e68fb89fb5b7df.
+
+## Componenti campagna multiscala (F02-02, in revisione)
+
+| ID | Sorgente | API | Riuso e limiti |
+|---|---|---|---|
+| A19 | core/campaign.js | createCampaign, validateConfig; initial/preview/commit/resume/replay/serialize/restore/view | Orchestratore puro e parametrico; fixture neutra in settimane, calendario, durata configurabile, pausa e ripresa; non è UI o backend |
+| A20 | economia.js fieldCampaign | validOrders, eventAt, resolveCycle; legacy step/replay | Kernel agricolo recuperato da #24, una sola risoluzione; parametri medievali da separare gradualmente |
+| A21 | packs/feudo/campaign.js | create, config, summarizeTurn | Adapter di contenuto; esempio di come integrare il core con un dominio. Non sommare stock; summary limitato ai flussi agricoli attuali |
+| A22 | tests/campaign-core.test.cjs | fixture neutra, parity, replay, boundaries | Test riusabili come modello per qualsiasi campagna; nessuna affermazione di esito finché CI non è osservata |
+
+Contratto, provenienza, esempio e limiti in [F02-02-CAMPAIGN-CORE](roadmap-v2/F02-02-CAMPAIGN-CORE.md). Nessun runtime pubblicato.
