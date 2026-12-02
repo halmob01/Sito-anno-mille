@@ -17,8 +17,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 | F02-04 onboarding-class-tutorial | Integrata sul ramo di sviluppo; CI success | #29, bdb5cbb, run 46826025579; SQL produzione non applicato |
 | F02-05 population-labor | Integrata sul ramo di sviluppo; CI success | #30, 27df4c6, run 46827262072 |
 | F02-06 trade | Integrata sul ramo di sviluppo; CI success | #31, 1fbf7ea, run 46828510334 |
-| F02-07 construction-urban | In revisione: pack v5, cantieri e insediamenti, CI da verificare | feature/f02-07-construction-urban, F02-07-CONSTRUCTION-URBAN.md |
-| F02-08 society-politics | Bloccato da F02-07 | — |
+| F02-07 construction-urban | Integrata | #32, b799e95, CI 46830018816; #33 duplicata chiusa |
+| F02-08 society-politics | In revisione | feature/f02-08-society-politics, F02-08-SOCIETY-POLITICS.md |
 | F02-09 events-gameplay | Bloccato da F02-08 | — |
 | F02-10 ui-map | Bloccato da F02-09 | — |
 | F02-11 balance-score | Bloccato da F02-10 | — |
@@ -65,3 +65,7 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 ## Aggiornamento F02-07
 
 - #31 integrata dopo CI 46828510334 verde, deploy skipped. Pack v5 con 7 progetti permanenti, prerequisiti/costi/crew/manutenzione, perdita stoccaggio e razzia, effetti su produzione e mercato, classificazione insediamento per stato. Core/projects.js neutro, pattern Laika (main blob 4f6e0ed; vecchio ref 404), mappa e ledger esistenti. V2–V4 replayabili; nessuna migrazione. Test scritti, CI da osservare. F02-08 dopo gate; percorso completo standard e bilanciamento ancora da provare. Nessun deploy.
+
+## Aggiornamento F02-08
+
+- #32 verde e integrata, #33 concorrente chiusa senza merge; ramo conservato. Pack v6, autorità/autonomia/consenso distinti, tributi nel kernel, carta volontaria o negoziata, richieste sociali interrompono e riprendono il turno. core/relations.js neutro, ledger costi politici, UI e test aggiornati. CI da osservare. F02-09 dopo gate. Nessun deploy o modifica backend; score e bilanciamento futuri.
