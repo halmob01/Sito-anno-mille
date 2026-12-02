@@ -2,16 +2,16 @@
 (function(root){
 'use strict';
 const L=root.FeudoLocale,t=L.pick,S=root.FeudoSurvival,host=document.getElementById('campaign-host'),gate=document.getElementById('entry'),board=document.getElementById('campaign-board'),intro=document.getElementById('intro');
-const api=root.CampaignClassroom.transport(root.FeudoClassroom,'feudo-campaign',3);
+const api=root.CampaignClassroom.transport(root.FeudoClassroom,'feudo-campaign',4);
 let storage;try{storage=localStorage;}catch(_){storage=null;}
-const client=root.CampaignClassroom.student({api,storage,key:'feudo-campaign-identity-v3',uuid:()=>crypto.randomUUID()});
+const client=root.CampaignClassroom.student({api,storage,key:'feudo-campaign-identity-v4',uuid:()=>crypto.randomUUID()});
 const get=k=>{try{return storage?.getItem(k);}catch(_){return null;}};
 const set=(k,v)=>{try{storage?.setItem(k,v);}catch(_){}};
 const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='pill')=>{const b=make('button',text);b.type='button';b.className=cls;b.onclick=fn;return b;};
 const code=root.CampaignClassroom.normalize(new URLSearchParams(location.hash.slice(1)).get('classe')||'');
 let mode=null,identity=null,renderer=null,stage='entry',pending=null,busy=false;
-const gameKey=()=>mode==='class'?'feudo-campaign-save-v3:'+identity.session+':'+identity.player:'feudo-ii-campaign-preview-v3';
+const gameKey=()=>mode==='class'?'feudo-campaign-save-v4:'+identity.session+':'+identity.player:'feudo-ii-campaign-preview-v4';
 const tutorialKey=()=>gameKey()+':tutorial';
 const status=()=>gate.querySelector('[role=status]');
 function entry(message=''){
@@ -31,7 +31,7 @@ function entry(message=''){
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;msg.textContent=t('Connessione alla classe…','الاتصال بالصف…');try{identity=await client.join(field.value,name.value);start('class',identity);}catch(_){msg.textContent=t('Ingresso non riuscito. Controlla codice e nome, oppure riprova: nessuna partita viene avviata senza classifica.','تعذر الدخول. تحقق من الرمز والاسم أو أعد المحاولة.');}finally{submit.disabled=false;}};
 }
 function start(kind,p){
- mode=kind;identity=p;set('feudo-campaign-mode-v3',kind);
+ mode=kind;identity=p;set('feudo-campaign-mode-v4',kind);
  if(get(gameKey()+':tutorial-done')==='yes'||get(gameKey()))campaign();else prologue();
 }
 function prologue(){
@@ -86,7 +86,7 @@ function campaign(){
 }
 L.bind(document.getElementById('campaign-lang'),document,()=>{if(stage==='entry')entry();else if(stage==='prologue')prologue();else{renderer?.render();if(stage==='campaign'&&mode==='class')boardShell();}});
 const old=client.read();
-if(old?.registered&&(!code||code===old.code)&&get('feudo-campaign-mode-v3')==='class')start('class',old);
-else if(!code&&get('feudo-campaign-mode-v3')==='practice')start('practice',null);
+if(old?.registered&&(!code||code===old.code)&&get('feudo-campaign-mode-v4')==='class')start('class',old);
+else if(!code&&get('feudo-campaign-mode-v4')==='practice')start('practice',null);
 else entry();
 })(globalThis);
