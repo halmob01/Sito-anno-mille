@@ -30,3 +30,15 @@ test('opening offers meaningful distinct choices and no automatic commit',()=>{
  assert.equal(Q.objective(s,g).done,0);
  assert.equal(Q.choices(S.create().initial(0),S.create()).length,0);
 });
+
+ test('urban consolidation is a normal legal choice, not a new mechanic',()=>{
+ const g=S.create(S.config(8));let shown=0;
+ run(0,'prudent',{game:g,plan(s){
+  const o=Q.choices(s,g),normal=o.filter(p=>p.shortage[1]===0),eligible=normal.length?normal:o,invest=o[1],maxCash=eligible.slice().sort((a,b)=>b.coins[1]-a.coins[1]||a.shortage[0]-b.shortage[0])[0];
+  if(invest.intent==='sustain'){shown++;assert.ok(Q.urbanStatus(s.model).foundation);assert.deepEqual(invest.command.orders,[]);assert.equal(invest.command.policy.trade,'safe');assert.equal(invest.command.policy.labor,'craft');assert.equal(invest.command.policy.imports,'none');assert.equal(invest.command.policy.governance,'concession');g.preview(s,invest.command);if(eligible.includes(invest))return invest.command;}
+  if(eligible.includes(invest)&&invest.command.orders.length&&invest.shortage[0]<=Math.min(...o.map(p=>p.shortage[0]))+8)return invest.command;
+  if(s.model.coins<12&&maxCash.coins[1]>s.model.coins)return maxCash.command;
+  return eligible.slice().sort((a,b)=>a.shortage[1]-b.shortage[1]||a.shortage[0]-b.shortage[0]||b.coins[1]-a.coins[1])[0].command;
+ }});
+ assert.ok(shown>0);
+});
