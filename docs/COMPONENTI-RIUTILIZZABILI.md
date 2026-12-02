@@ -96,3 +96,7 @@ Vedi [F02-05](roadmap-v2/F02-05-POPULATION-LABOR.md). CI nuova da verificare.
 | A37 | tests/trade.test.cjs | neutral fixture, route/import/ledger parity | Test di conservazione, spread, capacità e compatibilità |
 
 Vedi [F02-06](roadmap-v2/F02-06-TRADE.md). Nuova CI da verificare.
+
+## F02-07 urbanizzazione
+
+#31 integrata dopo CI 46828510334 verde. Pack v5: core/projects.js (start, advance, built), packs/feudo/urban.js (catalog, eligible, stage, begin, finish). Riletti progetti persistenti di Laika turns.js, riusati kernel economico, mappa SVG e UI. Costi una tantum, durata in raccolti, pausa per carenza, effetti dopo completamento; stadi dipendono da popolazione, mestieri e infrastrutture, non data. Mura senza effetto difensivo fino alla fase eventi. Granai modificano obiettivo riserva, non capacità fisica; simboli mappa provvisori. CI nuova da verificare, nessun deploy. Prossimo F02-08 dopo gate.
