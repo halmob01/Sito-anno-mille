@@ -80,6 +80,8 @@ test('Feudo: century-scale grouped harvests conserve resources and match annual 
  for(let i=0;i<ledgers.length-1;i++){const l=ledgers[i];assert.equal(l.opening+l.harvest,l.seed+l.tribute+l.food+l.sold+ledgers[i+1].opening);}
  assert.equal(x.model.stock,ledgers.at(-1).opening+ledgers.at(-1).harvest-ledgers.at(-1).seed-ledgers.at(-1).tribute-ledgers.at(-1).food-ledgers.at(-1).sold);
  assert.deepEqual(x.history.flatMap(t=>t.cycles),y.history.flatMap(t=>t.cycles));
+ const sums=x.history.map(F.summarizeTurn);assert.equal(sums[0].opening,10);assert.equal(sums.at(-1).closing,x.model.stock);assert.equal(8+sums.reduce((n,r)=>n+r.moneyChange,0),x.model.coins);
+ for(let i=1;i<sums.length;i++)assert.equal(sums[i-1].closing,sums[i].opening);
 });
 test('Feudo: provisional calendar spans three centuries without mandatory urbanisation',()=>{
  const g=F.create(),config=g.config();assert.equal(config.seasons.at(-1).until,300);
