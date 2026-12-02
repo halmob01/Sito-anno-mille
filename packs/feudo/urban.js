@@ -21,6 +21,15 @@ function classify(m){
  if(m.people>=45&&m.fields===3&&(active('mill')||active('granary')||active('housing')))return 'village';
  return 'manor';
 }
+// Entry conditions remain strict. A built settlement does not disappear after
+// one bad harvest; long-term loss of workers or infrastructure still regresses it.
+function classifySustained(m,previous){
+ const current=classify(m),work=m.urbanWork??[],avg=work.length?work.reduce((a,b)=>a+b,0)/work.length:0;
+ const a=id=>has(m,id);
+ if(previous==='town'&&m.people>=85&&m.fairUnlocked&&a('market')&&a('housing')&&a('workshops')&&a('bridge')&&avg>=8)return 'town';
+ if(['borough','town'].includes(previous)&&m.people>=55&&m.fairUnlocked&&a('workshops')&&a('bridge')&&avg>=3&&current!=='town')return 'borough';
+ return current;
+}
 function prepare(model,orders,reserved){
  let infrastructure=model.infrastructure,constructionCost=0;
  const id=projectId(orders);
@@ -38,5 +47,5 @@ function finish(model,prepared,work,raid){
  const next={...model,stock:model.stock-spoilage-theft,infrastructure:work.state};
  return {model:{...next,settlement:classify(next)},ledger:{constructionCost:prepared.constructionCost,maintenanceCost:prepared.maintenanceCost,constructionLabor:work.used,completedProject:work.completed,activeBuildings:prepared.active,deteriorated:prepared.deteriorated,restored:prepared.restored,spoilage,theft,raid:!!raid,storageCapacity:b.storageCapacity}};
 }
-return {defs,ids,costs,available,has,classify,prepare,work,benefits,finish,initial:K.initial};
+return {defs,ids,costs,available,has,classify,classifySustained,prepare,work,benefits,finish,initial:K.initial};
 });
