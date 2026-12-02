@@ -1,7 +1,7 @@
 /* Teacher UI: adapted from docente.js. QR regenerated from authorized session response. */
 (function(root){
 'use strict';
-const C=root.FeudoClassroom,api=root.CampaignClassroom.transport(C,'feudo-campaign',5),$=id=>document.getElementById(id);
+const C=root.FeudoClassroom,api=root.CampaignClassroom.transport(C,'feudo-campaign',6),$=id=>document.getElementById(id);
 let token=null,sessions=[],timer=null,epoch=0;
 const status=v=>$('teacher-status').textContent=v,select=$('sessions');
 function requireOk(r){if(!r?.ok)throw Error(r?.error||'request-failed');return r;}
