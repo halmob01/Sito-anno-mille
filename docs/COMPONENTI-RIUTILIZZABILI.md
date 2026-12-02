@@ -53,3 +53,14 @@ Vedi [roadmap e audit F02-01](roadmap-v2/PIANO-PR.md), [matrice trasversale](roa
 | A22 | tests/campaign-core.test.cjs | fixture neutra, parity, replay, boundaries | Test riusabili come modello per qualsiasi campagna; nessuna affermazione di esito finché CI non è osservata |
 
 Contratto, provenienza, esempio e limiti in [F02-02-CAMPAIGN-CORE](roadmap-v2/F02-02-CAMPAIGN-CORE.md). Nessun runtime pubblicato.
+
+## Verticale agricola F02-03 (in revisione)
+
+| ID | Sorgente | API | Riuso |
+|---|---|---|---|
+| A23 | core/session.js | create/read/setDraft/commit/resume/reset | Controller generico con porte storage e validazione, utilizzabile con altri giochi e UI |
+| A24 | packs/feudo/survival.js | create/config/canOrder/forecast/summarizeTurn | Pack agricolo, kernel condiviso con V1; esempio di politiche, crisi e proiezioni senza seed |
+| A25 | packs/feudo/field-ui.js, preview/campaign.css | Pannelli campi/KPI, ordini, policy, ledger, mappa | Adattamento campi-ui #24, widget generici da estrarre nel riuso effettivo successivo |
+| A26 | scripts/build-preview.cjs, tests/browser_campaign.py | build isolata, test touch/desktop, screenshot | Pattern di preview senza deploy e QA browser |
+
+Vedi [contratto e QA F02-03](roadmap-v2/F02-03-CAMPI-SURVIVAL.md). Nessun asset nuovo; esiti CI da verificare.
