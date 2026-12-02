@@ -52,11 +52,11 @@ try:
             page.reload()
             expect(page.locator("#import-policy")).to_have_value("need")
             shot("commercio")
-            saved=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")
+            saved=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")
             page.locator("#campaign-lang").click()
             expect(page.locator("html")).to_have_attribute("dir","rtl")
             expect(page.locator("#page-title")).to_contain_text("الإقطاعية")
-            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")==saved
+            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")==saved
             shot("arabo")
             page.locator("#campaign-lang").click()
             # Exercise the actual browser controller on its deterministic seed with an
@@ -69,14 +69,14 @@ try:
                 page.locator(".field-game-harvest").click()
             expect(page.locator("#campaign-crisis")).to_be_visible()
             shot("carestia")
-            before=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")
+            before=page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")
             page.reload()
             expect(page.locator("#campaign-crisis")).to_be_visible()
-            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v4')")==before
+            assert page.evaluate("localStorage.getItem('feudo-ii-campaign-preview-v5')")==before
             page.locator('[data-crisis="protect"]').click()
             # The next decision is either a normal turn or a later crisis in the
             # same multiyear interval. Never re-run the previous decision.
-            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v4')).game.actions.at(-1).type")=="resume"
+            assert page.evaluate("JSON.parse(localStorage.getItem('feudo-ii-campaign-preview-v5')).game.actions.at(-1).type")=="resume"
             shot("ripresa")
             assert not errors,errors
             context.close()
