@@ -16,3 +16,5 @@ Verificare manualmente scadenza, logout e credenziali docente, identità locale 
 
 ## Rilascio e rollback
 Solo dopo approvazione docente e chiusura dei rischi privacy/abuso: migrazione revisionata, test live, build allowlist V2 e verifica link pubblico, CI verde, merge #25 su main. Conservare SHA V1 784df120ca4d2482a1951ec780f8336547dfae2e, rollback via revert del merge pubblico; non rimuovere tabelle/dati in automatico. Se un gate fallisce, mantenere la preview separata e sospendere ingresso aula.
+
+Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingressi bloccati, identità esistenti ancora abilitate), remove-player (cancellazione individuale dal server, conferma docente). Riutilizzabili attraverso transport e RPC scoped. Un partecipante rimosso può iscriversi nuovamente se le iscrizioni sono aperte; sospenderle prima. Non cancellano il salvataggio locale. Fixture DB e browser aggiornate, CI da verificare. Non sostituiscono rate limit a livello API né policy di conservazione approvata. Nessun SQL live o deploy.
