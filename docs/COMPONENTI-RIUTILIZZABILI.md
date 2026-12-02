@@ -76,3 +76,13 @@ Vedi [contratto e QA F02-03](roadmap-v2/F02-03-CAMPI-SURVIVAL.md). Nessun asset 
 | A31 | tests/browser_classroom.py, tests/campaign-classroom-db.sql | due context e fixture SQL | QA multi-client e autorizzazione senza dati reali |
 
 Vedi [F02-04-CLASSROOM-TUTORIAL](roadmap-v2/F02-04-CLASSROOM-TUTORIAL.md); nessun esito CI nuovo dichiarato, nessuna migrazione applicata.
+
+## F02-05 — Popolazione e lavoro (in revisione)
+
+| ID | Sorgente | API | Riuso |
+|---|---|---|---|
+| A32 | core/workforce.js | allocate, reconcilePopulation | Pool intero di lavoro, capacità e bilancio di popolazione; neutro per industrie, logistica, altri giochi |
+| A33 | packs/feudo/population.js | allocation, production, population | Policy di specializzazione e adattamento kernel; coefficienti di pack |
+| A34 | tests/population-labor.test.cjs | neutral fixture, labor/ledger parity | Test portabilità, conservazione e versionamento |
+
+Vedi [F02-05](roadmap-v2/F02-05-POPULATION-LABOR.md). CI nuova da verificare.
