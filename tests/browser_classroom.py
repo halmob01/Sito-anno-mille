@@ -27,6 +27,12 @@ def route(r):
                 s={"id":"s1",**d,"expires":"2099-01-01T00:00:00Z","closed":None};sessions.append(s);out={"ok":True,"id":"s1"}
             elif op=="list":out={"ok":True,"sessions":sessions}
             elif op=="board":out={"ok":True,"rows":list(players.values())}
+            elif op=="pause-enrollment":sessions[0]["enrollmentOpen"]=False;out={"ok":True}
+            elif op=="resume-enrollment":sessions[0]["enrollmentOpen"]=True;out={"ok":True}
+            elif op=="remove-player":
+                for key in list(players):
+                    if players[key]["player"]==d["player"]:del players[key]
+                out={"ok":True}
             elif op=="close":sessions[0]["closed"]="now";out={"ok":True}
             else:raise AssertionError(op)
         else:
@@ -99,7 +105,15 @@ try:
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
             shots=Path("visual-review");shots.mkdir(exist_ok=True)
             p.screenshot(path=str(shots/f"v2-classroom-{name}.png"),full_page=True,animations="disabled")
-        teacher.on("dialog",lambda d:d.accept());teacher.locator("#close-session").click()
+        teacher.on("dialog",lambda d:d.accept())
+        teacher.locator("#enrollment-toggle").click()
+        expect(teacher.locator("#enrollment-note")).to_contain_text("Iscrizioni sospese")
+        assert teacher.locator("#session-link").get_attribute("href")==link
+        teacher.locator("#rank tr").last.get_by_role("button",name="Rimuovi",exact=False).click()
+        expect(teacher.locator("#rank tr")).to_have_count(1)
+        teacher.locator("#enrollment-toggle").click()
+        expect(teacher.locator("#enrollment-toggle")).to_have_text("Sospendi nuove iscrizioni")
+        teacher.locator("#close-session").click()
         expect(teacher.locator("#qr-panel")).to_be_hidden()
         for ctx in contexts:ctx.close()
         browser.close()
