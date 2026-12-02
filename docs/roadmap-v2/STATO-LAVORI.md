@@ -69,3 +69,8 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 ## Aggiornamento F02-08
 
 - #32 verde e integrata, #33 concorrente chiusa senza merge; ramo conservato. Pack v6, autorità/autonomia/consenso distinti, tributi nel kernel, carta volontaria o negoziata, richieste sociali interrompono e riprendono il turno. core/relations.js neutro, ledger costi politici, UI e test aggiornati. CI da osservare. F02-09 dopo gate. Nessun deploy o modifica backend; score e bilanciamento futuri.
+
+## F02-09
+#34 integrata con CI verde. Pack v7: core/event-deck.js neutro, eventi contestuali e impegni differiti, ledger e UI esistenti. Tre dilemmi iniziali; CI e calibrazione ancora da verificare. Nessun deploy.
+
+Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, successione, corporazioni, maestro artigiano oltre ai tre iniziali. Soglie cronologiche e percentuali sono ipotesi didattiche, non stime storiche; epidemia generica, non peste del 1348 (fuori campagna). Mortalità differita riconciliata nel ledger e nella forza lavoro. Test aggiunti. F02-10 subordinata a CI verde.

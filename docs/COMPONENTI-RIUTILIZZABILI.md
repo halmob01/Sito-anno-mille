@@ -116,3 +116,5 @@ Vedi [F02-07](roadmap-v2/F02-07-CONSTRUCTION-URBAN.md). Nuova CI da verificare.
 | A43 | tests/politics.test.cjs | neutral fixture, conflict, replay, ledger | Test di portabilità e conseguenze alternative |
 
 Vedi [F02-08](roadmap-v2/F02-08-SOCIETY-POLITICS.md); CI nuova da verificare.
+
+Catalogo ampliato a nove dilemmi: epidemia, contesa commerciale, confini, successione, corporazioni, maestro artigiano oltre ai tre iniziali. Soglie cronologiche e percentuali sono ipotesi didattiche, non stime storiche; epidemia generica, non peste del 1348 (fuori campagna). Mortalità differita riconciliata nel ledger e nella forza lavoro. Test aggiunti. F02-10 subordinata a CI verde.
