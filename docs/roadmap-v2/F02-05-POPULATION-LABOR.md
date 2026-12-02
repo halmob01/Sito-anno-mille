@@ -1,0 +1,28 @@
+# F02-05 — Popolazione, lavoro e specializzazione
+
+## Base, riuso, compatibilità
+
+PR #29 integrata sul ramo di sviluppo al commit bdb5cbbaf2d2705c014a4e9e238425706257bec6 dopo [CI 46826025579](https://github.com/halmob01/Sito-anno-mille/actions/runs/46826025579) success, compresi browser docente/due studenti con RPC double e test SQL PostgreSQL isolato. Deploy skipped. Supabase reale non modificato e classifica remota non ancora collaudata.
+
+- Economia legacy: season e fieldCampaign.resolveCycle restano l'unica produzione/contabilità di raccolto, alimenti, beni e denaro. Estesi solo con parametri opzionali di lavoro, domanda e premio commerciale; default identici alla V1. La vecchia regola di crescita/perdite naturali resta nel kernel, non è duplicata.
+- Laika src/core/turns.js @413de4bb0008593e6d96ec00aeca2120a5863b9a: letti workersOf, targetsOf, recount, committed, yieldOf. Il modello di token individuali non è adatto a centinaia di abitanti su 300 anni. Adattato il contratto di un unico pool di persone con destinazioni e capacità nel nuovo core/workforce.js. Nessun secondo turn engine.
+- Feudo II pianificazione.js (base bdb5cbb): confronto lavoro agricolo/beni/ricavo e anteprima con le stesse regole. Adattato nel renderer già montabile; mappa passiva esistente, non nuovi asset. Nessuna copia di backend o sorgente privato.
+- Stessa configurazione temporale. Pack v3, namespace locale/identità/classifica v3 e gioco/versione RPC separati da v2. V2 resta ricostruibile con S.create(S.config(2)); nessun replay silenzioso di salvataggi v2 sotto regole v3. La preview precedente non viene cancellata, ma l'interfaccia corrente avvia nuova partita v3; per continuare v2 serve l'artefatto/ramo precedente. Non migrato alcun dato scolastico.
+
+## Regole (coefficienti sperimentali)
+
+Quattro politiche persistenti: campi (0% specializzazione), diversificazione (10% artigiani + 5% mercanti), botteghe (25% + 5%), scambi (10% + 20%). Percentuali sono obiettivi, non assegnazioni garantite. Capacità non agricola = min(40% popolazione, un lavoratore per quattro unità di eccedenza osservata); usare max(scorta attuale, riserva + surplus del precedente raccolto), non sommare la stessa risorsa due volte. Allocazione intera, priorità artigiani entro capacità poi mercanti, resto ai campi. Nessun lavoratore duplicato; in questa astrazione abitanti sono unità demografiche/lavoro, non una piramide per età. La manodopera effettiva del ciclo è nel ledger.workforce; le professioni a fine ciclo sono la proiezione della politica sul nuovo stato, per il ciclo seguente.
+
+La resa agricola è moltiplicata dalla quota nei campi. L'artigianato usa il kernel workshop, costo 2/ricavo 3 per bene, limite domanda floor(popolazione/8) e denaro iniziale sufficiente; la capacità commerciale aggiunge al massimo una moneta per unità venduta e per mercante (premio limitato, registrato in grainRevenue). Non rappresenta ancora reti commerciali, prezzi dinamici, magazzini o infrastrutture: F02-06. Le scorte e i consumi non vengono duplicati. Preview mostra due scenari ipotetici, nessun accesso al seed.
+
+Nascite e morti: differenza della popolazione naturale prodotta dal kernel. Arrivi: 1–2 se riserve dopo raccolto almeno 20, raccolto sufficiente a cibo/sementi/tributi e popolazione post-naturale sotto 500. Partenze: in caso di deficit almeno 20% del fabbisogno, ceil(deficit/10) limitato a lasciare almeno un abitante. Tutti i flussi distinti in ledger.population (opening + births - deaths + arrivals - departures = closing). Nessuna pretesa demografica empirica; crescita naturale del kernel è crescita netta positiva qui visualizzata come nascite, morti registrate nelle crisi, non tassi vitali reali. Le migrazioni aumentano il fabbisogno nel ciclo successivo. Sconfitta e interruzioni continuano dal pack survival; nessun costo retroattivo.
+
+La mappa non concede automaticamente mura/città: mostra botteghe come gruppi di lavoratori (una miniatura per circa quattro artigiani, limitata agli edifici rappresentati), il villaggio può specializzarsi senza essere già un borgo urbano. Classificazione più completa e edifici permanenti F02-07.
+
+## API riutilizzabili e QA
+
+core/workforce.js: allocate(total, [{id,request,capacity}], fallback) -> assegnazioni intere; reconcilePopulation(opening,{births,deaths,arrivals,departures}) -> bilancio. Pure, senza DOM, calendario, lingua o storicità. Test neutro fabbrica/trasporti; validazione pool, duplicati e limiti. packs/feudo/population.js contiene solo policy e adattamento specifico: allocation, production, population. survival.js chiama stesso harvest per preview e commit. summarizeTurn aggrega flussi demografici e conserva opening/closing, insieme alla contabilità precedente.
+
+Test aggiunti: tests/population-labor.test.cjs (fixture neutra, somma lavoratori, assenza surplus, costo/opportunità, produzione, migrazione, carestia, aggregazione pluriennale e compatibilità v2). Browser preview esteso a selezione politica, anteprima e persistenza bozza dopo reload. Le regressioni V1, sei raccolti, survival v2 e aula rimangono. Esiti della nuova CI ancora da osservare; nessun playtest umano o revisione madrelingua. G1 documentato, G2/G3 test scritti, G4 obiettivo didattico: spiegare perché surplus permette specializzazione ma la specializzazione riduce lavoro agricolo e richiede più scambi. Nessun quiz gate. G5 aggiornato. Calibrazione dei coefficienti, percorsi sostenibili e durata F02-11; nessuna affermazione che il gioco sia già bilanciato.
+
+Prossimo F02-06: prezzi, capacità di mercato, merci, rotte, costi e importazioni, riusare ledger e mercanti esistenti; non riscrivere il motore. F02-05 da integrare dopo esito CI. Prova Supabase reale e rilascio restano gate distinti.
