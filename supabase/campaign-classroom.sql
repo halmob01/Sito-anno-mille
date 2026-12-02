@@ -62,7 +62,7 @@ begin
   if coalesce(p_data->>'revision','') !~ '^[0-9]{1,5}$' or coalesce(p_data->>'cycle','') !~ '^[0-9]{1,5}$'
    or coalesce(p_data->>'score','') !~ '^[0-9]{1,5}$' then return '{"ok":false,"error":"invalid-progress"}';end if;
   rev:=(p_data->>'revision')::integer;cyc:=(p_data->>'cycle')::integer;pts:=(p_data->>'score')::integer;stat:=p_data->>'status';
-  if rev>30000 or cyc>10000 or pts>10000 or stat is null or stat not in ('playing','interrupted','ended') then return '{"ok":false,"error":"invalid-progress"}';end if;
+  if (p_game='feudo-campaign' and p_version=8 and (cyc>300 or pts>1000)) or rev>30000 or cyc>10000 or pts>10000 or stat is null or stat not in ('playing','interrupted','ended') then return '{"ok":false,"error":"invalid-progress"}';end if;
   if rev=p.revision and cyc=p.cycle and pts=p.score and stat=p.status then return '{"ok":true}';end if;
   if rev<=p.revision or cyc<p.cycle or p.status='ended' then return '{"ok":false,"error":"stale-progress"}';end if;
   update classroom_private.campaign_players set revision=rev,cycle=cyc,score=pts,status=stat where session_id=s.id and player_id=p.player_id;
@@ -92,6 +92,11 @@ begin
  select * into s from classroom_private.campaign_sessions where id::text=p_data->>'id' and teacher_id=uid and game_key=p_game and version=p_version;
  if not found then return '{"ok":false,"error":"session-unavailable"}';end if;
  if p_op='board' then return jsonb_build_object('ok',true,'rows',classroom_private.campaign_rows(s.id));end if;
+ if p_op='delete' then
+  if s.closed_at is null and s.expires_at>now() then return '{"ok":false,"error":"close-first"}';end if;
+  delete from classroom_private.campaign_sessions where id=s.id and teacher_id=uid;
+  return '{"ok":true}';
+ end if;
  if p_op='close' then update classroom_private.campaign_sessions set closed_at=coalesce(closed_at,now()) where id=s.id;return '{"ok":true}';end if;
  return '{"ok":false,"error":"invalid-operation"}';
 end;$$;
