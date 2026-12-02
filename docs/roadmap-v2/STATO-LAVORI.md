@@ -1,0 +1,29 @@
+# Stato lavori — campagna V2
+
+Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non segnare un incarico completato se un gate non è stato eseguito o resta rosso.
+
+## Baseline e decisioni
+
+- PR #22 (IT/AR) integrata; #23 inventario aperta; #24 campi sei raccolti aperta in bozza (stato verificato tramite GitHub). Rileggere lo stato effettivo all'avvio.
+- Audit statico iniziale: letto codice economico/agricolo/pianificazione, classe, docente, locale, sorgenti Feudo I e Laika, catalogo Autocorso, pattern persistenza/confini e altre fonti riportate nella matrice. Individuati ciclo legato alle scene, classifica oggi legata al quiz e QR non recuperabile dalla Map dopo reload. Le decisioni di prodotto sono nel piano.
+- Nessun runtime, schema Supabase, deploy o dato studente modificato da questa PR documentale. Nessun test automatico o playtest eseguito in questa tranche; inventario esaustivo, commit pinning, licenze e parità sono il lavoro della F02-01.
+- Prossimo incarico: **F02-01 baseline-riuso**, dopo integrazione della roadmap e riconciliazione #23; verificare #24, non cancellarla. Aprire un incarico per volta.
+
+| Incarico | Stato | Ref / evidenze |
+|---|---|---|
+| F02-01 baseline-riuso | Da fare, audit iniziale disponibile | #23, #24, MATRICE-RIUSO |
+| F02-02 annual-core | Bloccato da F02-01 | — |
+| F02-03 campi-survival | Bloccato da F02-02 | — |
+| F02-04 onboarding-class-tutorial | Bloccato da F02-03 | — |
+| F02-05 population-labor | Bloccato da F02-04 | — |
+| F02-06 trade | Bloccato da F02-05 | — |
+| F02-07 construction-urban | Bloccato da F02-06 | — |
+| F02-08 society-politics | Bloccato da F02-07 | — |
+| F02-09 events-gameplay | Bloccato da F02-08 | — |
+| F02-10 ui-map | Bloccato da F02-09 | — |
+| F02-11 balance-score | Bloccato da F02-10 | — |
+| F02-12 classroom-release | Bloccato da F02-11 | — |
+
+## Modello per ogni aggiornamento
+
+Data / ID incarico / PR / commit sorgenti e destinazione / componenti recuperati, nuovi o esclusi / prove effettive e output / G1–G5 / bloccanti / da migliorare / verificati / limiti / prossimo incarico. Aggiornare in ogni PR. Riportare esplicitamente le prove non svolte. Non confondere piano, bozza, merge e pubblicazione.
