@@ -22,11 +22,11 @@ function cycle(model,policy){
 function resolve(model,policy,choice){
  const p=model.politics,organized=model.artisans+model.merchants>=5&&model.fairUnlocked;
  if(!['negotiate','enforce','charter'].includes(choice)||choice==='charter'&&(!organized||p.institution==='charter'))throw Error('Invalid political choice');
- let n={...p,cooldown:5},levy=policy.levy;
- if(choice==='negotiate'){n.tension=I.shift(p.tension,-30);n.authority=I.shift(p.authority,-5);n.merchants=I.shift(p.merchants,12);n.artisans=I.shift(p.artisans,12);levy='low';if(p.institution==='lordship')n.institution='agreement';}
+ let n={...p,cooldown:5},levy=policy.levy,coins=model.coins,support=0;
+ if(choice==='negotiate'){support=Math.min(8,p.treasury);const funds=I.transfer(p.treasury,model.coins,support);n.treasury=funds.source;coins=funds.target;n.tension=I.shift(p.tension,-30);n.authority=I.shift(p.authority,-5);n.merchants=I.shift(p.merchants,12);n.artisans=I.shift(p.artisans,12);levy='low';if(p.institution==='lordship')n.institution='agreement';}
  if(choice==='enforce'){n.tension=I.shift(p.tension,-10);n.authority=I.shift(p.authority,5);n.merchants=I.shift(p.merchants,-18);n.artisans=I.shift(p.artisans,-15);n.peasants=I.shift(p.peasants,-8);if(p.institution!=='charter')levy='high';}
  if(choice==='charter'){n.tension=I.shift(p.tension,-45);n.authority=I.shift(p.authority,-25);n.autonomy=I.shift(p.autonomy,60);n.merchants=I.shift(p.merchants,20);n.artisans=I.shift(p.artisans,20);n.institution='charter';levy='low';}
- return {model:{...model,politics:n,government:n.institution},policy:{...policy,levy},ledger:{politicalChoice:choice,authorityDelta:n.authority-p.authority,autonomyDelta:n.autonomy-p.autonomy}};
+ return {model:{...model,coins,politics:n,government:n.institution},policy:{...policy,levy},ledger:{politicalChoice:choice,politicalSupport:support,authorityDelta:n.authority-p.authority,autonomyDelta:n.autonomy-p.autonomy}};
 }
 return {rates,initial,valid,cycle,resolve};
 });
