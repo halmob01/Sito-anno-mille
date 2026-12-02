@@ -12,8 +12,8 @@ Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non se
 | Incarico | Stato | Ref / evidenze |
 |---|---|---|
 | F02-01 baseline-riuso | Integrata sul ramo di sviluppo; CI success | #26, 91ed4f8, run 46818104195; limiti documentati |
-| F02-02 campaign-core | In revisione: codice, adapter e regressioni consegnati; CI nuova da verificare | feature/f02-02-campaign-core, F02-02-CAMPAIGN-CORE.md |
-| F02-03 campi-survival | Bloccato da F02-02 | — |
+| F02-02 campaign-core | Integrata sul ramo di sviluppo; CI success | #27, 8e1f32a, run 46823311948 |
+| F02-03 campi-survival | In revisione: prima verticale agricola e preview separate, CI da verificare | feature/f02-03-campi-survival, F02-03-CAMPI-SURVIVAL.md |
 | F02-04 onboarding-class-tutorial | Bloccato da F02-03 | — |
 | F02-05 population-labor | Bloccato da F02-04 | — |
 | F02-06 trade | Bloccato da F02-05 | — |
@@ -44,3 +44,7 @@ Sostituita l'ipotesi di motore annuale con campagna multiscala (stagioni e turni
 - #26 integrata nel ramo docs/roadmap-feudo-ii-campagna, non main, dopo CI 46818104195 verde. I limiti di audit e licenze persistono per le importazioni successive; nessun asset importato.
 - Implementato core/campaign.js multiscala, pack Feudo, aggregazione ledger, estrazione resolveCycle dal codice #24, test neutral e regressione. Fonte e API in [F02-02-CAMPAIGN-CORE.md](F02-02-CAMPAIGN-CORE.md). Configurazione 1000–1300 provvisoria, non bilanciata; crisi con checkpoint tecnico, non dilemma completo.
 - G1: confini e fixture neutra aggiunti, CI da verificare; G2: test scritti, esiti nuovi da verificare; G3: nessuna nuova UI, browser regressivo da CI; G4: nessun nuovo materiale didattico, audit IT/AR previsto; G5: registro e provenienza aggiornati, nessun deploy. Non passare a F02-03 prima del gate F02-02.
+
+## Aggiornamento F02-03
+
+- #27 integrata nel ramo sviluppo, run 46823311948 success, deploy skipped. Recuperato pannello #24 e adattato al core; pack survival v2, terreno e fertilità, politiche, carestia con scelte, sconfitta, mappa passiva, storage/draft e cronaca di turni. Preview separata dist-preview, non Pages. Nuovi test unit e browser in CI; esito da osservare. Documentati riuso, coefficienti ipotetici, limiti e API. Non dichiarare F02-03 integrata prima della CI. F02-04 è bloccata dal gate F02-03.
