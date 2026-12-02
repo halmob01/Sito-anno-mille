@@ -1,28 +1,35 @@
 # Stato lavori — campagna V2
 
-Aggiornato 2026-12-02. Questo file è il registro di consegna fra agenti. Non segnare un incarico completato se un gate non è stato eseguito o resta rosso.
-
-## Baseline e decisioni
-
-- PR #22 (IT/AR) integrata; #23 inventario aperta; #24 campi sei raccolti aperta in bozza (stato verificato tramite GitHub). Rileggere lo stato effettivo all'avvio.
-- Audit statico iniziale: letto codice economico/agricolo/pianificazione, classe, docente, locale, sorgenti Feudo I e Laika, catalogo Autocorso, pattern persistenza/confini e altre fonti riportate nella matrice. Individuati ciclo legato alle scene, classifica oggi legata al quiz e QR non recuperabile dalla Map dopo reload. Le decisioni di prodotto sono nel piano.
-- Nessun runtime, schema Supabase, deploy o dato studente modificato da questa PR documentale. Nessun test automatico o playtest eseguito in questa tranche; inventario esaustivo, commit pinning, licenze e parità sono il lavoro della F02-01.
-- Prossimo incarico: **F02-01 baseline-riuso**, dopo integrazione della roadmap e riconciliazione #23; verificare #24, non cancellarla. Aprire un incarico per volta.
+Aggiornato 2026-12-02 — F02-13. **Questa sezione prevale sul diario storico sottostante.** Le fasi 01–12 sono integrate nel ramo `docs/roadmap-feudo-ii-campagna`, non in main. Baseline consolidata 5715a87; V1 pubblica resta a 784df12. Motore v7, protocollo aula v8. Non applicare SQL live né pubblicare #25 prima dei gate F02-14–16.
 
 | Incarico | Stato | Ref / evidenze |
 |---|---|---|
-| F02-01 baseline-riuso | Integrata sul ramo di sviluppo; CI success | #26, 91ed4f8, run 46818104195; limiti documentati |
-| F02-02 campaign-core | Integrata sul ramo di sviluppo; CI success | #27, 8e1f32a, run 46823311948 |
-| F02-03 campi-survival | Integrata sul ramo di sviluppo; CI success | #28, 7c09b45, run 46824594328 |
-| F02-04 onboarding-class-tutorial | Integrata sul ramo di sviluppo; CI success | #29, bdb5cbb, run 46826025579; SQL produzione non applicato |
-| F02-05 population-labor | Integrata sul ramo di sviluppo; CI success | #30, 27df4c6, run 46827262072 |
-| F02-06 trade | Integrata sul ramo di sviluppo; CI success | #31, 1fbf7ea, run 46828510334 |
-| F02-07 construction-urban | Integrata | #32, b799e95, CI 46830018816; #33 duplicata chiusa |
-| F02-08 society-politics | In revisione | feature/f02-08-society-politics, F02-08-SOCIETY-POLITICS.md |
-| F02-09 events-gameplay | Bloccato da F02-08 | — |
-| F02-10 ui-map | Bloccato da F02-09 | — |
-| F02-11 balance-score | Bloccato da F02-10 | — |
-| F02-12 classroom-release | Bloccato da F02-11 | — |
+| F02-01 baseline-riuso | Integrata nel ramo V2; CI verde | #26, 91ed4f8, [run 46818104195](https://github.com/halmob01/Sito-anno-mille/actions/runs/46818104195) |
+| F02-02 campaign-core | Integrata nel ramo V2; CI verde | #27, 8e1f32a, [run 46823311948](https://github.com/halmob01/Sito-anno-mille/actions/runs/46823311948) |
+| F02-03 campi-survival | Integrata nel ramo V2; CI verde | #28, 7c09b45, [run 46824594328](https://github.com/halmob01/Sito-anno-mille/actions/runs/46824594328) |
+| F02-04 onboarding-class-tutorial | Integrata nel ramo V2; CI verde | #29, bdb5cbb, [run 46826025579](https://github.com/halmob01/Sito-anno-mille/actions/runs/46826025579) |
+| F02-05 population-labor | Integrata nel ramo V2; CI verde | #30, 27df4c6, [run 46827262072](https://github.com/halmob01/Sito-anno-mille/actions/runs/46827262072) |
+| F02-06 trade | Integrata nel ramo V2; CI verde | #31, 1fbf7ea, [run 46828510334](https://github.com/halmob01/Sito-anno-mille/actions/runs/46828510334) |
+| F02-07 construction-urban | Integrata nel ramo V2; CI verde | #32, b799e95, [run 46830018816](https://github.com/halmob01/Sito-anno-mille/actions/runs/46830018816) |
+| F02-08 society-politics | Integrata nel ramo V2; CI verde | #34, 255ffa0, [run 46830955306](https://github.com/halmob01/Sito-anno-mille/actions/runs/46830955306) |
+| F02-09 events-gameplay | Integrata nel ramo V2; CI verde | #36, 006c2ca, [run 46831879928](https://github.com/halmob01/Sito-anno-mille/actions/runs/46831879928) |
+| F02-10 ui-map | Integrata nel ramo V2; CI verde | #37, 388ae1e, [run 46833598187](https://github.com/halmob01/Sito-anno-mille/actions/runs/46833598187) |
+| F02-11 balance-score | Integrata nel ramo V2; CI verde | #38, afaefaf, [run 46836251872](https://github.com/halmob01/Sito-anno-mille/actions/runs/46836251872) |
+| F02-12 classroom-release | Integrata nel ramo V2; CI verde | #39, 5715a87, [run 46839765192](https://github.com/halmob01/Sito-anno-mille/actions/runs/46839765192) |
+| F02-13 consolidation | PR documentale in revisione | Questo aggiornamento; nuova CI da verificare |
+| F02-14 gameplay audit | Prossimo incarico dopo F02-13 | Simulazioni mirate, UX, pilot umano |
+| F02-15 classroom hardening | Da fare | Anti-abuso, privacy, test Supabase isolato |
+| F02-16 release | Bloccato | Collaudo reale, approvazione docente, deploy |
+
+## Riconciliazione PR
+- #25 è il ramo di integrazione aperto verso main, non un'autorizzazione al deploy.
+- #23 inventario e #24 verticale agricola sono ancora aperte su main. I loro contributi sono stati ripresi in #26 e #27–28; conservare i rami e verificare la parità puntuale prima di chiuderle come superate. Non mergiarle separatamente in main.
+- #33 e #35 sono chiuse senza merge; i rami effettivamente integrati sono #32 e #34. Non recuperare implementazioni concorrenti senza motivazione e test.
+- #39 integrata dopo verifica del run 46839765192: Node, report strategie, audit IT/AR, build, Chromium V1/V2/aula e PostgreSQL isolato verdi, deploy skipped. Non prova un collaudo umano o Supabase reale.
+- Rischi residui: strategia elementare 32/32 collassi; score non certificato e politica non premiata direttamente; retention e quote anti-abuso; durata/leggibilità/lingua da validare; backend campagna non installato. Nessun dato reale utilizzato.
+
+## Diario storico (non istruzioni operative)
+Le indicazioni di prossima fase e gli stati provvisori riportati di seguito si riferiscono al momento della rispettiva PR. Usare la tabella e i gate correnti sopra.
 
 ## Modello per ogni aggiornamento
 
