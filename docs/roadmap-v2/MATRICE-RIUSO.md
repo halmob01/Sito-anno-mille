@@ -51,3 +51,7 @@ Confrontare sulla stessa configurazione e seed: V1 cinque decisioni (regressione
 - [corso-arabofoni persistenza](https://github.com/halmob01/corso-arabofoni/blob/main/engine/local-progress.js), [confini](https://github.com/halmob01/corso-arabofoni/blob/main/scripts/check-boundaries.js)
 
 Questa matrice non sostituisce docs/COMPONENTI-RIUTILIZZABILI.md: integrare i due inventari evitando duplicazioni dopo #23. Il presente è audit iniziale di fonti selezionate, non una scansione esaustiva delle repo né una convalida di runtime.
+
+## Integrazioni F02-01
+
+Vedi [baseline, commit e decisione](F02-01-BASELINE.md). Il template modulare `sito-game-template1` (045975ab71e90b045a37d92a776d6bb53939d6ff) è la fonte prioritaria per onboarding/tutorial/HUD/prologo SVG e ordini; `sito-gioco-modernit-` condivide almeno README e motore identici. Non copiare auth client o Google Sheets. Laika: estratti/adattatori, non secondo motore; Bottega licenza non confermata, nessun asset importato. Bilancio-competenze: valutare BC05/06 per gestione revisioni (non fondere log di partita arbitrariamente). Le voci locali A01–A18 sono ora in docs/COMPONENTI-RIUTILIZZABILI.md. La CI osservata non sostituisce le prove di parità della nuova architettura.
