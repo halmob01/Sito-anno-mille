@@ -1,7 +1,8 @@
 /* Field UI adapted from PR #24 campi-ui.js. Only the campaign session commits actions. */
 (function(root){
 'use strict';
-const S=root.FeudoSurvival,A=root.Agricoltura,L=root.FeudoLocale,t=L.pick,game=S.create(),host=document.getElementById('campaign-host');
+const S=root.FeudoSurvival,A=root.Agricoltura,L=root.FeudoLocale,t=L.pick;
+function mount(host,{game=S.create(),storage,key,seed=0,tutorial=false,onChange=()=>{},onFinish=()=>{},allowReset=true}={}){
 const labels={
  convert:['Passa alla triennale','انتقل إلى الدورة الثلاثية','5 monete; raccolto −30% solo al passaggio.','٥ عملات؛ المحصول أقل بنسبة ٣٠٪ في سنة الانتقال فقط.'],
  tools:['Migliora gli attrezzi','حسّن الأدوات','5 monete; dal prossimo raccolto resa +1.','٥ عملات؛ تزيد غلة المحصول القادم بوحدة.'],
@@ -13,21 +14,21 @@ const crops={Frumento:'قمح',Legumi:'بقوليات',Maggese:'أرض بور'};
 const seasons={land:['La terra','الأرض'],surplus:['Le eccedenze','الفائض'],borough:['Il borgo','البلدة'],town:['La città','المدينة']};
 const events={normal:['Annata normale','عام عادي'],drought:['Siccità','جفاف'],rain:['Piogge eccessive','أمطار غزيرة'],fair:['Mercanti alla fiera','تجار في المعرض'],tribute:['Tributo straordinario','إتاوة إضافية']};
 const crisis={protect:['Proteggi le scorte','احمِ المخزون','Sospendi le vendite, nessun acquisto.','أوقف البيع دون شراء حبوب.'],relief:['Compra provviste','اشترِ المؤن','6 monete per 8 sacchi, per il prossimo raccolto.','٦ عملات مقابل ٨ أكياس للحصاد القادم.'],'sell-tools':['Vendi un attrezzo','بع أداة','+4 monete, resa −1 dal prossimo raccolto.','٤ عملات إضافية وغلة أقل بوحدة في الحصاد القادم.']};
-const key='feudo-ii-campaign-preview-v2';
-let storage=null;try{storage=localStorage;}catch(_){}
+
 function validateDraft(s,d){
  if(!d||!Array.isArray(d.orders)||!d.policy||typeof d.policy!=='object')throw Error('Invalid draft');
  if(s.phase!=='ready'){if(d.orders.length||Object.keys(d.policy).length)throw Error('Unexpected draft');return {orders:[],policy:{}};}
  const draft={orders:[...d.orders],policy:{...d.policy}};game.preview(s,draft);return draft;
 }
-const session=root.CampaignSession.create({game,storage,key,seed:0,validateDraft});
+const session=root.CampaignSession.create({game,storage,key,seed,validateDraft});
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function btn(text,fn,cls='pill'){const b=node('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
 function textPair(a){return t(a[0],a[1]);}
-function run(action,focus){try{action();render(focus);}catch(_){const msg=host.querySelector('[data-error]');if(msg)msg.textContent=t('Azione non disponibile. Controlla ordini e risorse.','الأمر غير متاح. تحقق من الموارد والأوامر.');}}
+function run(action,focus){try{action();render(focus);onChange(session.read().state);}catch(_){const msg=host.querySelector('[data-error]');if(msg)msg.textContent=t('Azione non disponibile. Controlla ordini e risorse.','الأمر غير متاح. تحقق من الموارد والأوامر.');}}
 function render(focus){
  const {state:s,draft:d,warning}=session.read(),m=s.model,v=game.view(s),selected=d.orders,policy=d.policy.trade??s.policy.trade,phase=s.phase;
  host.replaceChildren();
+ if(tutorial){const tip=node('section','campaign-status');tip.id='tutorial-guide';tip.append(node('strong','',t('Tutorial giocato','تدريب عملي')),node('p','',s.cycle===0?t('Osserva le scorte. Seleziona la rotazione triennale, confronta i due raccolti possibili e conferma. Questa è una prova separata.','راقب المخزون. اختر الدورة الثلاثية وقارن الحصادين المحتملين ثم أكد. هذا تدريب منفصل.'):t('Leggi il bilancio: il passaggio costa monete e riduce temporaneamente la resa. Ora inizia la partita vera con risorse intatte.','اقرأ الميزان: الانتقال يكلف عملات ويخفض الغلة مؤقتًا. ابدأ اللعبة الفعلية بمواردها الأصلية.')));if(s.cycle>0){tip.append(btn(t('Inizia la campagna','ابدأ الحملة'),onFinish,'btn'));host.append(tip);}else host.append(tip);}
  document.getElementById('page-title').textContent=t('Dal feudo alla città','من الإقطاعية إلى المدينة');
  document.getElementById('intro').textContent=t('Prototipo agricolo. Governi una dinastia: prepara il raccolto, proteggi gli abitanti e costruisci riserve. Le fasi urbane saranno sviluppate nelle prossime versioni.','نموذج زراعي تجريبي. تحكم سلالة: جهّز الحصاد واحمِ السكان وكوّن مخزونًا. ستُطوَّر المراحل الحضرية لاحقًا.');
  const stage=node('div','campaign-stage'),left=node('section'),right=node('section');stage.append(left,right);host.append(stage);
@@ -54,7 +55,7 @@ function render(focus){
   left.append(result);
  }
  if(warning){const w=node('p','field-game-alert',warning==='invalid-save'?t('Salvataggio non valido: non è stato ripristinato. La prossima conferma salverà una nuova partita.','لم يُستعد الحفظ غير الصالح. سيحفظ التأكيد القادم لعبة جديدة.'):t('Salvataggio non disponibile: la partita resta in questa pagina.','الحفظ غير متاح؛ تبقى اللعبة في هذه الصفحة.'));right.append(w);}
- if(phase==='ready'){
+ if(tutorial&&s.cycle>0){right.append(node('p','',t('Prova completata. Il risultato non entra in classifica.','انتهى التدريب ولا يدخل في الترتيب.')));}else if(phase==='ready'){
   const card=node('div','field-game-news');card.append(node('strong','',t('Decisione del signore','قرار السيد')),node('p','',t('Scegli al massimo due ordini e una politica per le eccedenze. L’intervallo può interrompersi per una crisi.','اختر أمرين على الأكثر وسياسة للفائض. قد يتوقف الدور بسبب أزمة.')));right.append(card);
   const plan=node('div','campaign-plan');plan.append(node('p','field-game-count',t('Ordini scelti','الأوامر المختارة')+': '+selected.length+'/2'));
   const list=node('div','field-game-orders');list.setAttribute('role','group');list.setAttribute('aria-label',t('Ordini','الأوامر'));
@@ -71,9 +72,11 @@ function render(focus){
  }
  const log=node('details','field-game-log campaign-chronicle');log.append(node('summary','',t('Cronaca della campagna','سجل الحملة')+' · '+s.turn));for(const turn of s.history.slice(-12).reverse()){const sum=S.summarizeTurn(turn);log.append(node('p','',textPair(seasons[turn.season])+' · '+(1000+turn.start)+'–'+(1000+turn.end)+' · '+t('Raccolto','المحصول')+' '+sum.flows.harvest+' · '+t('Scorte','المخزون')+' '+sum.closing+' · '+t('Carenza','النقص')+' '+sum.flows.shortage));}right.append(log);
  const err=node('p','field-game-alert');err.dataset.error='';err.setAttribute('role','alert');right.append(err);
- const reset=btn(t('Ricomincia con gli stessi imprevisti','أعد اللعب مع الأحداث نفسها'),()=>{if(confirm(t('Cancellare questa partita sperimentale?','هل تريد حذف هذه اللعبة التجريبية؟')))run(()=>session.reset(),'heading');},'pill campaign-reset');right.append(reset);
+ const reset=btn(t('Ricomincia con gli stessi imprevisti','أعد اللعب مع الأحداث نفسها'),()=>{if(confirm(t('Cancellare questa partita sperimentale?','هل تريد حذف هذه اللعبة التجريبية؟')))run(()=>session.reset(),'heading');},'pill campaign-reset');if(allowReset&&!tutorial)right.append(reset);
  right.append(node('small','muted',t('Modello con coefficienti ipotetici, non dati storici. Le risorse passano da una stagione alla successiva; questa preview non invia risultati al docente.','نموذج بأرقام افتراضية لا بيانات تاريخية. تنتقل الموارد بين المراحل ولا ترسل هذه النسخة النتائج للمعلم.')));
  if(focus==='heading')heading.focus();else if(focus==='trade-policy')document.getElementById(focus)?.focus({preventScroll:true});else if(focus)host.querySelector('[data-order="'+focus+'"]')?.focus({preventScroll:true});
 }
-L.bind(document.getElementById('campaign-lang'),document,()=>render());render();
+render();return {render,read:session.read};
+}
+root.FeudoFieldUI={mount};
 })(globalThis);
