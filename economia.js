@@ -27,14 +27,15 @@ function govern(s,choice,p){const c=conditions(s),local=choice==='riserva_comune
  const paid=t.settlement<=n.coins&&n.ledger.unpaidTribute===0&&n.ledger.fee===fee?t.settlement:0;
  return {...n,coins:n.coins-paid,government:t.government,ledger:{...n.ledger,tributeDue:t.tribute,settlement:paid,settlementDue:t.settlement,commonReserve:local?t.reserve:0,extraToll:fair?c.extraToll:0,extraMaterial:c.extraMaterial}};
 }
-function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null,marketBonus=0,goodsLimit=Infinity,exchange=null}={}){
+function season(s,{weather=1,transitionFactor=1,tributeDue=7,save=5,sell=false,invest=false,migrate=false,fee=0,price=1,workshop=false,goodsPrice=5,materialPrice=2,laborFactor=null,marketBonus=0,goodsLimit=Infinity,exchange=null,millingFactor=1}={}){
  if(!Number.isInteger(tributeDue)||tributeDue<0||!Number.isFinite(weather)||weather<0||weather>2||!Number.isInteger(save)||save<0||!Number.isInteger(fee)||fee<0)throw Error('Invalid season');
  // Specialization reduces agricultural labor in subsequent seasons.
  if(!Number.isSafeInteger(marketBonus)||marketBonus<0||!(goodsLimit===Infinity||Number.isSafeInteger(goodsLimit)&&goodsLimit>=0))throw Error('Invalid production limit');
  if(laborFactor!==null&&(!Number.isFinite(laborFactor)||laborFactor<0||laborFactor>1))throw Error('Invalid labor factor');
+ if(!Number.isFinite(millingFactor)||millingFactor<1||millingFactor>1.2)throw Error('Invalid processing factor');
  const labor=laborFactor??Math.max(.5,1-s.artisans/s.people);
- const potential=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor));
- const harvest=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor*transitionFactor));
+ const potential=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor*millingFactor));
+ const harvest=Math.floor(A.harvest(s.hectares,s.fields,s.rate*weather*labor*millingFactor*transitionFactor));
  const seed=8,tribute=tributeDue;
  const market=exchange?exchange({available:harvest+s.stock,need:seed+tribute+s.people,reserve:save,coins:s.coins,investmentReserve:invest?5:0,allowSale:sell&&s.market}):null;
  const available=harvest+s.stock+(market?.purchased??0);
@@ -90,7 +91,7 @@ function validOrders(m,orders){
 function available(g,id,selected=[]){return g.model.year<YEARS&&ids.includes(id)&&validOrders(g.model,[...new Set([...selected,id])]);}
 // One production cycle shared by the six-harvest adapter and the multiscale campaign.
 function resolveCycle(m,orders,eventId,tradePolicy='hold',fertilityFactor=1,production={}){
- if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus','exchange'].includes(k)))throw Error('Invalid production options');
+ if(!production||Object.keys(production).some(k=>!['laborFactor','workshop','goodsLimit','goodsPrice','materialPrice','marketBonus','exchange','millingFactor'].includes(k)))throw Error('Invalid production options');
  if(!Number.isFinite(fertilityFactor)||fertilityFactor<.5||fertilityFactor>1.2)throw Error('Invalid fertility factor');
  if(!validOrders(m,orders)||!Object.prototype.hasOwnProperty.call(events,eventId)||!['hold','sell','safe'].includes(tradePolicy))throw Error('Invalid production cycle');
  const buy=orders.includes('buy'),convert=orders.includes('convert'),tools=orders.includes('tools');
@@ -109,7 +110,7 @@ function step(g,orders){
 }
 function replay(seed,history){if(!Array.isArray(history)||history.length>YEARS)throw Error('Invalid history');return history.reduce((g,orders)=>step(g,orders),initial(seed));}
 function goals(g){return {food:g.shortage===0,stock:g.model.stock>=15,coins:g.model.coins>=5};}
-return {YEARS,ids,events,costs,initial,event,eventAt,available,validOrders,resolveCycle,step,replay,goals};
+return {YEARS,ids,events,costs,initial,event,eventAt,draw,available,validOrders,resolveCycle,step,replay,goals};
 })({initial,season,validSeed});
 const rules={
  rotazione:{biennale:s=>season({...s,fields:2}),triennale:(s,p)=>season({...s,fields:3},{transitionFactor:p?.transition===true?.7:1})},
