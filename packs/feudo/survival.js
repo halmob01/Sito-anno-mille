@@ -51,7 +51,7 @@ function domain(start={},version=7){
   const severeStreak=severe?model.severeStreak+1:0;
   const n={...next,fertility,foodLoss:model.foodLoss+shortage,severeStreak,crises:model.crises+(shortage>0?1:0),ledger:{...next.ledger,expanded,expansionCost,fertilityBefore:model.fertility,fertilityAfter:fertility,...(marketActive?{fairOpened:h.fairOpened?1:0,fairCost:h.fairCost}: {})}};
   if(politicalActive){n.politics=Q.update(n,policy.governance);n.ledger={...n.ledger,politicalCost:h.charterCost,authority:n.politics.authority,autonomy:n.politics.autonomy,tributePolicy:policy.governance};}
-  if(eventActive){const d=D.mature(n);Object.assign(n,d.model);n.settlement=U.classify(n);n.ledger={...n.ledger,matured:d.matured,population:{...n.ledger.population,arrivals:n.ledger.population.arrivals+d.arrivals,closing:n.people}};}
+  if(eventActive){const d=D.mature(n);Object.assign(n,d.model);if(d.deaths||d.arrivals){const w=P.allocation(n,policy.labor);Object.assign(n,{farmers:w.farmers,artisans:w.artisans,merchants:w.merchants});}n.settlement=U.classify(n);n.ledger={...n.ledger,matured:d.matured,population:{...n.ledger.population,arrivals:n.ledger.population.arrivals+d.arrivals,deaths:n.ledger.population.deaths+d.deaths,closing:n.people}};}
   const result={model:n,ledger:n.ledger};
   if(n.people<=Math.ceil((start.people??40)/2)||severeStreak>=3)result.outcome='collapse';
   else if(shortage>0&&ctx.season.data?.pauseOnShortage)result.interrupt={id:'food-shortage',choices:crisisChoices(n),data:{shortage,peopleLost:model.people-n.people}};
