@@ -32,5 +32,13 @@ function student({api,storage,key,uuid}){
  function leave(){storage.removeItem(key);}
  return {read,join,publish,board,leave};
 }
-return {transport,student,normalize,validCode,validAlias};
+// Compare at the same simulated checkpoint, not by real-world speed.
+function rankRows(rows){
+ const counts=new Map();for(const r of rows){const key=r.alias.trim().toLocaleLowerCase();counts.set(key,(counts.get(key)||0)+1);}
+ const sorted=rows.slice().sort((a,b)=>b.cycle-a.cycle||b.score-a.score||String(a.player).localeCompare(String(b.player)));
+ let cycle=-1,score=-1,rank=0,count=0;
+ return sorted.map(r=>{if(r.cycle!==cycle){cycle=r.cycle;score=-1;rank=0;count=0;}count++;if(r.score!==score){score=r.score;rank=count;}
+ return {...r,rank:r.status==='joined'?null:rank,displayAlias:counts.get(r.alias.trim().toLocaleLowerCase())>1?r.alias+' · '+String(r.player).slice(0,8):r.alias};});
+}
+return {transport,student,normalize,validCode,validAlias,rankRows};
 });
