@@ -140,3 +140,5 @@ Controlli aula F02-12: pause-enrollment/resume-enrollment (stesso QR, nuovi ingr
 - Preview `?engine=8` separata da v7 e aula, storage separato, consigli contestuali da ledger e stato. Confronto e prove in `docs/roadmap-v2/F02-14B-PACED-CAMPAIGN.md`. CI e pilot pendenti.
 
 - A47: `packs/feudo/quick-plans.js` (`choices(state,game)`, `objective`, `matches`), proposte contestuali pure e indicatori derivati, senza duplicare motore; UI mobile `field-ui.js` e `campaign.css`, pattern quick action + confirm + recap, IT/AR. Vedi `docs/roadmap-v2/F02-14B-QUICK-PLAY.md`; 2097 alternative validate, nuova CI e playtest pendenti.
+
+- A47 aggiornamento F02-14c: `urbanStatus(model)` proiezione informativa di fondazione e lavoro urbano, e variante contestuale `intent: sustain` delle tre carte; nessun nuovo stato o motore. Contratto e limiti in `docs/roadmap-v2/F02-14C-URBAN-CHOICE.md`.
