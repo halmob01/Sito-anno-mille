@@ -44,9 +44,21 @@ begin
  or coalesce(p_data->>'secret','') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
  return '{"ok":false,"error":"invalid-request"}'; end if;
  digest:=pg_catalog.sha256(pg_catalog.convert_to(p_data->>'secret','UTF8'));
- select * into s from classroom_private.campaign_sessions where code=p_data->>'code' and game_key=p_game and version=p_version for update;
+ if p_op is null or p_op not in ('join','board','update') then return '{"ok":false,"error":"invalid-operation"}';end if;
+ -- Serialize admissions (class capacity and identity), not every student's progress.
+ -- Shared session locks still exclude concurrent closure/deletion/enrollment changes.
+ if p_op='join' then
+  select * into s from classroom_private.campaign_sessions where code=p_data->>'code' and game_key=p_game and version=p_version for update;
+ else
+  select * into s from classroom_private.campaign_sessions where code=p_data->>'code' and game_key=p_game and version=p_version for share;
+ end if;
  if not found or s.closed_at is not null or s.expires_at<=now() then return '{"ok":false,"error":"session-unavailable"}';end if;
- select * into p from classroom_private.campaign_players where session_id=s.id and secret_hash=digest;
+ if p_op='update' then
+  -- Same player writes serialize: a stale revision must never overwrite a newer one.
+  select * into p from classroom_private.campaign_players where session_id=s.id and secret_hash=digest for update;
+ else
+  select * into p from classroom_private.campaign_players where session_id=s.id and secret_hash=digest;
+ end if;
  if p_op='join' then
   alias_text:=btrim(p_data->>'alias');
   if alias_text is null or char_length(alias_text) not between 1 and 24 or alias_text ~ '[[:cntrl:]]' then return '{"ok":false,"error":"invalid-alias"}';end if;
@@ -100,6 +112,9 @@ begin
   return '{"ok":true}';
  end if;
  if p_op='remove-player' then
+  -- Same lock order as student RPC (session before player), including admissions.
+  perform 1 from classroom_private.campaign_sessions where id=s.id and teacher_id=uid for update;
+  if not found then return '{"ok":false,"error":"session-unavailable"}';end if;
   delete from classroom_private.campaign_players where session_id=s.id and player_id::text=p_data->>'player';
   return '{"ok":true}';
  end if;
