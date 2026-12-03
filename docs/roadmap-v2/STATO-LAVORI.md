@@ -2,6 +2,8 @@
 
 ## Stato operativo corrente — leggere prima dei log storici
 
+- Decisione docente 3 dicembre: pubblicare su main una beta giocabile per prova personale. La distribuzione conserva V1 e aggiunge `campagna/` con V8 locale obbligatorio, link dalla home e nessun ingresso classe/area docente V2. Il gate di rilascio integrale della classe resta invariato; nessun SQL live o dati studenti. La #44 resta separata in attesa di CI. Nuovo test browser sul pacchetto pubblico; esito da verificare prima di dichiarare il deploy disponibile.
+
 - Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 integrata dopo CI 46915869669 verde, merge 4aa17bcb: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
 - Direzione docente: semplicità e divertimento; blocco nuove meccaniche. Un solo flusso compatto, tutorial allineato, conferma davanti ai dettagli tecnici, bilancio compatto. Nessun altro motore. Manteniamo legacy per compatibilità e test.
 - Audit UX: 8+8 campagne con strategie che privilegiano rispettivamente rischio e rischio+capitale; 4→0 collassi, 0→8 picchi città, non playtest umano. Carte mostrano scorte e saldo in annata normale dai risultati canonici, consiglio tesoro scarso; nessun nuovo sistema. Vedi F02-14B-QUICK-PLAY.md.
