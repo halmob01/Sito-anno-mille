@@ -63,3 +63,22 @@ html[lang=ar] body,html[lang=ar] .campaign-shell h1,html[lang=ar] button,html[la
 }
 
 .campaign-compact .quick-plan[aria-pressed=true] .muted{color:inherit}
+
+/* Player-first V8 layout: decision before territory detail on small screens. */
+.campaign-stage[hidden]{display:none!important}
+.campaign-compact .decision-prompt{font-size:1.15rem;margin:0 0 .25rem}
+.campaign-compact .quick-commit{display:grid;gap:.35rem;padding:.65rem;background:var(--paper);border:1px solid var(--ink);border-block-start:0;margin-block-start:-.4rem}
+.campaign-compact .quick-commit .field-game-harvest{position:static;box-shadow:none}
+.campaign-compact .quick-plan[aria-pressed=true]{border-inline-start-color:var(--red)}
+#tutorial-guide{display:grid;gap:.5rem}#tutorial-guide .btn{width:100%}
+@media(max-width:52rem){
+ .campaign-compact .field-game-head{order:0}
+ .campaign-compact .compact-stats{order:1}
+ .campaign-compact .campaign-recap{order:2}
+ .campaign-compact .field-game-news,.campaign-compact .campaign-outcome{order:3}
+ .campaign-compact .campaign-plan{order:4}
+ .campaign-compact .campaign-goal{order:5}
+ .campaign-compact .campaign-map{order:6}
+ .campaign-compact .campaign-milestones{order:7}
+ .campaign-compact[data-phase=interrupted] .campaign-outcome{order:0}
+}
