@@ -47,6 +47,8 @@ jobs:
       - run: node scripts/build-preview.cjs
       - run: python3 tests/browser_campaign.py
       - run: python3 tests/browser_classroom.py
+      - run: node scripts/build-public-pilot.cjs
+      - run: python3 tests/browser_public_pilot.py
       - name: Test campaign classroom SQL on disposable PostgreSQL
         env:
           PGPASSWORD: test-only
