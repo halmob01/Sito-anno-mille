@@ -25,7 +25,7 @@ function entry(message=''){
  const old=client.read();
  const label=make('label',t('Codice della classe','رمز الصف'));label.htmlFor='join-code';
  const field=make('input');field.id='join-code';field.name='code';field.required=true;field.autocomplete='off';field.value=code||old?.code||'';field.maxLength=24;
- const nameLabel=make('label',t('Nome o alias','الاسم أو الاسم المستعار'));nameLabel.htmlFor='join-alias';
+ const nameLabel=make('label',t('Nome breve o alias (senza cognome)','اسم مختصر أو مستعار (دون اسم العائلة)'));nameLabel.htmlFor='join-alias';
  const name=make('input');name.id='join-alias';name.name='alias';name.required=true;name.maxLength=24;name.value=old?.code===field.value?old.alias:'';name.autocomplete='off';
  const submit=make('button',t('Entra nella partita','ادخل اللعبة'));submit.className='btn';submit.type='submit';form.append(label,field,nameLabel,name,submit);gate.append(form);
  const msg=make('p',message);msg.setAttribute('role','status');gate.append(msg);

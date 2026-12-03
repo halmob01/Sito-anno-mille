@@ -2,6 +2,9 @@
 
 ## Stato operativo corrente — leggere prima dei log storici
 
+- F02-14c: #43 integrata nel ramo V2 dopo run 46919579832 verde (Node, audit IT/AR, Chromium V1/V2/aula simulata, PostgreSQL isolato); merge 7477607. Preview `feudo-ii-campaign-preview` disponibile nel run, aprire `?engine=8` per il percorso rapido. La regressione di rango urbano non è risolta; non aggiungere altri sistemi prima del pilot.
+- F02-15a: SQL staged separa lock esclusivo di ingresso/rimozione e lock condiviso di sessione per lettura/progressi; scritture dello stesso giocatore serializzate sul suo record. Test concorrente reale su PostgreSQL CI aggiunto, esito nuovo da verificare. Alias breve senza cognome esplicitato all'ingresso. Nessun nuovo motore, nessun accesso o modifica live, nessun deploy. Non sostituisce rate limit a livello API, policy di conservazione approvata, collaudo umano e verifica reale delle RPC.
+
 - Main pubblico: V1 invariata. PR #25 è il ramo di integrazione V2, non da pubblicare. #41 integrata. #42 integrata dopo CI 46915869669 verde, merge 4aa17bcb: candidato motore v8, solo pratica locale, nessuna migrazione o backend.
 - Direzione docente: semplicità e divertimento; blocco nuove meccaniche. Un solo flusso compatto, tutorial allineato, conferma davanti ai dettagli tecnici, bilancio compatto. Nessun altro motore. Manteniamo legacy per compatibilità e test.
 - Audit UX: 8+8 campagne con strategie che privilegiano rispettivamente rischio e rischio+capitale; 4→0 collassi, 0→8 picchi città, non playtest umano. Carte mostrano scorte e saldo in annata normale dai risultati canonici, consiglio tesoro scarso; nessun nuovo sistema. Vedi F02-14B-QUICK-PLAY.md.

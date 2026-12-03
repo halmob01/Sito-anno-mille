@@ -53,6 +53,7 @@ jobs:
         run: |
           command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
           psql -h 127.0.0.1 -U postgres -d classroom_test -f tests/campaign-classroom-db.sql
+          python3 tests/campaign-classroom-concurrency.py
       - uses: actions/upload-artifact@v4
         with:
           name: feudo-ii-campaign-preview
