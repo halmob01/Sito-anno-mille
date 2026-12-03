@@ -20,7 +20,7 @@ const status=()=>gate.querySelector('[role=status]');
 function entry(message=''){
  stage='entry';gate.hidden=false;host.hidden=true;board.hidden=true;intro.hidden=true;gate.replaceChildren();
  const h=make('h2',candidate?t('Il tuo feudo','إقطاعيتك'):t('Entra nella campagna','ادخل الحملة'));gate.append(h);
- if(candidate){gate.append(make('p',t('Parti da un piccolo feudo. Scegli come proteggerlo e trasformalo in una città.','ابدأ بإقطاعية صغيرة. اختر كيف تحميها وحوّلها إلى مدينة.')),button(t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null),'btn'),make('small',t('Partita di prova, salvata su questo dispositivo.','لعبة تجريبية محفوظة على هذا الجهاز.')));return;}
+ if(candidate){gate.append(make('p',t('È l’anno 1000. Hai un piccolo villaggio, 40 abitanti e pochi soldi. Devi sfamare gli abitanti e far crescere il villaggio fino a farlo diventare una città.','إنها سنة ١٠٠٠. لديك قرية صغيرة و٤٠ ساكنًا وقليل من المال. أطعم السكان وطوّر القرية حتى تصبح مدينة.')),button(publicPilot?t('Inizia a giocare','ابدأ اللعب'):t('Esercitazione senza classifica','تدريب دون ترتيب'),()=>start('practice',null),'btn'),make('small',t('Partita di prova, salvata su questo dispositivo.','لعبة تجريبية محفوظة على هذا الجهاز.')));return;}
  const p=make('p',t('Se giochi con la classe, usa il QR del docente e inserisci il tuo nome breve.','إذا كنت تلعب مع الصف، استخدم رمز المعلم وأدخل اسمك المختصر.'));gate.append(p);
  const form=make('form');form.id='campaign-join';
  const old=client.read();
@@ -42,8 +42,8 @@ function prologue(){
  stage='prologue';gate.hidden=false;host.hidden=true;board.hidden=true;intro.hidden=true;gate.replaceChildren();
  gate.append(make('h2',t('Anno Mille: una terra da governare','عام ١٠٠٠: أرض تحكمها')));
  const map=make('div');map.className='campaign-map';map.innerHTML=root.FeudoMap.markup(game().initial(identity?.seed??0).model,'prologue');gate.append(map);
- gate.append(make('p',t('Sei alla guida di una dinastia signorile. I contadini coltivano i campi; dal raccolto devi ricavare sementi, tributi e cibo. Le eccedenze possono diventare riserve, monete e investimenti.','أنت تقود سلالة إقطاعية. من الحصاد تحتاج إلى البذور والإتاوات والغذاء؛ ويمكن استثمار الفائض.')),
- make('p',t('Il tuo obiettivo: trasformare il feudo in un centro prospero senza perdere la popolazione. La campagna attraversa più secoli.','هدفك تحويل الإقطاعية إلى مركز مزدهر دون خسارة السكان. تمتد الحملة عبر قرون.')),
+ gate.append(make('p',t('Sei il signore del feudo. Ogni turno scegli cosa fare: coltivare, conservare il grano, vendere o costruire. Il grano serve a sfamare le persone, le monete a investire.','أنت سيد الإقطاعية. في كل دور اختر الزراعة أو تخزين الحبوب أو البيع أو البناء. الحبوب لإطعام الناس والعملات للاستثمار.')),
+ make('p',t('Scegli una carta, conferma e guarda che cosa cambia. Cerca di far crescere il villaggio senza lasciarlo senza cibo.','اختر بطاقة وأكّد وانظر ما الذي يتغيّر. حاول تنمية القرية دون أن ينفد طعامها.')),
  button(t('Prova il primo raccolto','جرّب الحصاد الأول'),tutorial,'btn'),
  button(t('Salta il tutorial','تجاوز التدريب'),completeTutorial));
 }
