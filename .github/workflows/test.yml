@@ -5,6 +5,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: classroom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,6 +25,18 @@ jobs:
           node-version: '22'
       - run: for file in *.js; do node --check "$file" || exit 1; done
       - run: node --test tests/*.test.cjs
+      - name: Campaign strategy report
+        run: node scripts/simulate-campaign.cjs > campaign-balance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign-balance
+          path: campaign-balance.json
+      - name: Paired gameplay audit
+        run: node scripts/audit-gameplay.cjs > campaign-gameplay-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign-gameplay-audit
+          path: campaign-gameplay-audit.json
       - run: node scripts/export-audit.cjs
       - run: python3 .agents/skills/verifiche-didattiche/scripts/audit_questions.py /tmp/feudo-audit-it.json
       - run: python3 .agents/skills/verifiche-didattiche/scripts/audit_questions.py /tmp/feudo-audit-ar.json
@@ -19,6 +44,23 @@ jobs:
       - run: python3 -m playwright install --with-deps chromium
       - run: node scripts/build-site.cjs
       - run: python3 tests/browser_smoke.py
+      - run: node scripts/build-preview.cjs
+      - run: python3 tests/browser_campaign.py
+      - run: python3 tests/browser_classroom.py
+      - run: node scripts/build-public-pilot.cjs
+      - run: python3 tests/browser_public_pilot.py
+      - name: Test campaign classroom SQL on disposable PostgreSQL
+        env:
+          PGPASSWORD: test-only
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          psql -h 127.0.0.1 -U postgres -d classroom_test -f tests/campaign-classroom-db.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feudo-ii-campaign-preview
+          path: dist-preview/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: feudo-ii-site

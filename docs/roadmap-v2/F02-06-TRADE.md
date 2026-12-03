@@ -1,0 +1,27 @@
+# F02-06 — Commercio e approvvigionamento
+
+## Baseline e riuso
+
+PR #30 integrata sul ramo di sviluppo al commit 27df4c61ec33fcb898edd676be0cd50d49eb2357 dopo [CI 46827262072](https://github.com/halmob01/Sito-anno-mille/actions/runs/46827262072) verde (job test success, deploy skipped). Nessun cambiamento a main o Supabase di produzione.
+
+- economia.js: trade/govern, season, fieldCampaign.resolveCycle; recuperati concetti di mercato/fiera, prezzo, costo di viaggio e materiali, vendita del surplus. Estensione opzionale exchange del kernel season: **un raccolto, un solo bilancio**. Legacy v1/v2/v3 conservati.
+- Laika src/core/turns.js @413de4bb0008593e6d96ec00aeca2120a5863b9a: riletti offerOpen, openMarket, turnAction/buy e netChanges. Riutilizzato il principio di capacità, disponibilità e costo; non importato un secondo motore a fasi o mercato a token. core/market.js è nuovo perché la risoluzione annuale richiede un contratto di flussi e quote diverso.
+- Pianificazione e UI agricola già recuperate: anteprima usa lo stesso harvest e presenta costo, quantità, prezzo e rischio, senza seed. Mappa esistente mostra percorso locale/fiera e botteghe, nessun asset nuovo. core/workforce e population conservati.
+
+## Contratto commerciale v4
+
+core/market.js: quote({supply,demand,minPrice,maxPrice,spread,importFloor,exportCapacity,importCapacity,fee}) → quotazione deterministica; settle(quote,{available,need,reserve,coins,investmentReserve,allowSale,importTarget}) → purchased,buyCost,sold,grainRevenue,fee. Integer, pure, nessuna dipendenza da Feudo, DOM o rete. Capienza e budget limitano le quantità; importTarget=null disattiva acquisto, 0 copre necessità, positivo mira a una riserva. Vietato comprare e vendere grano nello stesso ciclo. Import floor > massimo prezzo di esportazione impedisce arbitraggio puro anche tra annate. Nessuna garanzia di profitto.
+
+pack Feudo trade.js: offerta regionale parametrata a evento (normal 70, drought 25, rain 45, fair 100, tribute 55), domanda proxy di popolazione e dimensione del mercato. Non sono dati storici. Prezzo vendita 1–3 monete/sacco, acquisto 4–6 (spread 3, floor 4). Mercato locale: cap vendita 8 + 2 per mercante, acquisto 10 + 2 per mercante. Fiera: 24/30 + 3 per mercante, costo collegamento 12 una tantum, viaggio 3 per ciclo quando usata; se budget non copre viaggio e investimento già scelto, ripiega su locale. Collegamento persistente, destinazione selezionabile. Beni artigianali: materiali costano 2 (3 con piogge), beni venduti 3 locale/5 fiera, domanda limitata dalla popolazione, mercanti e mercato. Non c'è ancora magazzino di beni durevoli o rete multi-nodo; F02-07/09 potranno estendere il contratto. Fiera non equivale a urbanizzazione.
+
+Ordini convalidati prima del ciclo, costo cumulativo; in v4 l'acquisto fisso sovvenzionato buy è sostituito dalle politiche persistenti imports none/need/reserve. Il soccorso in crisi acquista 8 sacchi al prezzo corrente, non a tariffa fissa; nessun annullamento di deficit pregresso. L'ordine tools riserva 5 monete. Dopo produzione: exchange riceve disponibilità, fabbisogno semina/tributi/cibo e scorta obiettivo; importazioni finanziate dal denaro disponibile precedono la distribuzione, surplus venduto entro cap e senza import nello stesso ciclo; botteghe usano liquidità residua prima dei ricavi. Poi demografia, fertilità, crisi. Migrazione v4 può beneficiare di raccolto + importazioni. I ricavi non sono anticipati per comprare grano; nessun debito introdotto.
+
+Ledger canonico: opening include acquisti come #24, purchased e buyCost totali li rendono riconciliabili; marketPurchased e marketBuyCost sono sottoinsiemi informativi, non voci da sommare di nuovo. fee = trasporti; fairCost = collegamento una tantum; goods, materialCost, goodsRevenue; market contiene quote e capacità usate. summarizeTurn conserva bilancio e aggiunge flussi commerciali e costo del collegamento. Le scorte non si sommano come flussi. Se futuro pack aggiunge merci o costi, aggiornare i test di riconciliazione.
+
+UI: scelta rotta (fiera bloccata senza collegamento), politica acquisto, previsione nei due scenari, prezzo e capacità, costo effettivo soccorso, bilancio import/export/beni/materiali/trasporti; mappa passiva. Tutorial isolato ancora agricolo. Namespace v4 e game/version classifica separati, v2/v3 replayabili con config esplicita, niente migrazione implicita; preview precedente resta negli artefatti. Backend SQL della #29 ancora staged, nessun deploy.
+
+## Verifiche e limiti
+
+tests/trade.test.cjs: fixture neutra, pressione offerta/domanda, spread tra scenari, limiti quantità e budget, fiera e trasporti una tantum/ricorrenti, fallback, importazione prima del cibo, bilancio annuo/pluriennale, soccorso e regressione v3. Browser esteso a selezione import, route lock e ripresa bozza. CI nuova da osservare, nessun esito inventato. G1 documentato, G2/G3 test scritti, G4 obiettivo didattico: comprendere che importare sostiene persone e specializzazione ma richiede ricavi e infrastruttura; coefficienti ipotetici, non dati storici. G5 aggiornato. Calibrazione, scenari di crisi prezzo, playtest e collaudo Supabase reale ancora necessari prima del rilascio. Nessun sistema di debito o deterioramento scorte introdotto: valutare F02-09/11 per evitare accumulo eccessivo.
+
+Prossimo F02-07: edifici permanenti, cantieri, infrastrutture, crescita e classificazione del territorio per condizioni economiche, non per data; recuperare progetti/queue/chain Laika e mappa Feudo. Non passare senza gate F02-06.

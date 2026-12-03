@@ -1,0 +1,65 @@
+/* Field controls adapted from PR #24 anno.css; Feudo I identity tokens. */
+.campaign-shell{--red:#c8102e;--red-dark:#96091f;--heraldic:#c8102e;--ink:#1c1416;--paper:#f8f6f3;--line:#ded8d2;--white:#fff}
+.campaign-shell h1{font-family:var(--display);font-size:clamp(1.7rem,5vw,2.65rem);font-weight:400;margin:.1rem 0}.campaign-shell p{margin:.35rem 0}.campaign-shell .sub{color:var(--red)}.campaign-shell button{min-height:44px;cursor:pointer}.campaign-shell button:focus-visible,.campaign-shell select:focus-visible{outline:3px solid var(--red);outline-offset:3px}.campaign-shell button:disabled{cursor:not-allowed}.campaign-shell .bar{border-color:var(--red)}.campaign-shell .pill{border-color:var(--ink)}.campaign-shell .btn{font-weight:800;background:var(--red);color:white;border:2px solid var(--ink);padding:.8rem;text-align:center}.campaign-shell .btn:hover{background:var(--red-dark)}
+.campaign-stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem;align-items:start}.campaign-stage>section{min-width:0;display:grid;gap:.55rem}.campaign-map{border:2px solid var(--ink);background:var(--paper)}.campaign-map svg{display:block;width:100%;height:auto}.campaign-status,.campaign-plan,.campaign-chronicle{border:1px solid var(--line);padding:.65rem;background:var(--paper)}.campaign-plan{display:grid;gap:.45rem}.campaign-plan select{width:100%;min-height:44px;font:inherit;background:white;border:1px solid var(--ink);padding:.35rem}.campaign-shell .fields{display:flex;gap:.3rem}.campaign-shell .field{flex:1;min-width:0;border:1px solid var(--ink);background:#f6e7b8;padding:.35rem;overflow-wrap:anywhere}.campaign-shell .field[data-crop=Legumi]{background:#e2ebcc}.campaign-shell .field[data-crop=Maggese]{background:#e2d5c1}.campaign-shell .field-game-alert{color:var(--red)}.campaign-shell .field-game-order{border:1px solid var(--ink);background:white}.campaign-shell .field-game-order[aria-pressed=true]{background:var(--ink);color:white}.campaign-shell .field-game-order:disabled{opacity:.5}.campaign-shell .field-game-log summary{min-height:44px}.campaign-shell .field-game-news,.campaign-shell .field-game-result{border:1px solid var(--line);border-inline-start:4px solid var(--red)}.campaign-shell .field-game-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.campaign-shell .field-game-stats b{font-size:1.35rem}.campaign-shell .muted{color:#5d5755}.campaign-shell .field-game-head{flex-wrap:wrap}.campaign-shell .field-game-head h3{margin:0}.campaign-shell .campaign-forecast{border-top:1px solid var(--line);padding-top:.4rem}.campaign-shell .campaign-outcome{border:2px solid var(--red);padding:.6rem}.campaign-shell .campaign-reset{justify-self:start}
+html[lang=ar] body,html[lang=ar] .campaign-shell h1,html[lang=ar] button,html[lang=ar] select{font-family:var(--arabic)}html[dir=rtl] .campaign-map svg{direction:ltr}
+@media(max-width:52rem){.campaign-stage{grid-template-columns:1fr}.campaign-shell .field-game-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.campaign-shell .field-game-stats span{font-size:.75rem}}
+@media(max-width:24rem){.campaign-shell .field-game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Shared field-panel patterns from PR #24. */
+.field-game-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.field-game-head h3{margin:0}.field-game-goal{margin:0;font-size:.95rem}.field-game-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}.field-game-stats>div{background:var(--white);border:1px solid currentColor;padding:.45rem;display:grid;gap:.1rem}.field-game-stats span{font-size:.72rem}.field-game-stats b{font-size:1.2rem;font-variant-numeric:tabular-nums}.field-game-fields .field{display:grid;align-content:center;gap:.15rem;text-align:center;min-height:4rem}.field-game-fields small{display:block}.field-game-news,.field-game-result,.field-game-finish{padding:.65rem;background:var(--white);border-inline-start:3px solid var(--heraldic)}.field-game-news p,.field-game-result p,.field-game-finish p{margin:.25rem 0}.field-game-orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}.field-game-order{white-space:normal;text-align:start;display:grid;gap:.3rem;min-height:4.5rem;padding:.5rem}.field-game-order[aria-pressed=true]{background:var(--ink);color:var(--white);border-color:var(--ink)}.field-game-order:disabled{opacity:.55}.field-game-order small{font-weight:400}.field-game-count{font-weight:700;margin:0}.field-game-harvest{width:100%}.field-game-alert{color:var(--heraldic);font-weight:800}.field-comparison{margin-block:.5rem}.field-comparison summary,.field-game-log summary{cursor:pointer;font-weight:700}.field-comparison .lab{margin-block-start:.5rem}.field-game-log p{font-size:.8rem;margin:.25rem 0}@media(max-width:32rem){.field-game-stats{grid-template-columns:repeat(2,minmax(0,1fr))} .field-game-order{min-height:0;padding:.4rem;font-size:.88rem}.field-game-order small{font-size:.76rem}}@media(max-width:21rem){.field-game-orders{grid-template-columns:1fr}}
+
+.field-game-rotation{margin:0;font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+
+.campaign-entry{max-width:42rem;margin-inline:auto;width:100%;display:grid;gap:.65rem}.campaign-entry[hidden],#campaign-board[hidden],#campaign-host[hidden],#entry[hidden],#intro[hidden],#teacher-area[hidden],#qr-panel[hidden]{display:none!important}.campaign-entry form{display:grid;gap:.5rem}.campaign-entry input,.campaign-plan input,#sessions{width:100%;min-height:44px;font:inherit;padding:.45rem;border:1px solid var(--ink);background:white}.campaign-entry h2,.campaign-board h2{margin:.25rem 0}.campaign-board{border:1px solid var(--line);padding:.6rem;overflow-wrap:anywhere}.campaign-board table,.campaign-board-table{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:fixed}.campaign-board th,.campaign-board td,.campaign-board-table th,.campaign-board-table td{padding:.35rem;text-align:start;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.campaign-board tr[aria-current=true]{font-weight:800;background:var(--paper)}#session-qr svg{display:block;width:min(100%,360px);height:auto}#qr-panel:fullscreen{background:white;padding:2rem;color:#111;display:grid;place-content:center}#qr-panel:fullscreen #session-qr svg{width:min(70vw,65vh)}#teacher-area{display:grid;gap:.6rem}.campaign-board-wrap{overflow:auto}
+
+/* F02-10: progressive disclosure; existing Feudo typography and palette. */
+.campaign-milestones{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;font-size:.72rem;text-align:center}.campaign-milestones li{padding:.45rem .15rem;border-block-end:3px solid var(--line);overflow-wrap:anywhere}.campaign-milestones li[aria-current=step]{border-color:var(--red);font-weight:800;color:var(--red-dark);background:var(--white)}.campaign-section{border:1px solid var(--line);background:var(--white);min-width:0}.campaign-section>summary{cursor:pointer;padding:.65rem;font-weight:700;min-height:44px}.campaign-section>summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}.campaign-section>div,.campaign-section>section{padding:.65rem;border:0}.map-legend{font-size:.75rem;color:#5d5755}.campaign-stage[data-phase=interrupted] .campaign-decisions{border-block-start:4px solid var(--red)}.campaign-outcome .field-game-order{width:100%;margin-block:.3rem}.campaign-stage[data-season=borough] .campaign-map,.campaign-stage[data-season=town] .campaign-map{border-width:3px}.campaign-shell .field-game-stats>div:nth-child(-n+3){border-block-start:3px solid var(--red)}.campaign-shell .field-game-stats>div:nth-child(n+4){background:var(--paper)}.campaign-shell .field-game-harvest{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 12px #1c14161a}@media(max-width:52rem){.campaign-stage[data-phase=interrupted] .campaign-decisions{grid-row:1}.campaign-shell .field-game-harvest{position:static}}@media(prefers-reduced-motion:reduce){.campaign-shell *{animation:none!important;transition:none!important}}
+
+.campaign-voice{margin:.65rem 0;padding:.75rem;border-inline-start:4px solid var(--red);background:var(--paper)}.campaign-voice strong{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}.campaign-voice p{font-size:1.05rem;line-height:1.5}.chronicle-entry{padding:.55rem;border-block-end:1px solid var(--line)}.chronicle-choice{font-weight:600}.campaign-map svg{max-height:65vh}
+
+/* Compact gameplay candidate. Same theme, map and engine; advanced details remain reachable. */
+.campaign-manual{display:grid;gap:.45rem;min-width:0}
+.campaign-compact .campaign-goal,.campaign-compact .campaign-recap{border:1px solid var(--line);background:var(--white);padding:.55rem;min-width:0}
+.campaign-goal progress{display:block;width:100%;height:.65rem;accent-color:var(--red)}
+.campaign-compact .quick-plans{display:grid;gap:.4rem}
+.campaign-compact .quick-plan{display:grid;gap:.15rem;text-align:start;padding:.65rem .7rem;border:1px solid var(--ink);border-inline-start:4px solid var(--red);background:var(--white);color:var(--ink);font:inherit;width:100%;min-height:44px}
+.campaign-compact .quick-plan strong{font-size:1.04rem}
+.campaign-compact .quick-plan span,.campaign-compact .quick-plan small{font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}
+.campaign-compact .quick-plan[aria-pressed=true]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.campaign-compact .quick-plan[aria-pressed=true] .field-game-alert{color:inherit}
+.campaign-compact .quick-order{font-weight:700}
+.campaign-compact .campaign-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+.campaign-compact .campaign-facts>div{display:grid;gap:.1rem;overflow-wrap:anywhere}
+.campaign-compact .campaign-facts b{font-variant-numeric:tabular-nums}
+.campaign-compact .compact-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.campaign-compact .recap-fresh{animation:recap-in .35s ease-out}
+@keyframes recap-in{from{transform:translateY(.3rem);opacity:.5}to{transform:none;opacity:1}}
+@media(max-width:52rem){
+ .campaign-compact{display:flex;flex-direction:column;gap:.5rem}
+ .campaign-compact>section{display:contents}
+ .campaign-compact .field-game-head{order:0}
+ .campaign-compact .compact-stats{order:1}
+ .campaign-compact .campaign-milestones{order:2}
+ .campaign-compact .campaign-map{order:3}
+ .campaign-compact .campaign-map svg{max-height:26vh}
+ .campaign-compact .campaign-goal{order:4}
+ .campaign-compact .campaign-recap{order:5}
+ .campaign-compact .field-game-news,.campaign-compact .campaign-outcome{order:6}
+ .campaign-compact .campaign-plan{order:7}
+ .campaign-compact .campaign-chronicle,.campaign-compact [data-panel=territory-details]{order:8}
+ .campaign-compact .campaign-reset,.campaign-compact [data-error],.campaign-compact>section>small{order:9}
+ .campaign-compact[data-phase=interrupted] .campaign-outcome{order:0}
+ .campaign-compact .campaign-plan .field-game-harvest{position:sticky;bottom:0;z-index:2}
+}
+@media(prefers-reduced-motion:reduce){.campaign-compact .recap-fresh{animation:none}}
+
+/* Keep the first meaningful decision near the top of a phone screen. */
+@media(max-width:52rem){
+ .campaign-compact .campaign-map svg{max-height:19vh}
+ .campaign-compact .campaign-goal{padding:.35rem .5rem}
+ .campaign-compact .field-game-news{padding:.45rem .6rem}
+ .campaign-compact .campaign-goal p,.campaign-compact .field-game-news p{margin:.15rem 0}
+ .campaign-compact .quick-plan{padding:.45rem .6rem}
+}
+
+.campaign-compact .quick-plan[aria-pressed=true] .muted{color:inherit}
