@@ -7,7 +7,7 @@ const it={
  'home.kicker':'1000 — 1265',
  'home.body':'Guidi la comunità di un piccolo villaggio. Il castello appartiene al signore, che ogni anno pretende una parte del raccolto. Riuscirai a sfamare tutti e a trasformare il villaggio in una città?',
  'home.how':'Come si gioca: ogni turno rispondi a una decisione, scegli due ordini guardando che cosa cambiano e conferma. La mappa al centro mostra come cresce il villaggio. 20 turni, 5 capitoli.',
- 'home.start':'Inizia a giocare','home.resume':'Continua la partita','restart':'Ricomincia da capo','restartConfirm':'Vuoi ricominciare da capo? La partita in corso verrà cancellata.',
+ 'home.start':'Inizia a giocare','home.resume':'Continua la partita','restart':'Ricomincia da capo','restartConfirm':'Tocca di nuovo per cancellare la partita e ricominciare',
  'home.old':'Versione precedente del gioco','home.saved':'La partita si salva da sola su questo dispositivo.',
  'intro.skip':'Salta l’introduzione',continue:'Continua',
  'prologue.0.title':'Anno 1000: un villaggio da far crescere',

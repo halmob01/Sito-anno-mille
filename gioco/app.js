@@ -102,7 +102,7 @@ function narrative(){
   button(t(s.index?'home.resume':'home.start'),()=>{if(s.index)go(C.current(s)?'game':'game');else{prologue=0;go('prologue');}},page,'primary');
   if(s.index)button(t('restart'),reset,page,'quiet');
   el('p',t('home.saved'),page,'note');
-  const a=el('a',t('home.old'),page,'note-link');a.href='../';
+  if(document.documentElement.dataset.publicPilot){const a=el('a',t('home.old'),page,'note-link');a.href='../';}
   return;
  }
  if(screen==='prologue'){
@@ -355,8 +355,12 @@ function finalScreen(){
  button(t('restart'),reset,page,'primary');
 }
 
-function reset(){
- if(!window.confirm(t('restartConfirm')))return;
+// Conferma nella pagina (i dialoghi del browser possono essere bloccati): il primo tocco chiede, il secondo ricomincia.
+let armed=null;
+function reset(ev){
+ const btn=ev?.currentTarget;
+ if(btn&&armed!==btn){armed=btn;btn.textContent=t('restartConfirm');btn.classList.add('armed');setTimeout(()=>{if(armed===btn&&btn.isConnected){armed=null;btn.textContent=t('restart');btn.classList.remove('armed');}},5000);return;}
+ armed=null;
  s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;save();go('home');
 }
 document.querySelector('#brand').addEventListener('click',()=>go('home'));

@@ -128,3 +128,4 @@ button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 table{border-collapse:collapse;font-size:.88rem;min-width:100%}th,td{padding:.3rem .45rem;border-bottom:1px solid var(--line);text-align:end}tr>th:first-child{text-align:start}td:last-child{text-align:start}
 .final .question{font-weight:700;background:var(--teal-pale);padding:.6rem .8rem;border-radius:.6rem}
 @media (max-width:30rem){.metric small{font-size:.6rem}.metric .need{display:none}.report-row{grid-template-columns:5.5rem 2.6rem .8rem 2.6rem 1fr}}
+button.armed{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
