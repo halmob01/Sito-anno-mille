@@ -33,5 +33,10 @@ function cart(x,y,s=1){
 }
 function person(x,y,s=1,color=C.roof){return group(x,y,s,ellipse(0,1,4,1.7,'#b2a689')+path('M-2 -5L-3 0M2 -5L3 0','none',1.4)+path('M-3 -12Q0 -14 3 -12L4 -5H-4Z',color,1)+ellipse(0,-15,2.7,3,'#e5bf9b',C.ink,.8));}
 function fence(x,y,w){return group(x,y,1,path('M0 0H'+w+'M0 5H'+w,'none',1.4,C.wood)+Array.from({length:Math.floor(w/11)+1},(_,i)=>path('M'+i*11+' -3V9','none',1.4,C.wood)).join(''));}
-return {C,group,path,rect,ellipse,tree,house,castle,church,sack,granary,stall,cart,person,fence};
+// Città (gioco Anno Mille): palazzo del comune con torre, chiesa grande, torre di porta, fumo di razzia.
+function townhall(x,y,s=1){return group(x,y,s,ellipse(30,8,44,7,'#c8bda2')+path('M0 -30H58L68 -37V-2L58 6H0Z',C.stone,1.7)+path('M58 -30L68 -37V-2L58 6Z',C.shade,1.1)+path('M-3 -30L58 -30L68 -37L8 -37Z','#a16a52',1.4)+[4,17,30,43].map(i=>path('M'+i+' 6V-7a5 5 0 0 1 10 0V6','#7c6a55',1)).join('')+[6,20,34,48].map(i=>rect(i,-24,6,8,C.water,.8)).join('')+rect(44,-92,16,62,C.stone,1.6)+path('M60 -92L66 -96V-34L60 -30Z',C.shade,1)+[44,49,54].map(i=>rect(i,-99,5,7,C.stone,1)).join('')+rect(48,-82,8,10,C.dark,.8)+path('M52 -99V-117L68 -112L52 -107Z','#9c382d',1.3));}
+function cathedral(x,y,s=1){return group(x,y,s,ellipse(36,7,54,8,'#c8bda2')+path('M0 -32H70L86 -43V-8L70 4H0Z',C.stone,1.8)+path('M70 -32L86 -43V-8L70 4Z',C.shade,1.2)+path('M-5 -32L26 -60L44 -68L90 -43L70 -32L26 -60Z',C.roof,1.6)+path('M24 4V-14a10 10 0 0 1 20 0V4Z',C.dark,1.3)+ellipse(34,-38,7,7,C.water,C.ink,1.1)+path('M6 -12V-22a4 4 0 0 1 8 0v10ZM54 -12V-22a4 4 0 0 1 8 0v10Z',C.dark,.8)+rect(-14,-84,18,88,C.stone,1.7)+path('M-18 -84L-5 -104L8 -84Z',C.roof,1.5)+rect(72,-74,16,70,C.stone,1.6)+path('M68 -74L80 -92L92 -74Z',C.roof,1.4)+path('M-5 -104V-112M-9 -109H-1','none',1.6));}
+function gateTower(x,y,s=1){return group(x,y,s,rect(-9,-22,18,26,C.stone,1.5)+[-9,-3,3].map(i=>rect(i,-28,6,7,C.stone,1)).join('')+path('M-4 4V-4a4 4 0 0 1 8 0V4Z',C.dark,1));}
+function smoke(x,y,s=1){return group(x,y,s,ellipse(0,-6,5,4,'#6f6458')+ellipse(4,-14,6,5,'#857a6c')+ellipse(-1,-23,7,5,'#9b9182')+path('M-5 0Q0 -9 5 0Z','#c0573e',1,'#8c3a2b'));}
+return {C,group,path,rect,ellipse,tree,house,castle,church,sack,granary,stall,cart,person,fence,townhall,cathedral,gateTower,smoke};
 });

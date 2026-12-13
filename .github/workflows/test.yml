@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: for file in *.js; do node --check "$file" || exit 1; done
+      - run: for file in *.js gioco/*.js; do node --check "$file" || exit 1; done
       - run: node --test tests/*.test.cjs
       - name: Campaign strategy report
         run: node scripts/simulate-campaign.cjs > campaign-balance.json
@@ -31,6 +31,12 @@ jobs:
         with:
           name: campaign-balance
           path: campaign-balance.json
+      - name: Anno Mille strategy report
+        run: node scripts/simulate-gioco.cjs 200 > anno-mille-balance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anno-mille-balance
+          path: anno-mille-balance.json
       - name: Paired gameplay audit
         run: node scripts/audit-gameplay.cjs > campaign-gameplay-audit.json
       - uses: actions/upload-artifact@v4

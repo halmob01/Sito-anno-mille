@@ -2,6 +2,8 @@
 
 ## Stato operativo corrente — leggere prima dei log storici
 
+- 13 dicembre 2026, decisione del docente: rifare il gioco sul modello di Guerra totale, con la mappa al centro che cambia fino alla città. Nuovo gioco compatto in `gioco/` (20 turni, 5 capitoli, decisione e due ordini, anteprima esatta, resoconto, obiettivi, allarme, finali). Sostituisce la beta V8 in `campagna/` solo quando il ramo viene integrato in main. V1 invariata; motore V8 e preview V2 conservati e non pubblicati. Vedi [ANNO-MILLE-GIOCO.md](../ANNO-MILLE-GIOCO.md). Test Node e browser verdi in locale; prova umana non eseguita.
+
 - Primo riscontro del docente sulla beta pubblica: «Non si capisce niente». Revisione mirata del renderer V8: ingresso diretto, spiegazione concreta del ruolo e del loop, tutorial con una decisione e schermata di esito, azione prima della mappa su telefono, stime con variazioni rispetto allo stato, conferma accanto alla carta scelta. Nessuna modifica alle formule, al salvataggio, alla classifica o ai quiz. Test browser aggiornati; non dichiarare l'interfaccia validata senza nuovo riscontro umano.
 
 - Decisione docente 3 dicembre: pubblicare su main una beta giocabile per prova personale. La distribuzione conserva V1 e aggiunge `campagna/` con V8 locale obbligatorio, link dalla home e nessun ingresso classe/area docente V2. Il gate di rilascio integrale della classe resta invariato; nessun SQL live o dati studenti. La #44 resta separata in attesa di CI. Nuovo test browser sul pacchetto pubblico; esito da verificare prima di dichiarare il deploy disponibile.
