@@ -3,7 +3,6 @@
 'use strict';
 const base='https://zzzstnkdclqormjqfexy.supabase.co';
 const key='sb_publishable_7SVSu0Yog-gxhglQbGzWcQ__i1AKLZd';
-const game='feudo-ii', max=8, storage='feudo-classroom-v1';
 async function request(path,{method='GET',body,token,headers={}}={}){
  const r=await fetch(base+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('Richiesta non riuscita ('+r.status+').');
@@ -14,12 +13,13 @@ const rpc=(name,body)=>request('/rest/v1/rpc/'+name,{method:'POST',body});
 const normalize=code=>String(code).trim().replace(/[-\s]/g,'').toUpperCase();
 const validCode=code=>/^[A-F0-9]{16}$/.test(code);
 const validAlias=alias=>typeof alias==='string'&&alias.trim().length>=1&&alias.trim().length<=24&&!/[\x00-\x1f\x7f]/.test(alias);
+function make({game,max,storage}){
 function load(){try{const p=JSON.parse(localStorage.getItem(storage));return p&&validCode(p.code)&&validAlias(p.alias)&&typeof p.player==='string'?p:null;}catch(_){return null;}}
 function store(p){localStorage.setItem(storage,JSON.stringify(p));}
 function forget(){localStorage.removeItem(storage);}
 function randomCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();}
 async function hashCode(code){return '\\x'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),n=>n.toString(16).padStart(2,'0')).join('');}
-const api={game,max,request,normalize,validCode,validAlias,load,store,forget,randomCode,hashCode,
+return {game,max,request,normalize,validCode,validAlias,load,store,forget,randomCode,hashCode,
  check:code=>rpc('classroom_check',{p_code:code,p_game:game}),
  submit:(p,score)=>rpc('classroom_submit',{p_code:p.code,p_game:game,p_player:p.player,p_alias:p.alias,p_score:score}),
  login:(email,password)=>request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}),
@@ -32,5 +32,8 @@ const api={game,max,request,normalize,validCode,validAlias,load,store,forget,ran
  create:async(token,label,code)=>request('/rest/v1/classroom_sessions',{method:'POST',token,headers:{Prefer:'return=representation'},body:{game_key:game,label,join_code_hash:await hashCode(code),max_score:max}}),
  close:(token,id)=>request('/rest/v1/classroom_sessions?id=eq.'+encodeURIComponent(id),{method:'PATCH',token,headers:{Prefer:'return=minimal'},body:{closed_at:new Date().toISOString()}})
 };
+}
+// Ogni gioco ha la sua chiave: sessioni e risultati restano separati (feudo-ii = quiz storico, anno-mille = nuovo gioco).
+const api={...make({game:'feudo-ii',max:8,storage:'feudo-classroom-v1'}),make};
 if(typeof module==='object')module.exports=api;else root.FeudoClassroom=api;
 })(globalThis);

@@ -176,7 +176,16 @@ function facts(s){
   series:h.map(x=>({year:x.year,...x.after,rank:x.rank}))
  };
 }
+// Punteggio per la classifica di classe (0-100), solo a partita finita: 12 per capitolo riuscito,
+// 5 per gradino raggiunto (fino a citta = 20), fiducia/5 (fino a 20). Se il villaggio crolla contano solo i capitoli.
+const SCORE_MAX=100;
+function score(s){
+ if(!over(s))return null;
+ const chapters=s.history.filter(x=>x.chapter?.met).length,e=s.economy;
+ const part={chapters:chapters*12,rank:s.collapsed?0:E.rank(e).index*5,trust:s.collapsed?0:Math.floor(Math.max(0,Math.min(100,e.trust))/5)};
+ return {...part,met:chapters,total:Math.min(SCORE_MAX,part.chapters+part.rank+part.trust)};
+}
 function summary(s){return {finished:over(s),collapsed:s.collapsed,ending:ending(s),turns:s.index,initial:E.initial(),final:s.economy,facts:facts(s)};}
 
-return {levels,calendar,TOTAL,orders,places,placeOf,dilemmas,start,current,choices,available,optionAllowed,preview,previewOrder,outlook,objectives,chapterReward,advance,ending,facts,summary,snapshot,draw};
+return {levels,calendar,TOTAL,orders,places,placeOf,dilemmas,start,current,choices,available,optionAllowed,preview,previewOrder,outlook,objectives,chapterReward,advance,ending,facts,summary,snapshot,draw,score,SCORE_MAX};
 });

@@ -73,3 +73,15 @@ Rischi:
 ## Non ancora fatto
 
 Prova con studenti al telefono (comprensione del primo turno, tempo, punti morti, voglia di rigiocare), prova docente, revisione storica dei testi, dizionario arabo, collegamento alla classe (QR, area docenti) e alla verifica finale.
+
+## In classe: QR e classifica (13 dicembre 2026)
+
+- **Docente**: `campagna/docente.html` (sorgente `gioco/docente.html`, `gioco/docente.js`). Stesso account e stesso backend Supabase della classifica del quiz (tabelle `classroom_sessions` / `classroom_results`, RPC `classroom_check` / `classroom_submit`), ma con chiave di gioco `anno-mille` e punteggio massimo 100: le sessioni e i risultati restano separati da quelli del quiz (`feudo-ii`, su 8). Crea la sessione, mostra QR e codice, classifica aggiornata ogni 5 secondi, chiusura con doppio tocco, CSV.
+- **Studente**: il QR apre `index.html#classe=CODICE`; il codice viene tolto dall'indirizzo e lo studente scrive solo uno pseudonimo. Chi non ha il QR può inserire il codice in "Hai un codice della classe?". Entrare inizia una nuova partita (è scritto prima di entrare).
+- **Stesse condizioni**: il seme della partita è ricavato dal codice di sessione, quindi tempo, razzie ed eventi sono uguali per tutta la classe; cambia solo ciò che decidono gli studenti. Anche "Ricomincia" in classe riparte dallo stesso seme.
+- **Punteggio** (`AnnoMilleCampagna.score`), solo a partita finita: 12 per capitolo riuscito (max 60), 5 per gradino di sviluppo (città = 20), fiducia finale / 5 (max 20). Se il villaggio crolla contano solo i capitoli. Invio automatico a fine partita, con "Invia di nuovo" se manca la rete e possibilità di cambiare pseudonimo se il server rifiuta (pseudonimo già usato o sessione chiusa).
+- **Un solo risultato per studente**: il server conserva il primo invio; le partite successive non cambiano la classifica.
+- `classifica.js` ora espone `make({game,max,storage})`; l'oggetto predefinito resta quello del quiz, invariato.
+- Test: `tests/gioco.test.cjs` (punteggio, chiavi separate) e `tests/browser_anno_mille_classe.py` (docente, QR, ingresso dal link, seme comune, invio unico, uscita) con Supabase simulato.
+
+Limiti: nessuna modifica al database. Non è verificato dal vivo che il database accetti la chiave `anno-mille` alla creazione della prima sessione (lo schema delle tabelle non è nel repository). Se compare "Sessione non creata", serve un controllo sul progetto Supabase. Le sessioni scadono dopo 8 ore (impostazione del server): una sessione vale per una lezione, non per più lezioni. Il punteggio è calcolato sul dispositivo e non è certificato: è un risultato di gioco, non un voto.

@@ -1,0 +1,99 @@
+"""Anno Mille in classe: QR del docente, ingresso studente dal link, stesso seme per tutti, punteggio inviato una volta.
+Supabase è simulato: nessuna richiesta esce dal computer."""
+import json, os, re
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+root=Path(__file__).resolve().parents[1]/"dist-gioco"
+out=Path(__file__).resolve().parents[1]/"visual-review"
+out.mkdir(exist_ok=True)
+assert (root/"docente.html").exists(), "run node scripts/build-gioco.cjs first"
+server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+Thread(target=server.serve_forever,daemon=True).start()
+url=f"http://127.0.0.1:{server.server_port}/"
+calls=[];created={}
+def supabase(route):
+    req=route.request;path=req.url.split(".supabase.co",1)[1];body=json.loads(req.post_data or "null")
+    calls.append((req.method,path.split("?")[0],body))
+    reply=lambda data,status=200:route.fulfill(status=status,content_type="application/json",body=json.dumps(data))
+    if path.startswith("/auth/v1/token"):return reply({"access_token":"tok"})
+    if path.startswith("/rest/v1/classroom_teachers"):return reply([{"user_id":"u"}])
+    if path.startswith("/rest/v1/classroom_sessions") and req.method=="POST":
+        assert body["game_key"]=="anno-mille" and body["max_score"]==100 and body["join_code_hash"].startswith("\\x")
+        created.update(body);return reply([{"id":"s1"}],201)
+    if path.startswith("/rest/v1/classroom_sessions"):
+        assert "game_key=eq.anno-mille" in path
+        return reply([{"id":"s1","label":created.get("label","x"),"created_at":"2026-01-01T00:00:00Z","expires_at":"2999-01-01T00:00:00Z","closed_at":None}] if created else [])
+    if path.startswith("/rest/v1/classroom_results"):return reply([{"pseudonym":"Lupo","score":71,"received_at":"x"},{"pseudonym":"Volpe","score":64,"received_at":"x"}])
+    if path.startswith("/rest/v1/rpc/classroom_check"):
+        assert body["p_game"]=="anno-mille";return reply(True)
+    if path.startswith("/rest/v1/rpc/classroom_submit"):
+        assert body["p_game"]=="anno-mille" and 0<=body["p_score"]<=100 and body["p_alias"]=="Lupo"
+        return reply(True)
+    return reply({"error":"unexpected "+path},500)
+FINISH="""seed=>{const C=AnnoMilleCampagna;let s=C.start(seed);const commands=[];
+ while(C.current(s)){const t=C.current(s);const d=t.dilemma?t.dilemma.options.find(o=>C.optionAllowed(s,o)).id:null;const list=C.available(s,d);
+  const a=list.find(o=>o.key==='project')??list.find(o=>o.key==='community'&&o.id!=='corvee');const b=list.find(o=>o.key!==a.key&&(o.id==='sell'||o.key==='grain'))??list.find(o=>o.key!==a.key);
+  commands.push({ids:[a.id,b.id],decision:d});s=C.advance(s,[a.id,b.id],d);}
+ localStorage.setItem('anno-mille:gioco:v1',JSON.stringify({version:1,seed,commands}));return C.score(s).total;}"""
+try:
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(headless=True,executable_path=os.environ.get("PW_CHROME") or None)
+        ctx=browser.new_context(viewport={"width":1100,"height":900})
+        ctx.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
+        errors=[]
+        # Docente: accesso, sessione, QR, classifica
+        t=ctx.new_page();t.on("pageerror",lambda e:errors.append(str(e)))
+        t.goto(url+"docente.html")
+        t.get_by_label("Email").fill("prof@example.org");t.get_by_label("Password").fill("segreta1")
+        t.get_by_role("button",name="Accedi").click()
+        expect(t.locator("#teacher-area")).to_be_visible()
+        t.get_by_label("Nome della sessione").fill("2B — Anno Mille")
+        t.get_by_role("button",name="Crea sessione e mostra il QR").click()
+        expect(t.locator("#session-qr svg")).to_be_visible()
+        link=t.locator("#session-link").get_attribute("href")
+        assert re.search(r"/index\.html#classe=[A-F0-9]{16}$",link),link
+        expect(t.locator("#rank tr")).to_have_count(2)
+        expect(t.locator("#rank tr").first).to_contain_text("Lupo")
+        t.screenshot(path=str(out/"anno-mille-docente.png"),full_page=True)
+        code=link.split("classe=")[1]
+        # Studente dal QR (telefono): il codice arriva già compilato, solo lo pseudonimo
+        phone=browser.new_context(viewport={"width":390,"height":844},has_touch=True);phone.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
+        s=phone.new_page();s.on("pageerror",lambda e:errors.append(str(e)))
+        s.goto(link)
+        assert "classe=" not in s.url
+        expect(s.locator(".class-box.is-join")).to_be_visible()
+        expect(s.locator(".class-box.is-join")).to_contain_text(code[:4]+"-")
+        s.screenshot(path=str(out/"anno-mille-ingresso-classe.png"))
+        s.get_by_label("Il tuo pseudonimo").fill("Lupo")
+        s.get_by_role("button",name="Entra in classe").click()
+        expect(s.locator(".class-box")).to_contain_text("In classe come Lupo")
+        seed=s.evaluate("()=>AnnoMilleApp.state().seed")
+        assert seed==int(code[:8],16)%2147483000+1, seed
+        # Partita finita (salvataggio simulato con le stesse regole): il punteggio parte da solo, una volta
+        total=s.evaluate(FINISH,seed)
+        s.reload()
+        s.get_by_role("button",name="Continua la partita").click()
+        expect(s.locator(".score-box")).to_contain_text(f"{total} su 100")
+        expect(s.locator(".score-box .class-status")).to_have_text("Punteggio inviato al docente.")
+        submits=[c for c in calls if c[1].endswith("classroom_submit")]
+        assert len(submits)==1 and submits[0][2]["p_score"]==total, submits
+        s.screenshot(path=str(out/"anno-mille-punteggio-classe.png"),full_page=True)
+        s.reload();s.get_by_role("button",name="Continua la partita").click()
+        expect(s.locator(".score-box .class-status")).to_have_text("Punteggio inviato al docente.")
+        assert len([c for c in calls if c[1].endswith("classroom_submit")])==1
+        # Ricominciare in classe mantiene le stesse condizioni
+        s.locator("#brand").click()
+        s.get_by_role("button",name="Ricomincia da capo").click();s.get_by_role("button",name="Tocca di nuovo per cancellare la partita e ricominciare").click()
+        assert s.evaluate("()=>AnnoMilleApp.state().seed")==seed
+        expect(s.locator(".class-box")).to_contain_text(f"Punteggio già inviato: {total} su 100.")
+        # Uscire dalla classe: doppio tocco
+        s.get_by_role("button",name="Esci dalla classe").click();s.get_by_role("button",name="Tocca di nuovo per uscire dalla classe").click()
+        expect(s.locator(".class-ask")).to_be_visible()
+        assert not errors, errors
+        browser.close()
+finally:
+    server.shutdown()
+print("CLASSE-OK")

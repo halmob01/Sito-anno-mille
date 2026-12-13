@@ -129,3 +129,27 @@ table{border-collapse:collapse;font-size:.88rem;min-width:100%}th,td{padding:.3r
 .final .question{font-weight:700;background:var(--teal-pale);padding:.6rem .8rem;border-radius:.6rem}
 @media (max-width:30rem){.metric small{font-size:.6rem}.metric .need{display:none}.report-row{grid-template-columns:5.5rem 2.6rem .8rem 2.6rem 1fr}}
 button.armed{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+
+/* Classe: ingresso studente, punteggio finale, area docente */
+.class-box{border:2px solid var(--teal);border-radius:.8rem;background:var(--teal-pale);padding:.8rem 1rem;display:flex;flex-direction:column;gap:.35rem;max-width:34rem}
+.class-box.is-join{border-width:3px}
+.class-box .note{margin:0}
+.class-ask{border:1px solid var(--line);border-radius:.6rem;padding:.5rem .8rem;max-width:34rem}
+.class-ask summary{font-weight:800;cursor:pointer;color:var(--teal-dark)}
+.class-form{display:flex;flex-direction:column;gap:.5rem;max-width:30rem}
+.class-form label,.class-alias,.teacher-select{display:flex;flex-direction:column;gap:.2rem;font-weight:700;font-size:.92rem}
+.class-form input,.class-alias input,.teacher-select select{font:inherit;padding:.65rem .7rem;border:1px solid #b9ad93;border-radius:.5rem;background:#fff;color:var(--ink)}
+.class-form .primary{margin:.3rem 0}
+.class-status{font-weight:700;min-height:1.2em;margin:.2rem 0}
+.score-total{font-family:var(--display);font-weight:400;font-size:2rem;color:var(--teal-dark)}
+.teacher-panel{max-width:48rem;margin-inline:auto;display:flex;flex-direction:column;gap:.8rem}
+.teacher #brand{text-decoration:none}
+.teacher-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.qr-panel{background:#fff;border:2px solid var(--ink);border-radius:.8rem;padding:1rem;text-align:center}
+.qr-panel:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.qr-panel:fullscreen svg{width:min(80vh,80vw);height:auto}
+#session-qr svg{width:min(100%,22rem);height:auto}
+.qr-code{font-family:var(--display);font-size:1.4rem;letter-spacing:.05em;margin:.3rem 0}
+.rank-table{width:100%;border-collapse:collapse}
+.rank-table th,.rank-table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+.rank-table td:last-child,.rank-table th:last-child{text-align:right;font-variant-numeric:tabular-nums}

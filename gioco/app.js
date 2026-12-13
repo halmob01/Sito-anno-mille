@@ -2,7 +2,7 @@
  * prologo, capitolo, turno in tre passi (decisione, due ordini, conferma), resoconto, finale. La mappa sta al centro. */
 (function(){
 'use strict';
-const E=window.AnnoMilleEconomia,C=window.AnnoMilleCampagna,MG=window.AnnoMilleMappa,T=window.AnnoMilleTesti;
+const K=window.AnnoMilleClasse,E=window.AnnoMilleEconomia,C=window.AnnoMilleCampagna,MG=window.AnnoMilleMappa,T=window.AnnoMilleTesti;
 const t=T.t;
 const KEY='anno-mille:gioco:v1';
 const IND=['grain','coins','people','trust','points'];
@@ -11,7 +11,8 @@ const root=document.querySelector('#game');
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let s=C.start(newSeed()),selected=[],decision=null,last=null,warning=false,place='all',screen='home',prologue=0,skipTips=false,activeStep=null,nextScreen='game';
-function newSeed(){return 1+Math.floor(Math.random()*2147483000);}
+// In classe il seme viene dal codice della sessione: tutti giocano con le stesse condizioni.
+function newSeed(){const p=K?.player();return p?K.seedOf(p.code):1+Math.floor(Math.random()*2147483000);}
 try{
  skipTips=localStorage.getItem(KEY+':tips')==='skip';
  const raw=localStorage.getItem(KEY);
@@ -22,6 +23,7 @@ try{
   s=r;
  }
 }catch{warning=true;}
+{const p=K?.player();if(p&&!s.index&&s.seed!==K.seedOf(p.code))s=C.start(K.seedOf(p.code));}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({version:1,seed:s.seed,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}}
 
 function el(tag,txt,parent=root,cls=''){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;if(cls)e.className=cls;parent.append(e);return e;}
@@ -102,6 +104,7 @@ function narrative(){
   button(t(s.index?'home.resume':'home.start'),()=>{if(s.index)go(C.current(s)?'game':'game');else{prologue=0;go('prologue');}},page,'primary');
   if(s.index)button(t('restart'),reset,page,'quiet');
   el('p',t('home.saved'),page,'note');
+  classBox(page);
   if(document.documentElement.dataset.publicPilot){const a=el('a',t('home.old'),page,'note-link');a.href='../';}
   return;
  }
@@ -352,7 +355,85 @@ function finalScreen(){
  for(const x of f.series){const tr=el('tr',null,table);el('th',String(x.year),tr);for(const v of [x.people,x.grain,x.coins,x.trust])el('td',number(v),tr);el('td',t('rank.'+x.rank),tr);}
  el('p',t('final.note'),page,'note');
  el('p',t('final.question'),page,'question');
+ classScore(page);
  button(t('restart'),reset,page,'primary');
+}
+
+// Classe: ingresso con codice (dal QR) e pseudonimo, poi un solo punteggio a fine partita.
+let classMsg='',classBusy=false,scoreState=null;
+function joinForm(parent,code){
+ const f=el('form',null,parent,'class-form');f.noValidate=true;
+ let codeInput=null;
+ if(!code){const l=el('label',t('class.code'),f);codeInput=el('input',null,l);codeInput.name='code';codeInput.maxLength=24;codeInput.autocomplete='off';codeInput.autocapitalize='characters';codeInput.spellcheck=false;}
+ const l=el('label',t('class.alias'),f);const alias=el('input',null,l);alias.name='alias';alias.maxLength=24;alias.autocomplete='off';alias.spellcheck=false;
+ el('p',t('class.aliasHint'),f,'note');
+ if(s.index)el('p',t('class.replace'),f,'note');
+ const b=el('button',t('class.join'),f,'primary');b.type='submit';b.disabled=classBusy;
+ const st=el('p',classMsg,f,'class-status');st.setAttribute('role','status');
+ f.addEventListener('submit',async ev=>{
+  ev.preventDefault();if(classBusy)return;
+  classBusy=true;b.disabled=true;st.textContent=t('class.wait');
+  let r;try{r=await K.join(code??codeInput.value,alias.value);}catch{r='offline';}
+  classBusy=false;
+  if(r==='ok'){classMsg='';scoreState=null;s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;save();go('home');return;}
+  classMsg=t('class.err.'+r);st.textContent=classMsg;b.disabled=false;
+ });
+}
+function classBox(page){
+ if(!K?.available)return;
+ const p=K.player(),code=K.pending();
+ if(code&&(!p||p.code!==code)){
+  const box=el('section',null,page,'class-box is-join');
+  el('h2',t('class.joinTitle'),box);el('span',t('class.inCode',{code:K.format(code)}),box,'note');
+  el('p',t('class.same'),box,'note');
+  joinForm(box,code);
+  page.prepend(box);
+ }else if(p){
+  const box=el('section',null,page,'class-box');
+  el('strong',t('class.in',{alias:p.alias}),box);el('span',t('class.inCode',{code:K.format(p.code)}),box,'note');
+  const done=K.sent();
+  el('p',done?t('class.sentAlready',{n:done.score}):t('class.first'),box,'note');
+  twice(button(t('class.leave'),()=>{K.leave();scoreState=null;go('home');},box,'quiet'),t('class.leave'),t('class.leaveConfirm'));
+ }else{
+  const d=el('details',null,page,'class-ask');el('summary',t('class.ask'),d);
+  el('p',t('class.same'),d,'note');joinForm(d,null);
+  if(classMsg)d.open=true;
+ }
+ const a=el('a',t('class.teacher'),page,'note-link');a.href='docente.html';
+}
+function classScore(page){
+ const p=K?.player();if(!p)return;
+ const sc=C.score(s);if(!sc)return;
+ const box=el('section',null,page,'class-box score-box');
+ el('h2',t('score.title'),box);el('strong',t('score.total',{n:sc.total}),box,'score-total');
+ const ul=el('ul',null,box,'lines');
+ el('li',t('score.chapters',{met:sc.met,n:sc.chapters}),ul);
+ if(s.collapsed)el('li',t('score.collapse'),ul);
+ else{el('li',t('score.rank',{rank:t('rank.'+E.rank(s.economy).id),n:sc.rank}),ul);el('li',t('score.trust',{trust:s.economy.trust,n:sc.trust}),ul);}
+ const st=el('p',null,box,'class-status');st.setAttribute('role','status');
+ const done=K.sent();
+ if(done&&done.score!==sc.total&&scoreState!=='ok'){st.textContent=t('score.other',{n:done.score});return;}
+ if(done){st.textContent=t('score.sent');return;}
+ let alias=null;
+ const addAlias=()=>{if(alias)return;const l=el('label',t('class.alias'),box,'class-alias');alias=el('input',null,l);alias.maxLength=24;alias.value=K.player()?.alias??'';alias.autocomplete='off';box.append(retry);};
+ const send=async()=>{
+  if(scoreState==='sending')return;
+  scoreState='sending';st.textContent=t('score.sending');if(retry)retry.disabled=true;
+  let r;try{r=await K.submit(sc.total,alias?alias.value:undefined);}catch{r='offline';}
+  scoreState=r;
+  if(!box.isConnected){if(screen==='game'&&!C.current(s))render();return;}
+  if(r==='ok'){st.textContent=t('score.sent');retry?.remove();alias?.parentElement.remove();return;}
+  st.textContent=t(r==='refused'?'score.refused':r==='alias'?'class.err.alias':'score.offline');
+  if(r==='refused')addAlias();
+  retry.disabled=false;
+ };
+ const retry=button(t('score.retry'),send,box,'quiet');
+ if(scoreState===null)send();else{if(scoreState==='refused')addAlias();st.textContent=t({sending:'score.sending',refused:'score.refused',alias:'class.err.alias'}[scoreState]??'score.offline');}
+}
+// Conferma nella pagina con due tocchi (i dialoghi del browser possono essere bloccati).
+function twice(btn,label,confirmLabel){
+ btn.addEventListener('click',ev=>{if(btn.dataset.armed!=='1'){ev.stopImmediatePropagation();btn.dataset.armed='1';btn.textContent=confirmLabel;btn.classList.add('armed');setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent=label;btn.classList.remove('armed');}},5000);}},{capture:true});
+ return btn;
 }
 
 // Conferma nella pagina (i dialoghi del browser possono essere bloccati): il primo tocco chiede, il secondo ricomincia.

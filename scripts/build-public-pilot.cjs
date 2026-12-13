@@ -12,5 +12,6 @@ const legacy=path.join(dist,'index.html');let old=fs.readFileSync(legacy,'utf8')
 if(!old.includes('</header>'))throw Error('V1 header missing');
 old=old.replace('</header>','</header><p><a class="pill" href="campagna/">Gioca ad Anno Mille: dal villaggio alla città (nuovo)</a></p>');
 fs.writeFileSync(legacy,old);
-for(const f of ['teacher.html','teacher-ui.js','qrcode.js'])if(fs.existsSync(path.join(target,f)))throw Error('Teacher file leaked: '+f);
+// La V2 di anteprima resta fuori; l'area docente di Anno Mille (docente.html) invece è voluta.
+for(const f of ['teacher.html','teacher-ui.js'])if(fs.existsSync(path.join(target,f)))throw Error('Preview teacher file leaked: '+f);
 console.log('Public site: V1 retained, Anno Mille in dist/campagna.');

@@ -138,3 +138,24 @@ test('testi: ogni chiave usata dal gioco esiste',()=>{
  assert.deepEqual([...new Set(miss)],[]);
  assert.equal(T.t('turn',{n:3,total:20}),'Turno 3 di 20');
 });
+
+test('punteggio di classe: solo a fine partita, tra 0 e 100, coerente con capitoli, livello e fiducia',()=>{
+ assert.equal(C.score(C.start(5)),null);
+ for(const seed of [1,2,3,7,11]){
+  let s=C.start(seed);
+  while(C.current(s)){const [ids,d]=pick(s);s=C.advance(s,ids,d);}
+  const r=C.score(s);
+  assert.ok(r.total>=0&&r.total<=C.SCORE_MAX);
+  assert.equal(r.chapters,12*s.history.filter(x=>x.chapter?.met).length);
+  if(s.collapsed)assert.equal(r.total,r.chapters);
+  else assert.equal(r.total,r.chapters+r.rank+r.trust);
+ }
+});
+
+test('classifica: il quiz resta feudo-ii su 8, Anno Mille ha una chiave separata su 100',()=>{
+ const F=require('../classifica.js');
+ assert.equal(F.game,'feudo-ii');assert.equal(F.max,8);
+ const A=F.make({game:'anno-mille',max:100,storage:'anno-mille:classe:v1'});
+ assert.equal(A.game,'anno-mille');assert.equal(A.max,100);
+ assert.notEqual(A.load,F.load);
+});

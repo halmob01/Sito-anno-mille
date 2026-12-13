@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anno Mille — Classe e classifica</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Public+Sans:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="gioco.css?v=1">
+</head>
+<body class="teacher">
+<header class="top"><a id="brand" href="index.html">Anno Mille</a><span class="top-sub">Area docente</span></header>
+<main>
+<section class="teacher-panel">
+<h1>Classe e classifica</h1>
+<p class="copy">Crea una sessione, mostra il QR alla classe e segui la classifica mentre gli studenti finiscono la partita. Tutti giocano con le stesse condizioni (tempo, razzie, eventi): cambia solo quello che decidono.</p>
+<form id="teacher-login" class="class-form">
+<h2>Accesso docente</h2>
+<label>Email<input type="email" name="email" autocomplete="username" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<label>Codice di attivazione (solo al primo accesso)<input name="activation" autocomplete="off" maxlength="32"></label>
+<button class="primary" type="submit">Accedi</button>
+<button class="quiet" type="button" id="teacher-register">Crea account docente</button>
+<p class="note">Lo stesso account della classifica del quiz di Feudo II. Al primo accesso: crea l'account, conferma la mail e accedi con il codice di attivazione personale.</p>
+</form>
+<p id="teacher-status" class="class-status" role="status"></p>
+<section id="teacher-area" hidden>
+<div class="teacher-row"><button type="button" class="quiet" id="logout">Esci</button></div>
+<form id="session-create" class="class-form">
+<h2>Nuova sessione</h2>
+<label>Nome della sessione<input name="label" maxlength="60" required placeholder="2B — Anno Mille"></label>
+<button class="primary">Crea sessione e mostra il QR</button>
+</form>
+<label class="teacher-select">Sessione<select id="sessions"></select></label>
+<div id="qr-panel" class="qr-panel" hidden>
+<h2>Inquadra per entrare in classe</h2>
+<div id="session-qr"></div>
+<p id="session-code" class="qr-code"></p>
+<div class="teacher-row"><button class="quiet" type="button" id="qr-full">Ingrandisci QR</button><button type="button" class="quiet" id="copy-link">Copia link</button><a id="session-link" class="note-link" target="_blank" rel="noopener">Apri il link studenti</a></div>
+</div>
+<p id="qr-missing" class="note" hidden>Il QR si vede solo sul dispositivo e nella visita in cui hai creato la sessione: il codice non è salvato in chiaro.</p>
+<div class="teacher-row"><button type="button" class="quiet" id="refresh">Aggiorna</button><button type="button" class="quiet" id="close-session">Chiudi sessione</button><button type="button" class="quiet" id="export">Esporta CSV</button></div>
+<div class="table-wrap"><table class="rank-table"><thead><tr><th>Posizione</th><th>Pseudonimo</th><th>Punti / 100</th></tr></thead><tbody id="rank"></tbody></table></div>
+<p class="note">Il punteggio: 12 punti per ogni capitolo riuscito (5 capitoli), fino a 20 per il livello raggiunto (città = 20) e fino a 20 per la fiducia finale. Se il villaggio crolla contano solo i capitoli. Ogni studente invia un solo risultato: la prima partita finita.</p>
+<p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione scade dopo 8 ore; la classifica si aggiorna ogni 5 secondi.</p>
+</section>
+</section>
+</main>
+<script src="classifica.js?v=1"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="docente.js?v=1"></script>
+</body>
+</html>

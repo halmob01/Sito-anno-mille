@@ -190,6 +190,21 @@ const it={
  'fact.orders':'Ordini che hai usato di più: {list}',
  'final.note':'Il gioco usa numeri inventati per far capire i meccanismi: non sono dati storici.',
  'final.question':'Per discutere: quale scelta ha cambiato di più il tuo villaggio? Che cosa rifaresti in modo diverso?',
+ 'class.joinTitle':'Entra nella classe','class.code':'Codice classe','class.alias':'Il tuo pseudonimo',
+ 'class.aliasHint':'Non usare nome e cognome: basta un soprannome che il docente riconosce.',
+ 'class.join':'Entra in classe','class.ask':'Hai un codice della classe?','class.replace':'Entrando inizi una nuova partita: la partita in corso su questo dispositivo verrà sostituita.',
+ 'class.same':'Tutta la classe gioca con le stesse condizioni: stesso tempo, stesse razzie, stessi eventi.',
+ 'class.in':'In classe come {alias}','class.inCode':'Codice {code}','class.first':'Conta la prima partita che porti alla fine: il punteggio arriva al docente.',
+ 'class.sentAlready':'Punteggio già inviato: {n} su 100.','class.leave':'Esci dalla classe','class.leaveConfirm':'Tocca di nuovo per uscire dalla classe',
+ 'class.wait':'Controllo il codice…','class.err.code':'Il codice non è valido: controlla le 16 lettere e cifre.','class.err.alias':'Scrivi uno pseudonimo (massimo 24 caratteri).',
+ 'class.err.closed':'Sessione inesistente, chiusa o scaduta. Chiedi il codice al docente.','class.err.offline':'Connessione non disponibile: puoi giocare lo stesso, ma senza classifica.',
+ 'class.teacher':'Area docente: QR e classifica',
+ 'score.title':'Punteggio per la classifica della classe','score.total':'{n} su 100',
+ 'score.chapters':'Capitoli riusciti: {met} su 5 → {n} punti','score.rank':'Livello raggiunto: {rank} → {n} punti','score.trust':'Fiducia finale: {trust} → {n} punti',
+ 'score.collapse':'Il villaggio è crollato: contano solo i capitoli riusciti.',
+ 'score.sending':'Invio il punteggio al docente…','score.sent':'Punteggio inviato al docente.','score.offline':'Invio non riuscito: controlla la connessione e riprova.',
+ 'score.refused':'Il docente non ha ricevuto il punteggio: la sessione è chiusa oppure un compagno usa già lo stesso pseudonimo. Puoi provare con un altro pseudonimo.',
+ 'score.retry':'Invia di nuovo','score.other':'Hai già inviato il punteggio di una partita precedente ({n} su 100): conta quello.',
  saveWarning:'Attenzione: non riesco a salvare la partita su questo dispositivo.'
 };
 function translator(dict=it){
