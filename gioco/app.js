@@ -412,8 +412,8 @@ function classScore(page){
  else{el('li',t('score.rank',{rank:t('rank.'+E.rank(s.economy).id),n:sc.rank}),ul);el('li',t('score.trust',{trust:s.economy.trust,n:sc.trust}),ul);}
  const st=el('p',null,box,'class-status');st.setAttribute('role','status');
  const done=K.sent();
- if(done&&done.score!==sc.total&&scoreState!=='ok'){st.textContent=t('score.other',{n:done.score});return;}
- if(done){st.textContent=t('score.sent');return;}
+ if(done&&done.score!==sc.total&&scoreState!=='ok'){st.textContent=t('score.other',{n:done.score});standingBlock(box);return;}
+ if(done){st.textContent=t('score.sent');standingBlock(box);return;}
  let alias=null;
  const addAlias=()=>{if(alias)return;const l=el('label',t('class.alias'),box,'class-alias');alias=el('input',null,l);alias.maxLength=24;alias.value=K.player()?.alias??'';alias.autocomplete='off';box.append(retry);};
  const send=async()=>{
@@ -422,13 +422,36 @@ function classScore(page){
   let r;try{r=await K.submit(sc.total,alias?alias.value:undefined);}catch{r='offline';}
   scoreState=r;
   if(!box.isConnected){if(screen==='game'&&!C.current(s))render();return;}
-  if(r==='ok'){st.textContent=t('score.sent');retry?.remove();alias?.parentElement.remove();return;}
+  if(r==='ok'){st.textContent=t('score.sent');retry?.remove();alias?.parentElement.remove();standingBlock(box);return;}
   st.textContent=t(r==='refused'?'score.refused':r==='alias'?'class.err.alias':'score.offline');
   if(r==='refused')addAlias();
   retry.disabled=false;
  };
  const retry=button(t('score.retry'),send,box,'quiet');
  if(scoreState===null)send();else{if(scoreState==='refused')addAlias();st.textContent=t({sending:'score.sending',refused:'score.refused',alias:'class.err.alias'}[scoreState]??'score.offline');}
+}
+// Posizione dello studente e podio (visibile a tutta la classe). Senza la funzione nel database o senza rete non si mostra nulla.
+function standingBlock(box){
+ const wrap=el('div',null,box,'standing');wrap.hidden=true;
+ const fill=async manual=>{
+  if(manual)wrap.querySelector('.standing-msg')?.replaceChildren(document.createTextNode(t('rank.loading')));
+  const r=await K.standing();
+  if(!wrap.isConnected)return;
+  wrap.replaceChildren();
+  if(!r){if(manual){wrap.hidden=false;el('p',t('rank.unavailable'),wrap,'standing-msg');button(t('rank.refresh'),()=>fill(true),wrap,'quiet');}return;}
+  wrap.hidden=false;
+  el('h2',t('rank.title'),wrap);
+  if(r.position){
+   const tied=r.podium.filter(x=>x.score===r.score).length>1||false;
+   el('strong',t(tied?'rank.mineTied':'rank.mine',{n:r.position,total:r.total}),wrap,'standing-mine');
+  }
+  el('h3',t('rank.podium'),wrap);
+  const ol=el('ol',null,wrap,'podium');
+  if(!r.podium.length)el('li',t('rank.waiting'),ol);
+  for(const x of r.podium){const li=el('li',t('rank.row',{n:x.rank,alias:x.alias,score:x.score}),ol);if(K.player()&&x.alias===K.player().alias&&x.score===r.score)li.classList.add('me');}
+  button(t('rank.refresh'),()=>fill(true),wrap,'quiet');
+ };
+ fill(false);
 }
 // Conferma nella pagina con due tocchi (i dialoghi del browser possono essere bloccati).
 function twice(btn,label,confirmLabel){

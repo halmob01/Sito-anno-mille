@@ -21,6 +21,7 @@ function randomCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)
 async function hashCode(code){return '\\x'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),n=>n.toString(16).padStart(2,'0')).join('');}
 return {game,max,request,normalize,validCode,validAlias,load,store,forget,randomCode,hashCode,
  check:code=>rpc('classroom_check',{p_code:code,p_game:game}),
+ standing:p=>rpc('classroom_standing',{p_code:p.code,p_game:game,p_player:p.player}),
  submit:(p,score)=>rpc('classroom_submit',{p_code:p.code,p_game:game,p_player:p.player,p_alias:p.alias,p_score:score}),
  login:(email,password)=>request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}),
  signup:(email,password)=>request('/auth/v1/signup',{method:'POST',body:{email,password}}),

@@ -204,6 +204,7 @@ const it={
  'score.collapse':'Il villaggio è crollato: contano solo i capitoli riusciti.',
  'score.sending':'Invio il punteggio al docente…','score.sent':'Punteggio inviato al docente.','score.offline':'Invio non riuscito: controlla la connessione e riprova.',
  'score.refused':'Il docente non ha ricevuto il punteggio: la sessione è chiusa oppure un compagno usa già lo stesso pseudonimo. Puoi provare con un altro pseudonimo.',
+ 'rank.title':'La classifica della classe','rank.mine':'Sei in posizione {n} su {total}','rank.mineTied':'Sei in posizione {n} su {total} (a pari merito)','rank.podium':'Il podio','rank.row':'{n}. {alias} — {score}','rank.refresh':'Aggiorna la classifica','rank.loading':'Carico la classifica…','rank.unavailable':'La classifica non è disponibile in questo momento.','rank.waiting':'Appena finiscono anche i tuoi compagni, la classifica si riempie.',
  'score.retry':'Invia di nuovo','score.other':'Hai già inviato il punteggio di una partita precedente ({n} su 100): conta quello.',
  saveWarning:'Attenzione: non riesco a salvare la partita su questo dispositivo.'
 };

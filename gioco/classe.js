@@ -34,6 +34,8 @@ async function submit(score,alias){
  if(ok){try{localStorage.setItem(SENT,JSON.stringify({code:p.code,player:p.player,score}));}catch{}return 'ok';}
  return 'refused';
 }
+// Posizione e podio: richiede la funzione classroom_standing nel database. Se non c'è (o manca la rete) restituisce null e il gioco non mostra nulla.
+async function standing(){const p=player();if(!p||!sent())return null;try{const r=await C.standing(p);return r&&typeof r==='object'&&Array.isArray(r.podium)?r:null;}catch{return null;}}
 const format=code=>code.match(/.{4}/g).join('-');
-root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,player,sent,join,leave,submit,seedOf,format,max:100};
+root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,player,sent,join,leave,submit,standing,seedOf,format,max:100};
 })(globalThis);

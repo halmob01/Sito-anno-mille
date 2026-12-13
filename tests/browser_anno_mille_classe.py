@@ -13,7 +13,7 @@ assert (root/"docente.html").exists(), "run node scripts/build-gioco.cjs first"
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
-calls=[];created={}
+calls=[];created={};standing_on=[True]
 def supabase(route):
     req=route.request;path=req.url.split(".supabase.co",1)[1];body=json.loads(req.post_data or "null")
     calls.append((req.method,path.split("?")[0],body))
@@ -32,6 +32,10 @@ def supabase(route):
     if path.startswith("/rest/v1/rpc/classroom_submit"):
         assert body["p_game"]=="anno-mille" and 0<=body["p_score"]<=100 and body["p_alias"]=="Lupo"
         return reply(True)
+    if path.startswith("/rest/v1/rpc/classroom_standing"):
+        assert body["p_game"]=="anno-mille" and set(body)=={"p_code","p_game","p_player"}
+        if not standing_on[0]:return reply({"message":"function not found"},404)
+        return reply({"total":3,"position":2,"score":body.get("score",64),"podium":[{"rank":1,"alias":"Volpe","score":90},{"rank":2,"alias":"Lupo","score":64},{"rank":3,"alias":"Orso","score":40}],"open":True})
     return reply({"error":"unexpected "+path},500)
 FINISH="""seed=>{const C=AnnoMilleCampagna;let s=C.start(seed);const commands=[];
  while(C.current(s)){const t=C.current(s);const d=t.dilemma?t.dilemma.options.find(o=>C.optionAllowed(s,o)).id:null;const list=C.available(s,d);
@@ -81,10 +85,19 @@ try:
         expect(s.locator(".score-box .class-status")).to_have_text("Punteggio inviato al docente.")
         submits=[c for c in calls if c[1].endswith("classroom_submit")]
         assert len(submits)==1 and submits[0][2]["p_score"]==total, submits
+        expect(s.locator(".standing-mine")).to_have_text("Sei in posizione 2 su 3")
+        expect(s.locator(".podium li")).to_have_count(3)
+        expect(s.locator(".podium li").first).to_have_text("1. Volpe — 90")
         s.screenshot(path=str(out/"anno-mille-punteggio-classe.png"),full_page=True)
         s.reload();s.get_by_role("button",name="Continua la partita").click()
         expect(s.locator(".score-box .class-status")).to_have_text("Punteggio inviato al docente.")
         assert len([c for c in calls if c[1].endswith("classroom_submit")])==1
+        # Funzione non ancora nel database: il resto funziona e non compare nessun errore
+        standing_on[0]=False
+        s.reload();s.get_by_role("button",name="Continua la partita").click()
+        expect(s.locator(".score-box .class-status")).to_have_text("Punteggio inviato al docente.")
+        expect(s.locator(".standing")).to_be_hidden()
+        standing_on[0]=True
         # Ricominciare in classe mantiene le stesse condizioni
         s.locator("#brand").click()
         s.get_by_role("button",name="Ricomincia da capo").click();s.get_by_role("button",name="Tocca di nuovo per cancellare la partita e ricominciare").click()
