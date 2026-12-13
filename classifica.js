@@ -29,7 +29,7 @@ return {game,max,request,normalize,validCode,validAlias,load,store,forget,random
  teacher:token=>request('/rest/v1/classroom_teachers?select=user_id',{token}),
  sessions:token=>request('/rest/v1/classroom_sessions?select=id,label,created_at,expires_at,closed_at&game_key=eq.'+game+'&order=created_at.desc',{token}),
  results:(token,id)=>request('/rest/v1/classroom_results?select=pseudonym,score,received_at&session_id=eq.'+encodeURIComponent(id)+'&order=score.desc,pseudonym.asc',{token}),
- create:async(token,label,code)=>request('/rest/v1/classroom_sessions',{method:'POST',token,headers:{Prefer:'return=representation'},body:{game_key:game,label,join_code_hash:await hashCode(code),max_score:max}}),
+ create:async(token,label,code,hours)=>request('/rest/v1/classroom_sessions',{method:'POST',token,headers:{Prefer:'return=representation'},body:{game_key:game,label,join_code_hash:await hashCode(code),max_score:max,...(hours?{expires_at:new Date(Date.now()+hours*3600000).toISOString()}:{})}}),
  close:(token,id)=>request('/rest/v1/classroom_sessions?id=eq.'+encodeURIComponent(id),{method:'PATCH',token,headers:{Prefer:'return=minimal'},body:{closed_at:new Date().toISOString()}})
 };
 }

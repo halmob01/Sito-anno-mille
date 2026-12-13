@@ -29,6 +29,7 @@
 <form id="session-create" class="class-form">
 <h2>Nuova sessione</h2>
 <label>Nome della sessione<input name="label" maxlength="60" required placeholder="2B — Anno Mille"></label>
+<label>Durata<select name="hours"><option value="8">Una lezione (8 ore)</option><option value="48">2 giorni</option><option value="96">4 giorni</option><option value="144">6 giorni (massimo)</option></select></label>
 <button class="primary">Crea sessione e mostra il QR</button>
 </form>
 <label class="teacher-select">Sessione<select id="sessions"></select></label>
@@ -42,7 +43,7 @@
 <div class="teacher-row"><button type="button" class="quiet" id="refresh">Aggiorna</button><button type="button" class="quiet" id="close-session">Chiudi sessione</button><button type="button" class="quiet" id="export">Esporta CSV</button></div>
 <div class="table-wrap"><table class="rank-table"><thead><tr><th>Posizione</th><th>Pseudonimo</th><th>Punti / 100</th></tr></thead><tbody id="rank"></tbody></table></div>
 <p class="note">Il punteggio: 12 punti per ogni capitolo riuscito (5 capitoli), fino a 20 per il livello raggiunto (città = 20) e fino a 20 per la fiducia finale. Se il villaggio crolla contano solo i capitoli. Ogni studente invia un solo risultato: la prima partita finita.</p>
-<p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione scade dopo 8 ore; la classifica si aggiorna ogni 5 secondi.</p>
+<p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione scade alla fine della durata scelta; la classifica si aggiorna ogni 5 secondi.</p>
 </section>
 </section>
 </main>

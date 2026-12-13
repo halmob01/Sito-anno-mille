@@ -21,7 +21,7 @@ def supabase(route):
     if path.startswith("/auth/v1/token"):return reply({"access_token":"tok"})
     if path.startswith("/rest/v1/classroom_teachers"):return reply([{"user_id":"u"}])
     if path.startswith("/rest/v1/classroom_sessions") and req.method=="POST":
-        assert body["game_key"]=="anno-mille" and body["max_score"]==100 and body["join_code_hash"].startswith("\\x")
+        assert body["game_key"]=="anno-mille" and body["max_score"]==100 and body["join_code_hash"].startswith("\\x") and "expires_at" in body
         created.update(body);return reply([{"id":"s1"}],201)
     if path.startswith("/rest/v1/classroom_sessions"):
         assert "game_key=eq.anno-mille" in path
@@ -51,6 +51,7 @@ try:
         t.get_by_role("button",name="Accedi").click()
         expect(t.locator("#teacher-area")).to_be_visible()
         t.get_by_label("Nome della sessione").fill("2B — Anno Mille")
+        t.get_by_label("Durata").select_option("96")
         t.get_by_role("button",name="Crea sessione e mostra il QR").click()
         expect(t.locator("#session-qr svg")).to_be_visible()
         link=t.locator("#session-link").get_attribute("href")

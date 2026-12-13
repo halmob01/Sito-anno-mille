@@ -51,8 +51,8 @@ $('session-create').onsubmit=async e=>{
  e.preventDefault();if(!token)return;
  const b=e.target.querySelector('button');b.disabled=true;
  try{
-  const code=C.randomCode(),label=new FormData(e.target).get('label').trim();
-  const data=await C.create(token,label,code);
+  const form=new FormData(e.target),code=C.randomCode(),label=form.get('label').trim(),hours=Math.min(144,Math.max(1,Number(form.get('hours'))||8));
+  const data=await C.create(token,label,code,hours);
   const link=new URL('index.html',location.href);link.hash='classe='+code;
   links.set(data[0].id,{code,url:link.href});
   await sessions(data[0].id);e.target.reset();
