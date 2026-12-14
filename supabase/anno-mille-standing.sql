@@ -1,5 +1,5 @@
 -- Anno Mille: posizione dello studente e podio, visibili a chi conosce il codice della sessione.
--- NON applicato alla produzione: da rivedere e applicare solo con l'autorizzazione del docente.
+-- Applicato alla produzione il 14 dicembre 2026 con l'autorizzazione del docente (migrazione anno_mille_classroom_standing).
 -- Stesso schema di classroom_check / classroom_submit: funzione privata security definer, wrapper pubblico security invoker.
 -- Espone solo pseudonimo e punteggio dei primi tre e la posizione del chiamante; niente elenco completo.
 create function classroom_private.standing(p_code text,p_game text,p_player uuid)
