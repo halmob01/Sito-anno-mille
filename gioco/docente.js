@@ -72,7 +72,12 @@ async function sessions(preferred){
  showQR();
  if(select.value)await refresh();else{board.replaceChildren();rows=[];status('Crea la prima sessione.');}
 }
-$('teacher-register').onclick=async()=>{const f=$('teacher-login');if(!f.reportValidity())return;try{await C.signup(f.elements.email.value,f.elements.password.value);status('Account richiesto. Conferma la mail, poi accedi con il codice di attivazione.');}catch(e){status(e.message);}};
+$('teacher-register').onclick=async()=>{
+ const f=$('teacher-login');if(!f.reportValidity())return;
+ if(f.elements.password.value.length<8){status('Per creare l\u2019account la password deve avere almeno 8 caratteri.');f.elements.password.focus();return;}
+ try{await C.signup(f.elements.email.value.trim(),f.elements.password.value);status('Account richiesto. Controlla la posta (anche lo spam) e conferma la mail; poi accedi qui con il codice di attivazione personale.');}
+ catch(e){status(/\(422\)/.test(e.message)?'Registrazione rifiutata: password troppo semplice o email non valida. Prova una password più lunga (almeno 8 caratteri).':/\(429\)/.test(e.message)?'Troppi tentativi ravvicinati: aspetta un minuto e riprova.':e.message);}
+};
 $('teacher-login').onsubmit=async e=>{
  e.preventDefault();const f=new FormData(e.target);
  try{
