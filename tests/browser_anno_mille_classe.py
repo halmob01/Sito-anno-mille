@@ -112,6 +112,12 @@ try:
         expect(t.locator("#roster li").first).to_contain_text("non ancora")
         t.locator("#roster li").first.get_by_role("button",name="QR").click()
         expect(t.locator("#roster li").first.locator(".roster-qr svg")).to_be_visible()
+        # stampa della scheda singola: una sola scheda, con QR e link
+        t.evaluate("()=>{window.print=()=>{window.__printed=document.querySelectorAll('#cards .card').length;}}")
+        t.locator("#roster li").first.get_by_role("button",name="Stampa").click()
+        t.wait_for_function("()=>window.__printed===1")
+        expect(t.locator("#cards .card svg")).to_have_count(1)
+        assert "chiave=" in t.locator("#cards .card-link").text_content()
         # lo studente Gufo ha finito: il suo stato lo mostra, calcolato con la stessa identità del gioco
         t.locator("#refresh").click()
         expect(t.locator("#roster li").first).to_contain_text("ha finito: 55 punti")

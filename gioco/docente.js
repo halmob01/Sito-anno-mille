@@ -82,6 +82,7 @@ function renderRoster(){
   const need=()=>makeSession();
   const btn=(label,fn,always)=>{const b=document.createElement('button');b.type='button';b.className='quiet small';b.textContent=label;b.onclick=()=>(sess||always)?fn():need();li.append(b);return b;};
   btn('Link',async()=>{try{await navigator.clipboard.writeText(gameLink(sess.code,s));status('Link di '+s.alias+' copiato.');}catch{status('Copia non riuscita.');}});
+  btn('Stampa',()=>printCards([s],sess));
   btn('QR',()=>{const old=li.querySelector('.roster-qr');if(old){old.remove();return;}const q=qrcode(0,'M');q.addData(gameLink(sess.code,s));q.make();const d=document.createElement('div');d.className='roster-qr';d.innerHTML=q.createSvgTag(4,8);li.append(d);});
   const rm=btn('Rimuovi',async()=>{
    if(removeArmed!==s.id){removeArmed=s.id;rm.textContent='Tocca di nuovo';rm.classList.add('armed');setTimeout(()=>{if(removeArmed===s.id){removeArmed=null;rm.textContent='Rimuovi';rm.classList.remove('armed');}},5000);return;}
@@ -117,24 +118,30 @@ $('student-add').onsubmit=async e=>{
  finally{b.disabled=false;}
 };
 // Schede da stampare: una per studente, con QR personale. Solo nella pagina di stampa (CSS @media print).
-$('print-cards').onclick=()=>{
- const sess=sessionOfRoster();if(!sess){makeSession();return;}
+function printCards(list,sess){
  const box=$('cards');box.replaceChildren();
  const cls=classes.find(c=>c.id===rosterClass());
- for(const s of students.filter(x=>x.class_id===rosterClass())){
+ for(const s of list){
+  const href=gameLink(sess.code,s);
   const card=document.createElement('article');card.className='card';
   const t=document.createElement('strong');t.textContent='Anno Mille';card.append(t);
   const who=document.createElement('span');who.className='card-name';who.textContent=s.alias;card.append(who);
-  const q=qrcode(0,'M');q.addData(gameLink(sess.code,s));q.make();
+  const q=qrcode(0,'M');q.addData(href);q.make();
   const d=document.createElement('div');d.className='card-qr';d.innerHTML=q.createSvgTag(4,6);card.append(d);
   const f=document.createElement('small');f.textContent=(cls?cls.name+' · ':'')+'Inquadra il QR con il telefono. Non darlo a nessuno.';card.append(f);
+  const l=document.createElement('small');l.className='card-link';l.textContent=href;card.append(l);
   box.append(card);
  }
  box.hidden=false;document.body.classList.add('printing');
  const done=()=>{document.body.classList.remove('printing');box.hidden=true;removeEventListener('afterprint',done);};
  addEventListener('afterprint',done);
  setTimeout(()=>print(),50);
+}
+$('print-cards').onclick=()=>{
+ const sess=sessionOfRoster();if(!sess){makeSession();return;}
+ printCards(students.filter(x=>x.class_id===rosterClass()),sess);
 };
+
 $('class-create').onsubmit=async e=>{
  e.preventDefault();if(!token)return;
  const b=e.target.querySelector('button');b.disabled=true;
