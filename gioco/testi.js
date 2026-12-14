@@ -192,8 +192,8 @@ const it={
  'final.question':'Per discutere: quale scelta ha cambiato di più il tuo villaggio? Che cosa rifaresti in modo diverso?',
  'class.joinTitle':'Entra nella classe','class.code':'Codice classe','class.alias':'Pseudonimo (il tuo login)','class.pin':'PIN (da 4 a 6 cifre)',
  'class.aliasHint':'Non usare nome e cognome: basta un soprannome che il docente riconosce.',
- 'class.pinHint':'Inventa un PIN e ricordalo: con pseudonimo e PIN rientri in classe anche da un altro dispositivo e ritrovi il tuo risultato.',
- 'class.login':'Entra in classe','class.err.pin':'Il PIN deve avere da 4 a 6 cifre.','class.ask':'Hai un codice della classe?','class.replace':'Entrando inizi una nuova partita: la partita in corso su questo dispositivo verrà sostituita.',
+ 'class.pinHint':'Inventa un PIN e ricordalo: con pseudonimo e PIN rientri in classe anche da un altro dispositivo e riprendi la tua partita, il risultato e la posizione.',
+ 'class.login':'Entra in classe','class.err.pin':'Il PIN deve avere da 4 a 6 cifre.','class.ask':'Hai un codice della classe?','class.replace':'Entrando inizi una nuova partita, a meno che tu abbia già una partita salvata in classe con questo pseudonimo e PIN: allora la riprendi.',
  'class.same':'Tutta la classe gioca con le stesse condizioni: stesso tempo, stesse razzie, stessi eventi.',
  'class.in':'In classe come {alias}','class.inCode':'Codice {code}','class.first':'Conta la prima partita che porti alla fine: il punteggio arriva al docente.',
  'class.sentAlready':'Punteggio già inviato: {n} su 100.','class.leave':'Esci dalla classe','class.leaveConfirm':'Tocca di nuovo per uscire dalla classe',
@@ -205,6 +205,7 @@ const it={
  'score.collapse':'Il villaggio è crollato: contano solo i capitoli riusciti.',
  'score.sending':'Invio il punteggio al docente…','score.sent':'Punteggio inviato al docente.','score.offline':'Invio non riuscito: controlla la connessione e riprova.',
  'score.refused':'Il docente non ha ricevuto il punteggio: la sessione è chiusa oppure un compagno usa già lo stesso pseudonimo. Puoi provare con un altro pseudonimo.',
+ 'cloud.saved':'Partita salvata in classe (turno {n}). Puoi riprenderla da un altro dispositivo con lo stesso pseudonimo e PIN.','cloud.saving':'Salvo in classe…','cloud.failed':'Salvataggio in classe non riuscito: la partita resta su questo dispositivo e si riprova al prossimo turno.','cloud.restored':'Ho ritrovato la tua partita salvata in classe: riprendi dal turno {n}.',
  'rank.title':'La classifica della classe','rank.mine':'Sei in posizione {n} su {total}','rank.mineTied':'Sei in posizione {n} su {total} (a pari merito)','rank.podium':'Il podio','rank.row':'{n}. {alias} — {score}','rank.refresh':'Aggiorna la classifica','rank.loading':'Carico la classifica…','rank.unavailable':'La classifica non è disponibile in questo momento.','rank.waiting':'Appena finiscono anche i tuoi compagni, la classifica si riempie.',
  'score.retry':'Invia di nuovo','score.other':'Hai già inviato il punteggio di una partita precedente ({n} su 100): conta quello.',
  saveWarning:'Attenzione: non riesco a salvare la partita su questo dispositivo.'

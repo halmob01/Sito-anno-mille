@@ -48,6 +48,10 @@ async function submit(score,alias){
 }
 // Posizione e podio: richiede la funzione classroom_standing nel database. Se non c'è (o manca la rete) restituisce null e il gioco non mostra nulla.
 async function standing(){const p=player();if(!p)return null;try{const r=await C.standing(p);return r&&typeof r==='object'&&Array.isArray(r.podium)?r:null;}catch{return null;}}
+// Salvataggio in classe: solo seme e sequenza degli ordini (bastano a ricostruire la partita). Senza rete o senza la funzione nel
+// database restituisce false/null e la partita resta salvata sul dispositivo.
+async function cloudSave(data){const p=player();if(!p)return null;try{return Boolean(await C.saveGame(p,data));}catch{return false;}}
+async function cloudLoad(){const p=player();if(!p)return null;try{const r=await C.loadGame(p);return r&&Array.isArray(r.commands)&&Number.isSafeInteger(r.seed)?r:null;}catch{return null;}}
 const format=code=>code.match(/.{4}/g).join('-');
-root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,player,sent,join,validPin,leave,submit,standing,seedOf,format,max:100};
+root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,player,sent,join,validPin,leave,submit,standing,cloudSave,cloudLoad,seedOf,format,max:100};
 })(globalThis);

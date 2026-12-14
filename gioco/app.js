@@ -24,7 +24,26 @@ try{
  }
 }catch{warning=true;}
 {const p=K?.player();if(p&&!s.index&&s.seed!==K.seedOf(p.code))s=C.start(K.seedOf(p.code));}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({version:1,seed:s.seed,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}}
+const commandsOf=st=>st.history.map(h=>({ids:h.ids,decision:h.decision}));
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({version:1,seed:s.seed,commands:commandsOf(s)}));warning=false;}catch{warning=true;}}
+// Salvataggio in classe (con pseudonimo e PIN): dopo ogni turno e quando si ricomincia. Se non riesce, la partita resta sul dispositivo.
+let cloud={state:'',turn:0};
+function showCloud(){const n=document.querySelector('#cloud');if(n)n.textContent=cloud.state?t('cloud.'+cloud.state,{n:cloud.turn}):'';}
+async function saveCloud(restart=false){
+ if(!K?.player())return;
+ if(!restart&&!s.index)return;
+ cloud={state:'saving',turn:s.index};showCloud();
+ const ok=await K.cloudSave({seed:s.seed,commands:commandsOf(s),...(restart?{restart:true}:{})});
+ cloud={state:ok?'saved':'failed',turn:s.index};showCloud();
+}
+// Dopo l'accesso (o all'apertura) si cerca la partita salvata in classe: se è più avanti di quella del dispositivo, si riprende da lì.
+async function restoreCloud(){
+ const r=await K?.cloudLoad();
+ if(!r||r.commands.length<=s.index)return false;
+ try{let x=C.start(r.seed);for(const c of r.commands)x=C.advance(x,c.ids,c.decision);s=x;}catch{return false;}
+ selected=[];decision=null;last=null;place='all';activeStep=null;saveLocal();cloud={state:'restored',turn:s.index};return true;
+}
+function save(){saveLocal();saveCloud(false);}
 
 function el(tag,txt,parent=root,cls=''){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;if(cls)e.className=cls;parent.append(e);return e;}
 function button(txt,fn,parent=root,cls='',disabled=false){const b=el('button',txt,parent,cls);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
@@ -157,6 +176,7 @@ function situation(turn,parent,mapParent){
  el('div',t('turn',{n:s.index+1,total:C.TOTAL})+' · '+t('chapter.kicker',{n:turn.level+1}),mast,'kicker');
  const h=el('div',null,mast,'mast-head');el('span',String(turn.year),h,'year');el('h1',t('level.'+turn.id),h);
  el('p',t('news.'+turn.index),mast,'news');
+ if(K?.player()){const cl=el('p',cloud.state?t('cloud.'+cloud.state,{n:cloud.turn}):'',mast,'note cloud');cl.id='cloud';}
  const goal=el('p',null,mast,'goal');el('strong',t('goal.label')+' ',goal);el('span',t('objective.'+turn.id),goal);
  if(s.alarm>0){const a=el('section',null,parent,'alarm');a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  const result=currentResult(turn);
@@ -375,8 +395,13 @@ function joinForm(parent,code){
   classBusy=true;b.disabled=true;st.textContent=t('class.wait');
   let r;try{r=await K.join(code??codeInput.value,alias.value,pin.value);}catch{r='offline';}
   classBusy=false;
-  if(r==='back'){classMsg='';go('home');return;}
-  if(r==='ok'){classMsg='';scoreState=null;s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;save();go('home');return;}
+  if(r==='back'||r==='ok'){
+   classMsg='';
+   if(r==='ok'){scoreState=null;s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;saveLocal();}
+   await restoreCloud();
+   if(!cloud.state||cloud.state==='saving')cloud={state:'',turn:0};
+   go('home');return;
+  }
   classMsg=t('class.err.'+r);st.textContent=classMsg;b.disabled=false;
  });
 }
@@ -394,6 +419,7 @@ function classBox(page){
   el('strong',t('class.in',{alias:p.alias}),box);el('span',t('class.inCode',{code:K.format(p.code)}),box,'note');
   const done=K.sent();
   el('p',done?t('class.sentAlready',{n:done.score}):t('class.first'),box,'note');
+  const cl=el('p',cloud.state?t('cloud.'+cloud.state,{n:cloud.turn}):'',box,'note cloud');cl.id='cloud';
   standingBlock(box);
   twice(button(t('class.leave'),()=>{K.leave();scoreState=null;go('home');},box,'quiet'),t('class.leave'),t('class.leaveConfirm'));
  }else{
@@ -467,9 +493,11 @@ function reset(ev){
  const btn=ev?.currentTarget;
  if(btn&&armed!==btn){armed=btn;btn.textContent=t('restartConfirm');btn.classList.add('armed');setTimeout(()=>{if(armed===btn&&btn.isConnected){armed=null;btn.textContent=t('restart');btn.classList.remove('armed');}},5000);return;}
  armed=null;
- s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;save();go('home');
+ s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;saveLocal();saveCloud(true);go('home');
 }
 document.querySelector('#brand').addEventListener('click',()=>go('home'));
 render();
+// Se si è già in classe, controlla se c'è una partita più avanti salvata da un altro dispositivo.
+if(K?.player()&&screen==='home')restoreCloud().then(found=>{if(found&&screen==='home')render();});
 window.AnnoMilleApp={state:()=>s};
 })();
