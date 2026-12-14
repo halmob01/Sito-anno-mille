@@ -55,6 +55,13 @@ $('show-archived').onchange=renderClasses;
 
 // Studenti della classe: elenco creato dal docente, scheda con QR personale, chi ha già giocato nella sessione scelta.
 const rosterClass=()=>$('roster-class').value;
+// Senza sessione per la classe: la crea al volo (8 ore), poi basta ripremere il pulsante.
+async function makeSession(){
+ const cid=rosterClass();if(!token||!cid)return;
+ $('class-select').value=cid;$('session-create').querySelector('[name=label]').value='';
+ status('Creo la sessione della classe…');
+ $('session-create').requestSubmit();
+}
 const sessionOfRoster=()=>{const id=select.value,cid=linkOf.get(id);return id&&cid&&cid===rosterClass()&&links.has(id)?{id,...links.get(id)}:null;};
 const parseAliases=text=>{const seen=new Set(),list=[];for(const raw of String(text).split(/[\n,;]+/)){const a=raw.trim();if(a&&!seen.has(a.toLowerCase())){seen.add(a.toLowerCase());list.push(a);}}return list;};
 function renderRoster(){
@@ -66,19 +73,20 @@ function renderRoster(){
  pick.onchange=()=>{renderRoster();updateRoster();};
  const list=$('roster');list.replaceChildren();
  const mine=students.filter(s=>s.class_id===pick.value),sess=sessionOfRoster();
- $('print-cards').disabled=!sess||!mine.length;
- $('roster-state').textContent=!classes.length?'Aggiungi prima una classe.':!mine.length?'Nessuno studente in questa classe.':mine.length+(mine.length===1?' studente. ':' studenti. ')+(sess?'Stato rispetto alla sessione scelta.':'Per link, QR e stato crea o scegli una sessione di questa classe.');
+ $('print-cards').disabled=!mine.length;
+ $('roster-state').textContent=!classes.length?'Aggiungi prima una classe.':!mine.length?'Nessuno studente in questa classe.':mine.length+(mine.length===1?' studente. ':' studenti. ')+(sess?'Stato rispetto alla sessione scelta.':'Per link, QR e schede crea una sessione di questa classe (sezione più in basso).');
  for(const s of mine){
   const li=document.createElement('li');
   const name=document.createElement('span');name.className='roster-name';name.textContent=s.alias;li.append(name);
   const st=document.createElement('span');st.className='roster-status';st.dataset.student=s.id;li.append(st);
-  const btn=(label,fn,disabled)=>{const b=document.createElement('button');b.type='button';b.className='quiet small';b.textContent=label;b.disabled=!!disabled;b.onclick=fn;li.append(b);return b;};
-  btn('Link',async()=>{try{await navigator.clipboard.writeText(gameLink(sess.code,s));status('Link di '+s.alias+' copiato.');}catch{status('Copia non riuscita.');}},!sess);
-  btn('QR',()=>{const old=li.querySelector('.roster-qr');if(old){old.remove();return;}const q=qrcode(0,'M');q.addData(gameLink(sess.code,s));q.make();const d=document.createElement('div');d.className='roster-qr';d.innerHTML=q.createSvgTag(4,8);li.append(d);},!sess);
+  const need=()=>makeSession();
+  const btn=(label,fn,always)=>{const b=document.createElement('button');b.type='button';b.className='quiet small';b.textContent=label;b.onclick=()=>(sess||always)?fn():need();li.append(b);return b;};
+  btn('Link',async()=>{try{await navigator.clipboard.writeText(gameLink(sess.code,s));status('Link di '+s.alias+' copiato.');}catch{status('Copia non riuscita.');}});
+  btn('QR',()=>{const old=li.querySelector('.roster-qr');if(old){old.remove();return;}const q=qrcode(0,'M');q.addData(gameLink(sess.code,s));q.make();const d=document.createElement('div');d.className='roster-qr';d.innerHTML=q.createSvgTag(4,8);li.append(d);});
   const rm=btn('Rimuovi',async()=>{
    if(removeArmed!==s.id){removeArmed=s.id;rm.textContent='Tocca di nuovo';rm.classList.add('armed');setTimeout(()=>{if(removeArmed===s.id){removeArmed=null;rm.textContent='Rimuovi';rm.classList.remove('armed');}},5000);return;}
    removeArmed=null;try{await C.removeStudent(token,s.id);students=students.filter(x=>x.id!==s.id);renderRoster();updateRoster();}catch(e){status(e.message);}
-  });
+  },true);
   list.append(li);
  }
  updateRoster();
@@ -110,7 +118,7 @@ $('student-add').onsubmit=async e=>{
 };
 // Schede da stampare: una per studente, con QR personale. Solo nella pagina di stampa (CSS @media print).
 $('print-cards').onclick=()=>{
- const sess=sessionOfRoster();if(!sess)return;
+ const sess=sessionOfRoster();if(!sess){makeSession();return;}
  const box=$('cards');box.replaceChildren();
  const cls=classes.find(c=>c.id===rosterClass());
  for(const s of students.filter(x=>x.class_id===rosterClass())){
@@ -176,7 +184,7 @@ $('session-create').onsubmit=async e=>{
   if(cls){try{await C.linkSession(token,data[0].id,cls.id);}catch(err){status('Sessione creata, ma non collegata alla classe: '+err.message);}}
   links.set(data[0].id,{code,url:gameLink(code)});
   await C.saveSessionCode(token,data[0].id,code).catch(()=>status('Sessione creata. Il codice non è stato salvato nel database: il QR resta visibile solo finché non chiudi la pagina.'));
-  await sessions(data[0].id);e.target.reset();
+  await sessions(data[0].id);e.target.reset();status('Sessione creata. Ora puoi usare Link, QR e schede.');
  }catch(err){status('Sessione non creata: '+err.message);}
  finally{b.disabled=false;}
 };

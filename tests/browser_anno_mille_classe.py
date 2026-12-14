@@ -142,6 +142,15 @@ try:
         expect(t.locator("#rank tr")).to_have_count(3)
         expect(t.locator("#rank tr").nth(1)).to_contain_text("Lupo")
         t.screenshot(path=str(out/"anno-mille-docente.png"),full_page=True)
+        # classe senza sessione: il QR di uno studente crea la sessione da solo, poi il pulsante funziona
+        n=len(codes);t.locator("#roster-class").select_option(label="3C")
+        t.locator("#student-add textarea").fill("Aquila");t.get_by_role("button",name="Aggiungi alla classe").click()
+        expect(t.locator("#roster li")).to_have_count(1)
+        t.locator("#roster li").first.get_by_role("button",name="QR").click()
+        expect(t.locator("#teacher-status")).to_have_text("Sessione creata. Ora puoi usare Link, QR e schede.")
+        assert len(codes)==n+1
+        t.locator("#roster li").first.get_by_role("button",name="QR").click()
+        expect(t.locator("#roster li").first.locator(".roster-qr svg")).to_be_visible()
         code=link.split("classe=")[1]
         # Studente dal QR (telefono): il codice arriva già compilato, solo lo pseudonimo
         phone=browser.new_context(viewport={"width":390,"height":844},has_touch=True);phone.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
