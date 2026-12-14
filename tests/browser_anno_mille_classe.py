@@ -72,11 +72,28 @@ try:
         expect(s.locator(".class-box.is-join")).to_be_visible()
         expect(s.locator(".class-box.is-join")).to_contain_text(code[:4]+"-")
         s.screenshot(path=str(out/"anno-mille-ingresso-classe.png"))
-        s.get_by_label("Il tuo pseudonimo").fill("Lupo")
+        # PIN non valido: nessuna richiesta di ingresso
+        s.get_by_label("Pseudonimo (il tuo login)").fill("Lupo");s.get_by_label("PIN (da 4 a 6 cifre)").fill("12")
+        s.get_by_role("button",name="Entra in classe").click()
+        expect(s.locator(".class-status")).to_have_text("Il PIN deve avere da 4 a 6 cifre.")
+        s.get_by_label("PIN (da 4 a 6 cifre)").fill("4821")
         s.get_by_role("button",name="Entra in classe").click()
         expect(s.locator(".class-box")).to_contain_text("In classe come Lupo")
         seed=s.evaluate("()=>AnnoMilleApp.state().seed")
         assert seed==int(code[:8],16)%2147483000+1, seed
+        # Stesso pseudonimo e PIN su un altro dispositivo = stessa identità; PIN diverso = identità diversa
+        def player_of(alias,pin):
+            d=browser.new_context(viewport={"width":390,"height":844});d.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
+            q=d.new_page();q.goto(link)
+            q.get_by_label("Pseudonimo (il tuo login)").fill(alias);q.get_by_label("PIN (da 4 a 6 cifre)").fill(pin)
+            q.get_by_role("button",name="Entra in classe").click()
+            expect(q.locator(".class-box")).to_contain_text("In classe come")
+            who=q.evaluate("()=>JSON.parse(localStorage.getItem('anno-mille:classe:v1')).player")
+            assert "4821" not in q.evaluate("()=>JSON.stringify(localStorage)")
+            d.close();return who
+        mine=s.evaluate("()=>JSON.parse(localStorage.getItem('anno-mille:classe:v1')).player")
+        assert player_of("Lupo","4821")==mine and player_of("lupo","4821")==mine
+        assert player_of("Lupo","9999")!=mine
         # Partita finita (salvataggio simulato con le stesse regole): il punteggio parte da solo, una volta
         total=s.evaluate(FINISH,seed)
         s.reload()

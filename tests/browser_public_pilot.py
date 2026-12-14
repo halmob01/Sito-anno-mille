@@ -1,4 +1,5 @@
-"""Public site: V1 unchanged and the new game Anno Mille in campagna/. Phone first, no class entry, no network."""
+"""Public site: only Anno Mille, at the root. No way into the old site. Phone first, no network."""
+import re
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -7,7 +8,9 @@ from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[1]/"dist"
 out=Path(__file__).resolve().parents[1]/"visual-review"
 out.mkdir(exist_ok=True)
-assert not (root/"campagna/teacher.html").exists()
+for old in ("verifica.html","engine.js","storia.js","stile.css","anno.css","classe-studente.js","preview","reference"):
+    assert not (root/old).exists(), old
+assert (root/"campagna/index.html").exists()
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
@@ -19,8 +22,13 @@ try:
         page.on("request",lambda r:external.append(r.url) if not r.url.startswith(url) and "fonts.g" not in r.url else None)
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(url)
-        page.get_by_role("link",name="Gioca ad Anno Mille: dal villaggio alla città (nuovo)").click()
-        expect(page.locator("html")).to_have_attribute("data-public-pilot","true")
+        expect(page.locator("h1")).to_have_text("Anno Mille")
+        expect(page.locator("a[href='../'],a[href^='campagna'],a:has-text('Versione precedente')")).to_have_count(0)
+        # I vecchi link (campagna/...#classe=) portano alla radice conservando il codice
+        page.goto(url+"campagna/index.html#classe=0123456789ABCDEF")
+        page.wait_for_url(re.compile(r"/index\.html"))
+        expect(page.locator(".class-box.is-join")).to_be_visible()
+        page.goto(url)
         expect(page.locator("h1")).to_have_text("Anno Mille")
         page.get_by_role("button",name="Inizia a giocare").click()
         for _ in range(4):

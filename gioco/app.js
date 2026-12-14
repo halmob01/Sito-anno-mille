@@ -105,7 +105,6 @@ function narrative(){
   if(s.index)button(t('restart'),reset,page,'quiet');
   el('p',t('home.saved'),page,'note');
   classBox(page);
-  if(document.documentElement.dataset.publicPilot){const a=el('a',t('home.old'),page,'note-link');a.href='../';}
   return;
  }
  if(screen==='prologue'){
@@ -148,12 +147,12 @@ function render(){
  const turn=C.current(s);
  if(!turn){finalScreen();return;}
  root.className='game';
- const left=el('div',null,root,'col-main'),right=el('div',null,root,'col-side');
- situation(turn,left);
+ const left=el('div',null,root,'col-info'),centre=el('div',null,root,'col-map'),right=el('div',null,root,'col-side');
+ situation(turn,left,centre);
  flow(turn,right);
 }
 
-function situation(turn,parent){
+function situation(turn,parent,mapParent){
  const mast=el('section',null,parent,'mast');
  el('div',t('turn',{n:s.index+1,total:C.TOTAL})+' · '+t('chapter.kicker',{n:turn.level+1}),mast,'kicker');
  const h=el('div',null,mast,'mast-head');el('span',String(turn.year),h,'year');el('h1',t('level.'+turn.id),h);
@@ -165,7 +164,7 @@ function situation(turn,parent){
  const out=el('div',null,parent,'outlook');
  el('p',t('weather.'+turn.weather),out,'weather weather-'+turn.weather);
  if(turn.raid)el('p',t('raid.warn'),out,'raid');
- mapBlock(parent,{interactive:true,year:turn.year,prefix:'turn'});
+ mapBlock(mapParent,{interactive:true,year:turn.year,prefix:'turn'});
  const a=advice(turn),solved={rotation:'build-rotation',hunger:'buy',trust:'feast',crowded:'build-housing',save:'sell'};
  if(a&&!selected.includes(solved[a])){const box=el('p',null,parent,'advice');el('strong',t('advice.label')+': ',box);el('span',t('advice.'+a),box);}
 }
@@ -365,16 +364,18 @@ function joinForm(parent,code){
  const f=el('form',null,parent,'class-form');f.noValidate=true;
  let codeInput=null;
  if(!code){const l=el('label',t('class.code'),f);codeInput=el('input',null,l);codeInput.name='code';codeInput.maxLength=24;codeInput.autocomplete='off';codeInput.autocapitalize='characters';codeInput.spellcheck=false;}
- const l=el('label',t('class.alias'),f);const alias=el('input',null,l);alias.name='alias';alias.maxLength=24;alias.autocomplete='off';alias.spellcheck=false;
- el('p',t('class.aliasHint'),f,'note');
+ const l=el('label',t('class.alias'),f);const alias=el('input',null,l);alias.name='alias';alias.maxLength=24;alias.autocomplete='username';alias.spellcheck=false;
+ const lp=el('label',t('class.pin'),f);const pin=el('input',null,lp);pin.name='pin';pin.type='password';pin.inputMode='numeric';pin.maxLength=6;pin.autocomplete='current-password';pin.pattern='[0-9]*';
+ el('p',t('class.aliasHint'),f,'note');el('p',t('class.pinHint'),f,'note');
  if(s.index)el('p',t('class.replace'),f,'note');
- const b=el('button',t('class.join'),f,'primary');b.type='submit';b.disabled=classBusy;
+ const b=el('button',t('class.login'),f,'primary');b.type='submit';b.disabled=classBusy;
  const st=el('p',classMsg,f,'class-status');st.setAttribute('role','status');
  f.addEventListener('submit',async ev=>{
   ev.preventDefault();if(classBusy)return;
   classBusy=true;b.disabled=true;st.textContent=t('class.wait');
-  let r;try{r=await K.join(code??codeInput.value,alias.value);}catch{r='offline';}
+  let r;try{r=await K.join(code??codeInput.value,alias.value,pin.value);}catch{r='offline';}
   classBusy=false;
+  if(r==='back'){classMsg='';go('home');return;}
   if(r==='ok'){classMsg='';scoreState=null;s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;save();go('home');return;}
   classMsg=t('class.err.'+r);st.textContent=classMsg;b.disabled=false;
  });
@@ -393,6 +394,7 @@ function classBox(page){
   el('strong',t('class.in',{alias:p.alias}),box);el('span',t('class.inCode',{code:K.format(p.code)}),box,'note');
   const done=K.sent();
   el('p',done?t('class.sentAlready',{n:done.score}):t('class.first'),box,'note');
+  standingBlock(box);
   twice(button(t('class.leave'),()=>{K.leave();scoreState=null;go('home');},box,'quiet'),t('class.leave'),t('class.leaveConfirm'));
  }else{
   const d=el('details',null,page,'class-ask');el('summary',t('class.ask'),d);

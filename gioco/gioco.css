@@ -63,8 +63,18 @@ button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 .delta{font-size:.8rem;font-weight:800}.good{color:var(--good)}.bad{color:var(--bad)}.neutral{color:var(--mute)}
 
 /* Turno */
-.game{display:grid;grid-template-columns:1fr;gap:1rem}
-@media (min-width:62rem){.game{grid-template-columns:minmax(0,1.15fr) minmax(22rem,1fr);align-items:start}.col-side{position:sticky;top:.5rem;max-height:calc(100vh - 1rem);overflow:auto;padding-right:.3rem}}
+.game{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+/* Telefono: stessa sequenza di sempre (testo, numeri, mappa, consiglio, turno); le colonne si dissolvono. */
+.col-info{display:contents}.col-map{margin-inline:auto;width:100%}.advice{order:1}.col-side{order:2}
+/* Schermo largo: numeri a sinistra, mappa al centro, turno a destra. */
+@media (min-width:62rem){
+ .game{grid-template-columns:minmax(14rem,17rem) minmax(0,1fr) minmax(20rem,23rem);align-items:start;gap:1.2rem}
+ .col-info{display:block}.advice{order:0}.col-side{order:0}
+ .col-info .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .col-map{position:sticky;top:.5rem}
+ .col-side{position:sticky;top:.5rem;max-height:calc(100vh - 1rem);overflow:auto;padding-right:.3rem}
+}
+@media (min-width:62rem) and (max-width:80rem){.game{grid-template-columns:minmax(13rem,15rem) minmax(0,1fr) minmax(19rem,21rem)}}
 .mast-head{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}.year{font-family:var(--display);font-size:1.5rem;color:var(--teal)}
 .news{margin:.3rem 0;font-weight:600}
 .outlook p{margin:.2rem 0;padding:.4rem .6rem;border-radius:.4rem;font-weight:700;font-size:.92rem}
@@ -161,3 +171,4 @@ button.armed{background:var(--bad)!important;color:#fff!important;border-color:v
 .podium li{padding:.15rem 0}
 .podium li.me{font-weight:800;color:var(--teal-dark)}
 .standing[hidden]{display:none}
+@media (min-width:62rem){.col-info .metric:last-child{grid-column:span 2}}
