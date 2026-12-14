@@ -73,7 +73,7 @@ function renderRoster(){
  pick.onchange=()=>{renderRoster();updateRoster();};
  const list=$('roster');list.replaceChildren();
  const mine=students.filter(s=>s.class_id===pick.value),sess=sessionOfRoster();
- $('print-cards').disabled=!mine.length;
+ $('print-cards').disabled=!mine.length;$('print-links').disabled=!mine.length;
  $('roster-state').textContent=!classes.length?'Aggiungi prima una classe.':!mine.length?'Nessuno studente in questa classe.':mine.length+(mine.length===1?' studente. ':' studenti. ')+(sess?'Stato rispetto alla sessione scelta.':'Per link, QR e schede crea una sessione di questa classe (sezione più in basso).');
  for(const s of mine){
   const li=document.createElement('li');
@@ -137,6 +137,25 @@ function printCards(list,sess){
  addEventListener('afterprint',done);
  setTimeout(()=>print(),50);
 }
+// Elenco unico: una riga per studente con pseudonimo e link personale, da stampare o salvare in PDF.
+$('print-links').onclick=()=>{
+ const sess=sessionOfRoster();if(!sess){makeSession();return;}
+ const box=$('cards');box.replaceChildren();box.classList.add('as-list');
+ const cls=classes.find(c=>c.id===rosterClass());
+ const h=document.createElement('h2');h.textContent='Anno Mille'+(cls?' · '+cls.name:'')+' · link degli studenti';box.append(h);
+ const note=document.createElement('p');note.textContent='Ogni link è personale: consegnalo solo allo studente indicato.';box.append(note);
+ const ol=document.createElement('ol');
+ for(const s of students.filter(x=>x.class_id===rosterClass())){
+  const li=document.createElement('li');
+  const n=document.createElement('strong');n.textContent=s.alias;li.append(n);
+  const a=document.createElement('span');a.className='card-link';a.textContent=gameLink(sess.code,s);li.append(a);
+  ol.append(li);
+ }
+ box.append(ol);box.hidden=false;document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');box.hidden=true;box.classList.remove('as-list');removeEventListener('afterprint',done);};
+ addEventListener('afterprint',done);
+ setTimeout(()=>print(),50);
+};
 $('print-cards').onclick=()=>{
  const sess=sessionOfRoster();if(!sess){makeSession();return;}
  printCards(students.filter(x=>x.class_id===rosterClass()),sess);

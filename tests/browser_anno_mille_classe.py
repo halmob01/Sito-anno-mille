@@ -118,6 +118,12 @@ try:
         t.wait_for_function("()=>window.__printed===1")
         expect(t.locator("#cards .card svg")).to_have_count(1)
         assert "chiave=" in t.locator("#cards .card-link").text_content()
+        # elenco unico dei link: una riga per studente
+        t.evaluate("()=>{window.__printed=0;window.print=()=>{window.__printed=document.querySelectorAll('#cards li').length;}}")
+        t.get_by_role("button",name="Stampa l'elenco dei link").click()
+        t.wait_for_function("()=>window.__printed===2")
+        expect(t.locator("#cards li").first).to_contain_text("Gufo")
+        assert t.locator("#cards li .card-link").first.text_content().count("chiave=")==1
         # lo studente Gufo ha finito: il suo stato lo mostra, calcolato con la stessa identità del gioco
         t.locator("#refresh").click()
         expect(t.locator("#roster li").first).to_contain_text("ha finito: 55 punti")

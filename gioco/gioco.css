@@ -198,3 +198,8 @@ button.small{padding:.3rem .65rem;font-size:.85rem}
 .top-teacher{margin-left:auto;font-size:.8rem;font-weight:800;color:var(--teal);text-decoration:underline}
 
 @media print{.card-link{word-break:break-all;font-size:6pt;color:#444}}
+@media print{
+ body.printing .cards.as-list{display:block!important}
+ .as-list ol{padding-left:1.2em}.as-list li{margin:0 0 .35cm;break-inside:avoid}
+ .as-list strong{display:block;font-size:12pt}.as-list .card-link{display:block;font-size:8pt;word-break:break-all}
+}
