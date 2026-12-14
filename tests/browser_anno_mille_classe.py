@@ -13,7 +13,11 @@ assert (root/"docente.html").exists(), "run node scripts/build-gioco.cjs first"
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
-calls=[];created={};classes=[];links=[];standing_on=[True]
+import hashlib, uuid
+calls=[];created={};classes=[];links=[];standing_on=[True];roster=[];codes=[];created_code=[]
+def pid(code,alias,secret):
+    b=bytearray(hashlib.sha256("|".join(["anno-mille",code,alias.strip().lower(),secret.lower()]).encode()).digest()[:16]);b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80
+    h=bytes(b).hex();return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
 def supabase(route):
     req=route.request;path=req.url.split(".supabase.co",1)[1];body=json.loads(req.post_data or "null")
     calls.append((req.method,path.split("?")[0],body))
@@ -27,6 +31,19 @@ def supabase(route):
         if req.method=="PATCH":
             cid=path.split("id=eq.")[1];[c.update(archived_at=body["archived_at"]) for c in classes if c["id"]==cid];return route.fulfill(status=204)
         return reply(classes)
+    if path.startswith("/rest/v1/classroom_class_students"):
+        if req.method=="POST":
+            for b in body:
+                if any(r["class_id"]==b["class_id"] and r["alias"].lower()==b["alias"].lower() for r in roster):return reply({"code":"23505"},409)
+            for b in body:roster.append({"id":"st%d"%(len(roster)+1),"class_id":b["class_id"],"alias":b["alias"],"ticket":str(uuid.uuid4())})
+            roster.sort(key=lambda r:r["alias"])
+            return route.fulfill(status=201)
+        if req.method=="DELETE":
+            sid=path.split("id=eq.")[1];roster[:]=[r for r in roster if r["id"]!=sid];return route.fulfill(status=204)
+        return reply(roster)
+    if path.startswith("/rest/v1/classroom_session_codes"):
+        if req.method=="POST":codes.append(body);return route.fulfill(status=201)
+        return reply(codes)
     if path.startswith("/rest/v1/classroom_class_sessions"):
         if req.method=="POST":links.append(body);return route.fulfill(status=204)
         return reply(links)
@@ -36,7 +53,7 @@ def supabase(route):
     if path.startswith("/rest/v1/classroom_sessions"):
         assert "game_key=eq.anno-mille" in path
         return reply([{"id":"s1","label":created.get("label","x"),"created_at":"2026-01-01T00:00:00Z","expires_at":"2999-01-01T00:00:00Z","closed_at":None}] if created else [])
-    if path.startswith("/rest/v1/classroom_results"):return reply([{"pseudonym":"Lupo","score":71,"received_at":"x"},{"pseudonym":"Volpe","score":64,"received_at":"x"}])
+    if path.startswith("/rest/v1/classroom_results"):return reply(([{"player_id":pid(created_code[0],roster[0]["alias"],roster[0]["ticket"]),"pseudonym":roster[0]["alias"],"score":55,"received_at":"x"}] if roster and created_code else [])+[{"pseudonym":"Lupo","score":71,"received_at":"x"},{"pseudonym":"Volpe","score":64,"received_at":"x"}])
     if path.startswith("/rest/v1/rpc/classroom_check"):
         assert body["p_game"]=="anno-mille";return reply(True)
     if path.startswith("/rest/v1/rpc/classroom_submit"):
@@ -78,6 +95,43 @@ try:
         expect(t.locator("#session-qr svg")).to_be_visible()
         link=t.locator("#session-link").get_attribute("href")
         assert links and links[0]["class_id"]=="c1", links
+        assert len(codes)==1 and codes[0]["session_id"]=="s1" and codes[0]["code"]==link.split("classe=")[1], codes
+        created_code.append(codes[0]["code"])
+        # Studenti della classe: aggiunta (doppioni e troppo lunghi respinti), QR personale, stato, rimozione
+        t.locator("#roster-class").select_option(label="2B")
+        t.locator("#student-add textarea").fill("Orso, Gufo\nOrso\nuno-pseudonimo-molto-troppo-lungo")
+        t.get_by_role("button",name="Aggiungi alla classe").click()
+        expect(t.locator("#teacher-status")).to_contain_text("Troppo lunghi")
+        t.locator("#student-add textarea").fill("Orso, Gufo\nOrso")
+        t.get_by_role("button",name="Aggiungi alla classe").click()
+        expect(t.locator("#roster li")).to_have_count(2)
+        t.locator("#student-add textarea").fill("Orso")
+        t.get_by_role("button",name="Aggiungi alla classe").click()
+        expect(t.locator("#teacher-status")).to_have_text("Sono già tutti nella classe.")
+        expect(t.locator("#roster li").first).to_contain_text("Gufo")
+        expect(t.locator("#roster li").first).to_contain_text("non ancora")
+        t.locator("#roster li").first.get_by_role("button",name="QR").click()
+        expect(t.locator("#roster li").first.locator(".roster-qr svg")).to_be_visible()
+        # lo studente Gufo ha finito: il suo stato lo mostra, calcolato con la stessa identità del gioco
+        t.locator("#refresh").click()
+        expect(t.locator("#roster li").first).to_contain_text("ha finito: 55 punti")
+        # il link personale entra con un tocco, senza PIN
+        key=t.evaluate("()=>document.querySelector('.roster-status.done').closest('li').querySelector('button').textContent")
+        alias=roster[0]["alias"];ticket=roster[0]["ticket"]
+        kc=browser.new_context(viewport={"width":390,"height":844});kc.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
+        k=kc.new_page();k.on("pageerror",lambda e:errors.append(str(e)))
+        k.goto(link+"&codice="+alias+"&chiave="+ticket)
+        expect(k.locator(".class-box")).to_contain_text("Entri come "+alias)
+        k.get_by_role("button",name="Entra in classe").click()
+        expect(k.locator(".class-box")).to_contain_text("In classe come "+alias)
+        assert k.evaluate("()=>JSON.parse(localStorage.getItem('anno-mille:classe:v1')).player")==pid(codes[0]["code"],alias,ticket)
+        kc.close()
+        # rimozione con doppio tocco
+        t.locator("#roster li").nth(1).get_by_role("button",name="Rimuovi").click()
+        t.locator("#roster li").nth(1).get_by_role("button",name="Tocca di nuovo").click()
+        expect(t.locator("#roster li")).to_have_count(1)
+        t.locator("#student-add textarea").fill("Orso");t.get_by_role("button",name="Aggiungi alla classe").click()
+        expect(t.locator("#roster li")).to_have_count(2)
         expect(t.locator("#sessions optgroup")).to_have_attribute("label","2B")
         expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione")
         t.get_by_role("button",name="Archivia").first.click()
@@ -85,8 +139,8 @@ try:
         t.get_by_label("Mostra anche le classi archiviate").check()
         expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione (archiviata)")
         assert re.search(r"/index\.html#classe=[A-F0-9]{16}$",link),link
-        expect(t.locator("#rank tr")).to_have_count(2)
-        expect(t.locator("#rank tr").first).to_contain_text("Lupo")
+        expect(t.locator("#rank tr")).to_have_count(3)
+        expect(t.locator("#rank tr").nth(1)).to_contain_text("Lupo")
         t.screenshot(path=str(out/"anno-mille-docente.png"),full_page=True)
         code=link.split("classe=")[1]
         # Studente dal QR (telefono): il codice arriva già compilato, solo lo pseudonimo

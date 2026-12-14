@@ -193,7 +193,7 @@ const it={
  'class.joinTitle':'Entra nella classe','class.code':'Codice classe','class.alias':'Pseudonimo (il tuo login)','class.pin':'PIN (da 4 a 6 cifre)',
  'class.aliasHint':'Non usare nome e cognome: basta un soprannome che il docente riconosce.',
  'class.pinHint':'Inventa un PIN e ricordalo: con pseudonimo e PIN rientri in classe anche da un altro dispositivo e riprendi la tua partita, il risultato e la posizione.',
- 'class.login':'Entra in classe','class.err.pin':'Il PIN deve avere da 4 a 6 cifre.','class.ask':'Hai un codice della classe?','class.replace':'Entrando inizi una nuova partita, a meno che tu abbia già una partita salvata in classe con questo pseudonimo e PIN: allora la riprendi.',
+ 'class.keyAs':'Entri come {alias}','class.login':'Entra in classe','class.err.pin':'Il PIN deve avere da 4 a 6 cifre.','class.ask':'Hai un codice della classe?','class.replace':'Entrando inizi una nuova partita, a meno che tu abbia già una partita salvata in classe con questo pseudonimo e PIN: allora la riprendi.',
  'class.same':'Tutta la classe gioca con le stesse condizioni: stesso tempo, stesse razzie, stessi eventi.',
  'class.in':'In classe come {alias}','class.inCode':'Codice {code}','class.first':'Conta la prima partita che porti alla fine: il punteggio arriva al docente.',
  'class.sentAlready':'Punteggio già inviato: {n} su 100.','class.leave':'Esci dalla classe','class.leaveConfirm':'Tocca di nuovo per uscire dalla classe',

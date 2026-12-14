@@ -32,6 +32,18 @@
 <ul id="class-list" class="class-list"></ul>
 <label class="class-archived"><input type="checkbox" id="show-archived"> Mostra anche le classi archiviate</label>
 </section>
+<section class="roster-panel">
+<h2>Studenti della classe</h2>
+<label class="teacher-select">Classe<select id="roster-class"></select></label>
+<form id="student-add" class="class-form">
+<label>Aggiungi studenti (uno per riga, oppure separati da virgola)<textarea name="aliases" rows="4" maxlength="2000" placeholder="Lupo&#10;Volpe 7&#10;Studente 12"></textarea></label>
+<p class="note">Scrivi pseudonimi o numeri, non nome e cognome (massimo 24 caratteri, 60 studenti per classe). Ogni studente riceve una scheda con un QR personale: entra con un tocco, senza scrivere niente.</p>
+<button class="quiet">Aggiungi alla classe</button>
+</form>
+<p id="roster-state" class="note"></p>
+<ul id="roster" class="roster-list"></ul>
+<div class="teacher-row"><button type="button" class="quiet" id="print-cards">Stampa le schede con QR</button></div>
+</section>
 <form id="session-create" class="class-form">
 <h2>Nuova sessione</h2>
 <label>Classe<select name="class" id="class-select"></select></label>
@@ -46,13 +58,14 @@
 <p id="session-code" class="qr-code"></p>
 <div class="teacher-row"><button class="quiet" type="button" id="qr-full">Ingrandisci QR</button><button type="button" class="quiet" id="copy-link">Copia link</button><a id="session-link" class="note-link" target="_blank" rel="noopener">Apri il link studenti</a></div>
 </div>
-<p id="qr-missing" class="note" hidden>Il QR si vede solo sul dispositivo e nella visita in cui hai creato la sessione: il codice non è salvato in chiaro.</p>
+<p id="qr-missing" class="note" hidden>Il QR di questa sessione non è disponibile: è stata creata prima del salvataggio dei codici. Crea una nuova sessione per averlo.</p>
 <div class="teacher-row"><button type="button" class="quiet" id="refresh">Aggiorna</button><button type="button" class="quiet" id="close-session">Chiudi sessione</button><button type="button" class="quiet" id="export">Esporta CSV</button></div>
 <div class="table-wrap"><table class="rank-table"><thead><tr><th>Posizione</th><th>Pseudonimo</th><th>Punti / 100</th></tr></thead><tbody id="rank"></tbody></table></div>
 <p class="note">Il punteggio: 12 punti per ogni capitolo riuscito (5 capitoli), fino a 20 per il livello raggiunto (città = 20) e fino a 20 per la fiducia finale. Se il villaggio crolla contano solo i capitoli. Ogni studente invia un solo risultato: la prima partita finita.</p>
 <p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione scade alla fine della durata scelta; la classifica si aggiorna ogni 5 secondi.</p>
 </section>
 </section>
+<section id="cards" class="cards" hidden></section>
 </main>
 <script src="classifica.js?v=1"></script>
 <script src="qrcode.js?v=1"></script>

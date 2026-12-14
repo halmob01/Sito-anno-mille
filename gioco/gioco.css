@@ -177,3 +177,20 @@ button.armed{background:var(--bad)!important;color:#fff!important;border-color:v
 .class-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
 .class-list li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:.5rem}
 .class-archived{display:flex;gap:.4rem;align-items:center;font-size:.85rem;color:var(--mute)}
+
+.roster-panel{display:flex;flex-direction:column;gap:.5rem}
+.class-form textarea{font:inherit;padding:.65rem .7rem;border:1px solid #b9ad93;border-radius:.5rem;background:#fff;color:var(--ink);resize:vertical}
+.roster-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
+.roster-list li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:.5rem}
+.roster-name{font-weight:800;min-width:6rem}
+.roster-status{flex:1;font-size:.85rem;color:var(--mute)}.roster-status.done{color:var(--good);font-weight:800}
+.roster-qr{flex-basis:100%}.roster-qr svg{width:9rem;height:auto}
+button.small{padding:.3rem .65rem;font-size:.85rem}
+.cards{display:none}
+@media print{
+ body.printing .top,body.printing .teacher-panel{display:none!important}
+ body.printing .cards{display:grid!important;grid-template-columns:repeat(2,1fr);gap:.8cm;padding:0}
+ .card{display:flex;flex-direction:column;align-items:center;gap:.2cm;border:1.5px dashed #444;border-radius:.4cm;padding:.5cm;break-inside:avoid;text-align:center}
+ .card strong{font-family:var(--display);font-size:16pt;font-weight:400}.card-name{font-size:18pt;font-weight:800}
+ .card-qr svg{width:5.2cm;height:auto}.card small{font-size:8pt}
+}

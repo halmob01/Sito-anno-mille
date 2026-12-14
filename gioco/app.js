@@ -380,6 +380,26 @@ function finalScreen(){
 
 // Classe: ingresso con codice (dal QR) e pseudonimo, poi un solo punteggio a fine partita.
 let classMsg='',classBusy=false,scoreState=null;
+function keyForm(parent,code,who){
+ const f=el('form',null,parent,'class-form');
+ el('strong',t('class.keyAs',{alias:who.alias}),f,'class-key-name');
+ const b=el('button',t('class.login'),f,'primary');b.type='submit';b.disabled=classBusy;
+ const st=el('p',classMsg,f,'class-status');st.setAttribute('role','status');
+ f.addEventListener('submit',async ev=>{
+  ev.preventDefault();if(classBusy)return;
+  classBusy=true;b.disabled=true;st.textContent=t('class.wait');
+  let r;try{r=await K.joinWithKey(code,who.alias,who.key);}catch{r='offline';}
+  classBusy=false;
+  if(r==='back'||r==='ok'){
+   classMsg='';
+   if(r==='ok'){scoreState=null;s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;saveLocal();}
+   await restoreCloud();
+   if(!cloud.state||cloud.state==='saving')cloud={state:'',turn:0};
+   go('home');return;
+  }
+  classMsg=t('class.err.'+r);st.textContent=classMsg;b.disabled=false;
+ });
+}
 function joinForm(parent,code){
  const f=el('form',null,parent,'class-form');f.noValidate=true;
  let codeInput=null;
@@ -412,7 +432,8 @@ function classBox(page){
   const box=el('section',null,page,'class-box is-join');
   el('h2',t('class.joinTitle'),box);el('span',t('class.inCode',{code:K.format(code)}),box,'note');
   el('p',t('class.same'),box,'note');
-  joinForm(box,code);
+  const who=K.pendingKey();
+  if(who)keyForm(box,code,who);else joinForm(box,code);
   page.prepend(box);
  }else if(p){
   const box=el('section',null,page,'class-box');

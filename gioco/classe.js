@@ -7,11 +7,11 @@
 const T=root.FeudoClassroom;
 const C=T?T.make({game:'anno-mille',max:100,storage:'anno-mille:classe:v1'}):null;
 const SENT='anno-mille:classe:v1:inviato';
-let pending=null;
-// Il codice arriva dal QR come #classe=CODICE; lo si toglie subito dall'indirizzo.
+let pending=null,pendingKey=null;
+// Il codice arriva dal QR come #classe=CODICE (o, per uno studente creato dal docente, anche &codice=PSEUDONIMO&chiave=CHIAVE); si toglie subito dall'indirizzo.
 try{
  const hash=new URLSearchParams(location.hash.slice(1));
- if(C&&hash.has('classe')){const code=C.normalize(hash.get('classe'));if(C.validCode(code))pending=code;history.replaceState(null,'',location.pathname+location.search);}
+ if(C&&hash.has('classe')){const code=C.normalize(hash.get('classe'));if(C.validCode(code)){pending=code;const alias=hash.get('codice'),key=hash.get('chiave');if(alias&&C.validAlias(alias)&&/^[0-9a-fA-F-]{36}$/.test(key||''))pendingKey={alias:alias.trim(),key:key.toLowerCase()};}history.replaceState(null,'',location.pathname+location.search);}
 }catch{}
 const seedOf=code=>(parseInt(code.slice(0,8),16)%2147483000)+1;
 function player(){return C?C.load():null;}
@@ -19,12 +19,6 @@ function sent(){try{const v=JSON.parse(localStorage.getItem(SENT));const p=playe
 const validPin=pin=>/^[0-9]{4,6}$/.test(String(pin));
 // Login = pseudonimo + PIN. L'identità dello studente è derivata da classe, pseudonimo e PIN: sullo stesso o su un altro
 // dispositivo, con gli stessi dati si rientra come la stessa persona (stesso risultato, stessa posizione). Il PIN non viene salvato.
-async function identity(code,alias,pin){
- const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(['anno-mille',code,alias.trim().toLowerCase(),pin].join('|')))).slice(0,16);
- bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;
- const h=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
- return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
-}
 // Ritorna 'ok' (nuovo accesso), 'back' (stessa persona già su questo dispositivo: la partita resta) o il motivo del rifiuto.
 async function join(code,alias,pin){
  if(!C)throw Error('offline');
@@ -33,8 +27,19 @@ async function join(code,alias,pin){
  if(!C.validAlias(alias))return 'alias';
  if(!validPin(pin))return 'pin';
  if(!await C.check(code))return 'closed';
- const player=await identity(code,alias,pin),old=C.load();
+ const player=await C.playerId(code,alias,pin),old=C.load();
  C.store({code,alias,player});pending=null;
+ return old&&old.code===code&&old.player===player?'back':'ok';
+}
+// Studente creato dal docente: pseudonimo e chiave personale arrivano dal QR, non c'è nulla da scrivere.
+async function joinWithKey(code,alias,key){
+ if(!C)throw Error('offline');
+ code=C.normalize(code);alias=String(alias).trim();
+ if(!C.validCode(code))return 'code';
+ if(!C.validAlias(alias))return 'alias';
+ if(!await C.check(code))return 'closed';
+ const player=await C.playerId(code,alias,key),old=C.load();
+ C.store({code,alias,player});pending=null;pendingKey=null;
  return old&&old.code===code&&old.player===player?'back':'ok';
 }
 function leave(){if(C)C.forget();try{localStorage.removeItem(SENT);}catch{}}
@@ -53,5 +58,5 @@ async function standing(){const p=player();if(!p)return null;try{const r=await C
 async function cloudSave(data){const p=player();if(!p)return null;try{return Boolean(await C.saveGame(p,data));}catch{return false;}}
 async function cloudLoad(){const p=player();if(!p)return null;try{const r=await C.loadGame(p);return r&&Array.isArray(r.commands)&&Number.isSafeInteger(r.seed)?r:null;}catch{return null;}}
 const format=code=>code.match(/.{4}/g).join('-');
-root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,player,sent,join,validPin,leave,submit,standing,cloudSave,cloudLoad,seedOf,format,max:100};
+root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,pendingKey:()=>pendingKey,player,sent,join,joinWithKey,validPin,leave,submit,standing,cloudSave,cloudLoad,seedOf,format,max:100};
 })(globalThis);
