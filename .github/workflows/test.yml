@@ -105,6 +105,8 @@ jobs:
     concurrency:
       group: github-pages
       cancel-in-progress: false
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -112,3 +114,29 @@ jobs:
       - name: Deploy tested distribution
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Dopo la pubblicazione controlla il sito vero: solo Anno Mille, vecchio sito assente, rinvii e pagina docente raggiungibili.
+  live-check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the published site
+        env:
+          SITE: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          base="${SITE%/}"
+          echo "Sito: $base"
+          fetch() { curl -sSL -m 20 -o /tmp/body -w '%{http_code}' "$base/$1?nocache=$(date +%s)" || echo 000; }
+          ok=0
+          for attempt in 1 2 3 4 5 6 7 8; do
+            fail=0
+            code=$(fetch ""); echo "[$attempt] / -> $code, titolo: $(grep -o '<title>[^<]*</title>' /tmp/body | head -1)"
+            [ "$code" = 200 ] && grep -q '<title>Anno Mille</title>' /tmp/body && ! grep -qi 'FEUDO II' /tmp/body || { echo "  radice non e' Anno Mille"; fail=1; }
+            code=$(fetch "campagna/"); echo "  campagna/ -> $code"; [ "$code" = 200 ] || fail=1
+            code=$(fetch "docente.html"); echo "  docente.html -> $code"; [ "$code" = 200 ] && grep -q 'Area docente' /tmp/body || fail=1
+            for f in app.js classe.js classifica.js campagna.js economia.js testi.js gioco.css qrcode.js mappa.js; do code=$(fetch "$f"); [ "$code" = 200 ] || { echo "  $f -> $code"; fail=1; }; done
+            code=$(fetch "verifica.html"); echo "  verifica.html (vecchio sito, deve mancare) -> $code"; [ "$code" = 404 ] || fail=1
+            [ $fail = 0 ] && ok=1 && break
+            sleep 20
+          done
+          [ $ok = 1 ] && echo "SITO PUBBLICATO CORRETTO" || { echo "SITO PUBBLICATO NON CORRISPONDE"; exit 1; }
