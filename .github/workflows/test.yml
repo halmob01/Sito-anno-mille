@@ -66,6 +66,8 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d standing_test -f tests/anno-mille-standing-db.sql
           psql -h 127.0.0.1 -U postgres -d classroom_test -c 'create database save_test'
           psql -h 127.0.0.1 -U postgres -d save_test -f tests/anno-mille-save-db.sql
+          psql -h 127.0.0.1 -U postgres -d classroom_test -c 'create database classes_test'
+          psql -h 127.0.0.1 -U postgres -d classes_test -f tests/anno-mille-classes-db.sql
       - uses: actions/upload-artifact@v4
         with:
           name: feudo-ii-campaign-preview

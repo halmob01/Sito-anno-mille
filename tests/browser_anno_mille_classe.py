@@ -13,13 +13,23 @@ assert (root/"docente.html").exists(), "run node scripts/build-gioco.cjs first"
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
-calls=[];created={};standing_on=[True]
+calls=[];created={};classes=[];links=[];standing_on=[True]
 def supabase(route):
     req=route.request;path=req.url.split(".supabase.co",1)[1];body=json.loads(req.post_data or "null")
     calls.append((req.method,path.split("?")[0],body))
     reply=lambda data,status=200:route.fulfill(status=status,content_type="application/json",body=json.dumps(data))
     if path.startswith("/auth/v1/token"):return reply({"access_token":"tok"})
     if path.startswith("/rest/v1/classroom_teachers"):return reply([{"user_id":"u"}])
+    if path.startswith("/rest/v1/classroom_classes"):
+        if req.method=="POST":
+            if any(c["name"]==body["name"] for c in classes):return reply({"code":"23505"},409)
+            classes.append({"id":"c%d"%(len(classes)+1),"name":body["name"],"archived_at":None});return reply([classes[-1]],201)
+        if req.method=="PATCH":
+            cid=path.split("id=eq.")[1];[c.update(archived_at=body["archived_at"]) for c in classes if c["id"]==cid];return route.fulfill(status=204)
+        return reply(classes)
+    if path.startswith("/rest/v1/classroom_class_sessions"):
+        if req.method=="POST":links.append(body);return route.fulfill(status=204)
+        return reply(links)
     if path.startswith("/rest/v1/classroom_sessions") and req.method=="POST":
         assert body["game_key"]=="anno-mille" and body["max_score"]==100 and body["join_code_hash"].startswith("\\x") and "expires_at" in body
         created.update(body);return reply([{"id":"s1"}],201)
@@ -54,11 +64,26 @@ try:
         t.get_by_label("Email").fill("prof@example.org");t.get_by_label("Password").fill("segreta1")
         t.get_by_role("button",name="Accedi").click()
         expect(t.locator("#teacher-area")).to_be_visible()
-        t.get_by_label("Nome della sessione").fill("2B — Anno Mille")
+        # Classi: aggiungi, niente doppioni, scegli la classe per la sessione
+        t.get_by_label("Nuova classe").fill("2B");t.get_by_role("button",name="Aggiungi la classe").click()
+        expect(t.locator("#class-list li")).to_contain_text("2B — 0 sessioni")
+        t.get_by_label("Nuova classe").fill("2B");t.get_by_role("button",name="Aggiungi la classe").click()
+        expect(t.locator("#teacher-status")).to_have_text("Esiste già una classe con questo nome.")
+        t.get_by_label("Nuova classe").fill("3C");t.get_by_role("button",name="Aggiungi la classe").click()
+        expect(t.locator("#class-list li")).to_have_count(2)
+        t.locator("#class-select").select_option(label="2B")
+        t.get_by_label("Nome della sessione").fill("Anno Mille")
         t.get_by_label("Durata").select_option("96")
         t.get_by_role("button",name="Crea sessione e mostra il QR").click()
         expect(t.locator("#session-qr svg")).to_be_visible()
         link=t.locator("#session-link").get_attribute("href")
+        assert links and links[0]["class_id"]=="c1", links
+        expect(t.locator("#sessions optgroup")).to_have_attribute("label","2B")
+        expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione")
+        t.get_by_role("button",name="Archivia").first.click()
+        expect(t.locator("#class-list li")).to_have_count(1)
+        t.get_by_label("Mostra anche le classi archiviate").check()
+        expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione (archiviata)")
         assert re.search(r"/index\.html#classe=[A-F0-9]{16}$",link),link
         expect(t.locator("#rank tr")).to_have_count(2)
         expect(t.locator("#rank tr").first).to_contain_text("Lupo")

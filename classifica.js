@@ -33,6 +33,11 @@ return {game,max,request,normalize,validCode,validAlias,load,store,forget,random
  sessions:token=>request('/rest/v1/classroom_sessions?select=id,label,created_at,expires_at,closed_at&game_key=eq.'+game+'&order=created_at.desc',{token}),
  results:(token,id)=>request('/rest/v1/classroom_results?select=pseudonym,score,received_at&session_id=eq.'+encodeURIComponent(id)+'&order=score.desc,pseudonym.asc',{token}),
  create:async(token,label,code,hours)=>request('/rest/v1/classroom_sessions',{method:'POST',token,headers:{Prefer:'return=representation'},body:{game_key:game,label,join_code_hash:await hashCode(code),max_score:max,...(hours?{expires_at:new Date(Date.now()+hours*3600000).toISOString()}:{})}}),
+ classes:token=>request('/rest/v1/classroom_classes?select=id,name,archived_at&order=name.asc',{token}),
+ classLinks:token=>request('/rest/v1/classroom_class_sessions?select=session_id,class_id',{token}),
+ createClass:(token,name)=>request('/rest/v1/classroom_classes',{method:'POST',token,headers:{Prefer:'return=representation'},body:{name}}),
+ archiveClass:(token,id,archived)=>request('/rest/v1/classroom_classes?id=eq.'+encodeURIComponent(id),{method:'PATCH',token,headers:{Prefer:'return=minimal'},body:{archived_at:archived?new Date().toISOString():null}}),
+ linkSession:(token,sessionId,classId)=>request('/rest/v1/classroom_class_sessions',{method:'POST',token,headers:{Prefer:'return=minimal'},body:{session_id:sessionId,class_id:classId}}),
  close:(token,id)=>request('/rest/v1/classroom_sessions?id=eq.'+encodeURIComponent(id),{method:'PATCH',token,headers:{Prefer:'return=minimal'},body:{closed_at:new Date().toISOString()}})
 };
 }

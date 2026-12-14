@@ -13,7 +13,7 @@
 <main>
 <section class="teacher-panel">
 <h1>Classe e classifica</h1>
-<p class="copy">Crea una sessione, mostra il QR alla classe e segui la classifica mentre gli studenti finiscono la partita. Tutti giocano con le stesse condizioni (tempo, razzie, eventi): cambia solo quello che decidono.</p>
+<p class="copy">Aggiungi le tue classi, crea una sessione per la classe scelta, mostra il QR e segui la classifica mentre gli studenti finiscono la partita. Tutti giocano con le stesse condizioni (tempo, razzie, eventi): cambia solo quello che decidono.</p>
 <form id="teacher-login" class="class-form">
 <h2>Accesso docente</h2>
 <label>Email<input type="email" name="email" autocomplete="username" required></label>
@@ -26,13 +26,20 @@
 <p id="teacher-status" class="class-status" role="status"></p>
 <section id="teacher-area" hidden>
 <div class="teacher-row"><button type="button" class="quiet" id="logout">Esci</button></div>
+<section class="class-manager">
+<h2>Le mie classi</h2>
+<form id="class-create" class="class-form"><label>Nuova classe<input name="name" maxlength="60" required placeholder="2B" autocomplete="off"></label><button class="quiet">Aggiungi la classe</button></form>
+<ul id="class-list" class="class-list"></ul>
+<label class="class-archived"><input type="checkbox" id="show-archived"> Mostra anche le classi archiviate</label>
+</section>
 <form id="session-create" class="class-form">
 <h2>Nuova sessione</h2>
-<label>Nome della sessione<input name="label" maxlength="60" required placeholder="2B — Anno Mille"></label>
+<label>Classe<select name="class" id="class-select"></select></label>
+<label>Nome della sessione<input name="label" maxlength="60" placeholder="Lezione 1"></label>
 <label>Durata<select name="hours"><option value="8">Una lezione (8 ore)</option><option value="48">2 giorni</option><option value="96">4 giorni</option><option value="144">6 giorni (massimo)</option></select></label>
 <button class="primary">Crea sessione e mostra il QR</button>
 </form>
-<label class="teacher-select">Sessione<select id="sessions"></select></label>
+<label class="teacher-select">Sessione (raggruppate per classe)<select id="sessions"></select></label>
 <div id="qr-panel" class="qr-panel" hidden>
 <h2>Inquadra per entrare in classe</h2>
 <div id="session-qr"></div>
