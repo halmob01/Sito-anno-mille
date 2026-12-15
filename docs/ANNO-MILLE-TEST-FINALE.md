@@ -78,8 +78,9 @@ Tabelle nello schema chiuso `classroom_private`, accesso solo da funzioni: lo st
 con la sessione aperta; il docente solo quelle delle sue sessioni. Al massimo 100 studenti per sessione, 2000 caratteri per
 risposta aperta. Chi gioca senza classe svolge il test lo stesso: le risposte restano solo sul dispositivo.
 
-Migrazione: `supabase/anno-mille-test-finale.sql` (idempotente). **Va applicata al database prima di usare il test in classe**: senza,
-il test funziona sul dispositivo ma le risposte non arrivano al docente (il pannello lo segnala).
+Migrazione: `supabase/anno-mille-test-finale.sql` (idempotente), **applicata in produzione il 15 dicembre 2026** (migrazione
+`anno_mille_test_finale`). Su un database senza la migrazione il test funziona sul dispositivo ma le risposte non arrivano al
+docente (il pannello lo segnala).
 
 ## Controllo qualità
 - **Bloccanti**: nessuno.
