@@ -43,13 +43,16 @@ function mount(page,ctx){
   data.comments=r.comments||{};saveStore(data);draw();
  });
 
+ // done: la domanda ora è risolta (e non la si sta cambiando). passed: è stata risolta almeno una volta, quindi le domande
+ // dopo restano visibili e la tappa resta completata anche mentre si cambia una risposta.
  const done=item=>{
   if(skipped.includes(item.id))return true;
   if(F.isReading(item))return true;
   const a=data.answers[item.id];if(!a)return false;
-  return F.isOpen(item)?Boolean(String(a.answer??'').trim()):Boolean(a.correct||a.solutionSeen);
+  return F.isOpen(item)?Boolean(String(a.answer??'').trim()):Boolean(a.correct&&!a.editing);
  };
- const stageOk=st=>F.stageDone(st,data.answers,skipped);
+ const passed=item=>{const a=data.answers[item.id];return done(item)||Boolean(a&&(a.reached||a.correct||a.solutionSeen));};
+ const stageOk=st=>st.items.every(passed);
 
  function draw(){
   page.replaceChildren();page.className='test-final';
@@ -67,10 +70,12 @@ function mount(page,ctx){
    if(skipped.includes(item.id))continue;
    const box=el('section',null,page,'test-item');box.dataset.item=item.id;
    renderItem(item,box);
-   if(!done(item))break;
+   if(!passed(item))break;
   }
   const foot=el('div',null,page,'test-foot');
   if(status){const p=el('p',status,foot,'class-status');p.setAttribute('role','status');}
+  const prev=F.stages.find(x=>x.id===st.id-1);
+  if(prev)button('← Tappa precedente: '+prev.title,()=>{data.stage=prev.id;saveStore(data);draw();window.scrollTo(0,0);},foot,'quiet');
   if(stageOk(st)){
    const next=F.stages.find(x=>x.id===st.id+1);
    if(next)button('Vai alla tappa '+next.id+': '+next.title,()=>{data.stage=next.id;saveStore(data);draw();window.scrollTo(0,0);},foot,'primary');
@@ -82,24 +87,37 @@ function mount(page,ctx){
 
  function feedbackBox(box,item,a){
   const fb=el('div',null,box,'review-feedback is-right');fb.setAttribute('role','status');
-  el('strong',a.correct&&!a.solutionSeen?'Giusto.':'Ecco la soluzione.',fb);
+  el('strong',(a.revealed??a.solutionSeen)?'Ecco la soluzione.':'Giusto.',fb);
   const why=item.type==='p-growth'?built['T1.1'].why:item.why;
   if(why)el('p',why,fb);
+  button('Cambia la risposta',()=>edit(item),box,'quiet');
  }
+ // Riapre una domanda chiusa già risolta: si parte dalla risposta data e si può controllare di nuovo.
+ function edit(item){
+  const a=data.answers[item.id];if(!a)return;
+  data.answers[item.id]={...a,editing:true,lastWrong:null,wrongs:[]};
+  if(item.type==='chain')work[item.id]=[...(a.answer??[])];
+  if(item.type==='sort')work[item.id]={cards:{...(a.answer??{})},sel:null};
+  if(item.type==='error')work[item.id]={segment:a.answer?.segment??undefined};
+  delete notice[item.id];saveStore(data);draw();
+  requestAnimationFrame(()=>page.querySelector('[data-item="'+item.id+'"]')?.scrollIntoView({block:'start'}));
+ }
+ function cancelEdit(item){const a=data.answers[item.id];if(!a)return;data.answers[item.id]={...a,editing:false};delete work[item.id];delete notice[item.id];saveStore(data);draw();}
+ function editingRow(box,item){const a=data.answers[item.id];if(a?.editing){el('p','Stai cambiando la risposta: controlla di nuovo quando hai finito.',box,'note');button('Annulla: tieni la risposta di prima',()=>cancelEdit(item),box,'quiet');}}
  function hintBox(box,text){if(!text)return;const h=el('div',null,box,'review-feedback is-wrong');h.setAttribute('role','status');el('strong','Non ancora.',h);el('p',text,h);}
  function attempt(item,response){
   const a=data.answers[item.id]??{attempts:0};
   const ok=F.check(item,response,built[item.id]);
-  data.answers[item.id]={...a,answer:response,correct:ok,attempts:(a.attempts||0)+1,solutionSeen:Boolean(a.solutionSeen),lastWrong:ok?null:response};
+  data.answers[item.id]={...a,answer:response,correct:ok,attempts:(a.attempts||0)+1,solutionSeen:Boolean(a.solutionSeen),revealed:false,editing:false,reached:Boolean(a.reached||ok),lastWrong:ok?null:response};
   persist(item.id);draw();
  }
  function reveal(item,answer){
   const a=data.answers[item.id]??{attempts:0};
-  data.answers[item.id]={...a,answer,correct:true,solutionSeen:true,lastWrong:null};
+  data.answers[item.id]={...a,answer,correct:true,solutionSeen:true,revealed:true,editing:false,reached:true,lastWrong:null};
   persist(item.id);draw();
  }
  function wrongHint(box,item,a){
-  if(!a||a.correct||a.solutionSeen)return;
+  if(!a||a.correct||a.editing)return;
   hintBox(box,F.hint(item,a.lastWrong??a.answer,a.attempts));
   if(a.attempts>=1)button('Mostra la soluzione',()=>reveal(item,solution(item)),box,'quiet');
  }
@@ -147,7 +165,7 @@ function mount(page,ctx){
     const b=button('',()=>{const prev=data.answers[item.id];const wrongs=[...(prev?.wrongs??[])];if(!F.check(item,o.id,built[item.id]))wrongs.push(o.id);data.answers[item.id]={...(prev??{attempts:0}),wrongs};attempt(item,o.id);},opts,'option'+(right?' is-right':'')+(wrongTried?' is-wrong':''),finished||wrongTried);
     el('span',o.text,b,'order-title');
    }
-   if(finished)feedbackBox(box,item,a);else wrongHint(box,item,a);
+   if(finished)feedbackBox(box,item,a);else{editingRow(box,item);wrongHint(box,item,a);}
    return;
   }
   if(item.type==='chain'){
@@ -165,9 +183,10 @@ function mount(page,ctx){
     button('Controlla',()=>{
      if(picked.length!==need){notice[item.id]=picked.length<need?'Servono '+need+' tessere: ne hai messe '+picked.length+'.':'Hai messo '+picked.length+' tessere, ma ne servono '+need+': due non c’entrano. Toccale nella catena per toglierle.';draw();return;}
      delete notice[item.id];const r=[...picked];work[item.id]=r;attempt(item,r);},row,'primary');
+    if(picked.length)button('Togli l’ultima',()=>{work[item.id]=picked.slice(0,-1);delete notice[item.id];draw();},row,'quiet');
     if(picked.length)button('Ricomincia',()=>{work[item.id]=[];delete notice[item.id];draw();},row,'quiet');
     if(notice[item.id]){const n=el('p',notice[item.id],box,'class-status');n.setAttribute('role','status');}
-    wrongHint(box,item,a);
+    editingRow(box,item);wrongHint(box,item,a);
    }else feedbackBox(box,item,a);
    return;
   }
@@ -189,8 +208,10 @@ function mount(page,ctx){
      const missing=item.cards.length-Object.keys(w.cards).length;
      if(missing>0){notice[item.id]=missing===1?'Manca una frase: toccala e scegli il gruppo.':'Mancano '+missing+' frasi: toccale e scegli il gruppo.';draw();return;}
      delete notice[item.id];const r={...w.cards};work[item.id]={cards:{...w.cards},sel:null};attempt(item,r);},row,'primary');
+    if(Object.keys(w.cards).length)button('Ricomincia',()=>{work[item.id]={cards:{},sel:null};delete notice[item.id];draw();},row,'quiet');
     if(notice[item.id]){const n=el('p',notice[item.id],box,'class-status');n.setAttribute('role','status');}
-    if(a&&!a.correct){const n=item.cards.filter(c=>a.answer?.[c.id]!==c.group).length;if(n)el('p',n===1?'Una frase è nel gruppo sbagliato.':n+' frasi sono nel gruppo sbagliato.',box,'note');}
+    editingRow(box,item);
+    if(a&&!a.correct&&!a.editing){const n=item.cards.filter(c=>a.answer?.[c.id]!==c.group).length;if(n)el('p',n===1?'Una frase è nel gruppo sbagliato.':n+' frasi sono nel gruppo sbagliato.',box,'note');}
     wrongHint(box,item,a);
    }else feedbackBox(box,item,a);
    return;
@@ -206,7 +227,7 @@ function mount(page,ctx){
      const opts=el('div',null,box,'options review-options');
      for(const o of F.options(item,key(item.id)))button(o.text,()=>{delete work[item.id];attempt(item,{segment:w.segment,option:o.id});},opts,'option');
     }
-    wrongHint(box,item,a);
+    editingRow(box,item);wrongHint(box,item,a);
    }else feedbackBox(box,item,a);
   }
  }

@@ -154,11 +154,35 @@ try:
         expect(item(a,"T4.3")).to_contain_text("comuni")
         expect(a.locator(".test-foot")).to_contain_text("Hai finito il test")
         if os.environ.get("SHOTS"):a.screenshot(path=os.environ["SHOTS"]+"/student-end.png",full_page=True)
+        # Si torna indietro e si cambia una risposta già data: le domande dopo restano visibili
+        a.get_by_role("button",name="← Tappa precedente: Dare un nome").click()
+        expect(a.locator("h1")).to_have_text("Dare un nome")
+        item(a,"T3.1").get_by_role("button",name="Cambia la risposta").click()
+        expect(item(a,"T3.1")).to_contain_text("Stai cambiando la risposta")
+        expect(item(a,"T3.3")).to_contain_text("Divisione del lavoro")
+        expect(a.get_by_role("button",name="Vai alla tappa 4: Un caso nuovo")).to_be_visible()
+        item(a,"T3.1").get_by_role("button",name="Annulla: tieni la risposta di prima").click()
+        expect(item(a,"T3.1")).to_contain_text("Giusto.")
+        item(a,"T3.2").get_by_role("button",name="Cambia la risposta").click()
+        sort(a,"T3.2",[("Le fiere",P)])
+        expect(item(a,"T3.2")).to_contain_text("Una frase è nel gruppo sbagliato.")
+        sort(a,"T3.2",[("Le fiere",D)])
+        expect(item(a,"T3.2")).to_contain_text("Giusto.")
+        a.get_by_role("button",name="← Tappa precedente: Dal campo alla città").click()
+        T=item(a,"T2.1");T.get_by_role("button",name="Cambia la risposta").click()
+        expect(T.locator(".chain-seq .chain-card")).to_have_count(6)
+        T.get_by_role("button",name="Togli l’ultima").click()
+        expect(T).to_contain_text("Tessere nella catena: 5 di 6")
+        T.get_by_role("button",name="Annulla: tieni la risposta di prima").click()
+        expect(T).to_contain_text("Giusto.")
+        a.get_by_role("button",name="Vai alla tappa 3: Dare un nome").click()
+        a.get_by_role("button",name="Vai alla tappa 4: Un caso nuovo").click()
+        expect(a.locator(".test-foot")).to_contain_text("Hai finito il test")
         a.wait_for_timeout(300)
         mine=list(answers.values())[0]
         assert sorted(mine)==sorted(["T1.1","R1","T2.1","T2.2","T2.3","R2","T3.1","T3.2","T4.1","T4.2","R3"]),sorted(mine)
         assert mine["T1.1"]["attempts"]==2 and mine["T1.1"]["correct"] is True and not mine["T1.1"]["solutionSeen"]
-        assert mine["T2.2"]["solutionSeen"] is True and mine["T2.1"]["attempts"]==2 and mine["T3.2"]["attempts"]==2
+        assert mine["T2.2"]["solutionSeen"] is True and mine["T2.1"]["attempts"]==2 and mine["T3.2"]["attempts"]==4
         assert mine["R1"]["answer"].startswith("Ho costruito") and mine["R1"]["correct"] is None
         # Altro dispositivo: risposte ritrovate dal server e commento del docente visibile
         comments["R1"]="Bene il mulino: spiega anche perché la gente cresce."
