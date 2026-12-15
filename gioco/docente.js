@@ -3,10 +3,10 @@
 (function(){
 'use strict';
 const C=FeudoClassroom.make({game:'anno-mille',max:100,storage:'anno-mille:classe:docente'}),$=id=>document.getElementById(id);
-let token=null,rows=[],timer=null,closeArmed=false,classes=[],linkOf=new Map(),students=[],expected=new Map(),removeArmed=null;
+let token=null,rows=[],timer=null,closeArmed=false,classes=[],linkOf=new Map(),students=[],expected=new Map(),removeArmed=null,sessionList=[],creating=null;
 const links=new Map(),select=$('sessions'),board=$('rank');
 const status=t=>{$('teacher-status').textContent=t;};
-function stop(){students=[];expected=new Map();$('roster').replaceChildren();$('roster-class').replaceChildren();$('cards').hidden=true;classes=[];linkOf=new Map();$('class-list').replaceChildren();$('class-select').replaceChildren();links.clear();$('qr-panel').hidden=true;$('qr-missing').hidden=true;$('session-qr').replaceChildren();token=null;clearInterval(timer);timer=null;$('teacher-area').hidden=true;$('teacher-login').hidden=false;board.replaceChildren();select.replaceChildren();rows=[];}
+function stop(){students=[];expected=new Map();$('roster').replaceChildren();$('roster-class').replaceChildren();$('cards').hidden=true;classes=[];linkOf=new Map();$('class-list').replaceChildren();$('class-select').replaceChildren();links.clear();$('qr-panel').hidden=true;$('qr-missing').hidden=true;$('class-access').hidden=true;$('class-activate-box').hidden=true;$('class-qr').replaceChildren();sessionList=[];$('session-qr').replaceChildren();token=null;clearInterval(timer);timer=null;$('teacher-area').hidden=true;$('teacher-login').hidden=false;board.replaceChildren();select.replaceChildren();rows=[];}
 const gameLink=(code,student)=>{const u=new URL('index.html',location.href);const p=new URLSearchParams({classe:code});if(student){p.set('codice',student.alias);p.set('chiave',student.ticket);}u.hash=p.toString();return u.href;};
 function showQR(){
  const l=links.get(select.value);
@@ -55,14 +55,34 @@ $('show-archived').onchange=renderClasses;
 
 // Studenti della classe: elenco creato dal docente, scheda con QR personale, chi ha già giocato nella sessione scelta.
 const rosterClass=()=>$('roster-class').value;
-// Senza sessione per la classe: la crea al volo (8 ore), poi basta ripremere il pulsante.
-async function makeSession(){
- const cid=rosterClass();if(!token||!cid)return;
- $('class-select').value=cid;$('session-create').querySelector('[name=label]').value='';
- status('Creo la sessione della classe…');
- $('session-create').requestSubmit();
+// Sessione della classe: quella scelta nella classifica se è di questa classe, altrimenti la più recente ancora aperta.
+// È permanente (supabase/anno-mille-no-expiry.sql): QR della classe e link degli studenti restano sempre gli stessi.
+function sessionOfRoster(){
+ const cid=rosterClass();if(!cid)return null;
+ const id=select.value;
+ if(id&&linkOf.get(id)===cid&&links.has(id))return {id,...links.get(id)};
+ const s=sessionList.find(x=>linkOf.get(x.id)===cid&&links.has(x.id));
+ return s?{id:s.id,...links.get(s.id)}:null;
 }
-const sessionOfRoster=()=>{const id=select.value,cid=linkOf.get(id);return id&&cid&&cid===rosterClass()&&links.has(id)?{id,...links.get(id)}:null;};
+// Se la classe non ha ancora una sessione la crea al volo; poi l'azione richiesta prosegue senza ripremere.
+async function ensureSession(){
+ const sess=sessionOfRoster();if(sess)return sess;
+ const cid=rosterClass();if(!token||!cid){status('Scegli una classe.');return null;}
+ creating??=createSession(cid,'').finally(()=>{creating=null;});
+ await creating;
+ return sessionOfRoster();
+}
+const withSession=fn=>async()=>{try{const sess=await ensureSession();if(sess)await fn(sess);}catch(e){status(e.message);}};
+async function copyText(text,done){try{await navigator.clipboard.writeText(text);status(done);}catch{window.prompt('Copia il testo:',text);}}
+function showClassAccess(){
+ const sess=sessionOfRoster(),cid=rosterClass();
+ $('class-access').hidden=!sess;$('class-activate-box').hidden=Boolean(sess)||!cid;$('class-qr').replaceChildren();
+ if(!sess)return;
+ const q=qrcode(0,'M');q.addData(sess.url);q.make();
+ $('class-qr').innerHTML=q.createSvgTag(6,16);
+ $('class-qr').querySelector('svg').setAttribute('aria-label','QR per entrare nella classe');
+ $('class-code').textContent='Codice: '+sess.code.match(/.{4}/g).join('-');
+}
 const parseAliases=text=>{const seen=new Set(),list=[];for(const raw of String(text).split(/[\n,;]+/)){const a=raw.trim();if(a&&!seen.has(a.toLowerCase())){seen.add(a.toLowerCase());list.push(a);}}return list;};
 function renderRoster(){
  const pick=$('roster-class'),keep=pick.value;
@@ -73,17 +93,17 @@ function renderRoster(){
  pick.onchange=()=>{renderRoster();updateRoster();};
  const list=$('roster');list.replaceChildren();
  const mine=students.filter(s=>s.class_id===pick.value),sess=sessionOfRoster();
- $('print-cards').disabled=!mine.length;$('print-links').disabled=!mine.length;
- $('roster-state').textContent=!classes.length?'Aggiungi prima una classe.':!mine.length?'Nessuno studente in questa classe.':mine.length+(mine.length===1?' studente. ':' studenti. ')+(sess?'Stato rispetto alla sessione scelta.':'Per link, QR e schede crea una sessione di questa classe (sezione più in basso).');
+ showClassAccess();
+ for(const id of ['print-cards','print-links','copy-links'])$(id).disabled=!mine.length;
+ $('roster-state').textContent=!classes.length?'Aggiungi prima una classe.':!mine.length?'Nessuno studente in questa classe: aggiungili qui sotto, ognuno avrà il suo link.':mine.length+(mine.length===1?' studente. ':' studenti. ')+(sess?'Ognuno ha il suo link personale (pulsante Link) e la sua scheda con QR.':'Premi Link, QR o Stampa: QR e link della classe si attivano da soli.');
  for(const s of mine){
   const li=document.createElement('li');
   const name=document.createElement('span');name.className='roster-name';name.textContent=s.alias;li.append(name);
   const st=document.createElement('span');st.className='roster-status';st.dataset.student=s.id;li.append(st);
-  const need=()=>makeSession();
-  const btn=(label,fn,always)=>{const b=document.createElement('button');b.type='button';b.className='quiet small';b.textContent=label;b.onclick=()=>(sess||always)?fn():need();li.append(b);return b;};
-  btn('Link',async()=>{try{await navigator.clipboard.writeText(gameLink(sess.code,s));status('Link di '+s.alias+' copiato.');}catch{status('Copia non riuscita.');}});
-  btn('Stampa',()=>printCards([s],sess));
-  btn('QR',()=>{const old=li.querySelector('.roster-qr');if(old){old.remove();return;}const q=qrcode(0,'M');q.addData(gameLink(sess.code,s));q.make();const d=document.createElement('div');d.className='roster-qr';d.innerHTML=q.createSvgTag(4,8);li.append(d);});
+  const btn=(label,fn,always)=>{const b=document.createElement('button');b.type='button';b.className='quiet small';b.textContent=label;b.onclick=always?fn:withSession(fn);li.append(b);return b;};
+  btn('Link',sess=>copyText(gameLink(sess.code,s),'Link di '+s.alias+' copiato.'));
+  btn('Stampa',sess=>printCards([s],sess));
+  btn('QR',sess=>{const node=[...$('roster').children].find(x=>x.querySelector('.roster-status')?.dataset.student===s.id)||li;const old=node.querySelector('.roster-qr');if(old){old.remove();return;}const q=qrcode(0,'M');q.addData(gameLink(sess.code,s));q.make();const d=document.createElement('div');d.className='roster-qr';d.innerHTML=q.createSvgTag(4,8);node.append(d);});
   const rm=btn('Rimuovi',async()=>{
    if(removeArmed!==s.id){removeArmed=s.id;rm.textContent='Tocca di nuovo';rm.classList.add('armed');setTimeout(()=>{if(removeArmed===s.id){removeArmed=null;rm.textContent='Rimuovi';rm.classList.remove('armed');}},5000);return;}
    removeArmed=null;try{await C.removeStudent(token,s.id);students=students.filter(x=>x.id!==s.id);renderRoster();updateRoster();}catch(e){status(e.message);}
@@ -138,8 +158,7 @@ function printCards(list,sess){
  setTimeout(()=>print(),50);
 }
 // Elenco unico: una riga per studente con pseudonimo e link personale, da stampare o salvare in PDF.
-$('print-links').onclick=()=>{
- const sess=sessionOfRoster();if(!sess){makeSession();return;}
+$('print-links').onclick=withSession(sess=>{
  const box=$('cards');box.replaceChildren();box.classList.add('as-list');
  const cls=classes.find(c=>c.id===rosterClass());
  const h=document.createElement('h2');h.textContent='Anno Mille'+(cls?' · '+cls.name:'')+' · link degli studenti';box.append(h);
@@ -155,21 +174,34 @@ $('print-links').onclick=()=>{
  const done=()=>{document.body.classList.remove('printing');box.hidden=true;box.classList.remove('as-list');removeEventListener('afterprint',done);};
  addEventListener('afterprint',done);
  setTimeout(()=>print(),50);
-};
-$('print-cards').onclick=()=>{
- const sess=sessionOfRoster();if(!sess){makeSession();return;}
- printCards(students.filter(x=>x.class_id===rosterClass()),sess);
-};
+});
+$('print-cards').onclick=withSession(sess=>printCards(students.filter(x=>x.class_id===rosterClass()),sess));
+// Tutti i link insieme: una riga per studente, da incollare nel registro, in Classroom o in un documento.
+$('copy-links').onclick=withSession(async sess=>{
+ const mine=students.filter(x=>x.class_id===rosterClass()),cls=classes.find(c=>c.id===rosterClass());
+ if(!mine.length){status('Nessuno studente in questa classe.');return;}
+ const text=['Anno Mille'+(cls?' · '+cls.name:'')+' · link personali (ognuno apre solo il suo)',...mine.map(s=>s.alias+': '+gameLink(sess.code,s))].join('\n');
+ await copyText(text,mine.length+(mine.length===1?' link copiato.':' link copiati: incollali nel registro, in Classroom o in un documento.'));
+});
+$('class-activate').onclick=withSession(()=>status('QR e link della classe attivi.'));
+$('class-qr-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('class-access').requestFullscreen();}catch(_){status('Ingrandimento non disponibile.');}};
+$('class-copy-link').onclick=()=>{const sess=sessionOfRoster();if(sess)copyText(sess.url,'Link della classe copiato.');};
 
 $('class-create').onsubmit=async e=>{
  e.preventDefault();if(!token)return;
  const b=e.target.querySelector('button');b.disabled=true;
- try{const name=new FormData(e.target).get('name').trim();await C.createClass(token,name);e.target.reset();await sessions();status('Classe aggiunta: '+name+'.');}
+ try{
+  const name=new FormData(e.target).get('name').trim(),made=await C.createClass(token,name);e.target.reset();
+  // La classe nasce già con QR e link permanenti: subito pronta per aggiungere gli studenti.
+  const id=made?.[0]?.id;
+  if(id){await loadClasses();$('roster-class').value=id;renderRoster();await createSession(id,'');}else await sessions();
+  status('Classe '+name+' aggiunta, con il suo QR. Ora scrivi gli studenti: ognuno avrà un link personale.');
+ }
  catch(err){status(/409|23505/.test(err.message)?'Esiste già una classe con questo nome.':'Classe non aggiunta: '+err.message);}
  finally{b.disabled=false;}
 };
 async function sessions(preferred){
- const selected=preferred||select.value,data=await C.sessions(token);
+ const selected=preferred||select.value,data=await C.sessions(token);sessionList=data;
  await loadClasses();
  for(const c of await C.sessionCodes(token).catch(()=>[]))if(!links.has(c.session_id))links.set(c.session_id,{code:c.code,url:gameLink(c.code)});
  select.replaceChildren();
@@ -198,19 +230,30 @@ $('teacher-login').onsubmit=async e=>{
   await sessions();timer=setInterval(refresh,5000);
  }catch(err){stop();status(err.message);}
 };
+// Sessione senza scadenza: il database la porta al 2100 (supabase/anno-mille-no-expiry.sql). Se la migrazione manca,
+// il database applica il suo valore predefinito (8 ore) e lo si segnala al docente.
+async function createSession(classId,typed){
+ const code=C.randomCode(),cls=classes.find(c=>c.id===classId);
+ const label=(cls?cls.name+' — '+(typed||'Anno Mille'):typed).slice(0,60);
+ if(!label)throw Error('Scrivi il nome della sessione o scegli una classe.');
+ status(cls?'Attivo QR e link della classe '+cls.name+'…':'Creo la sessione…');
+ const data=await C.create(token,label,code);
+ let msg=cls?'QR e link della classe '+cls.name+' attivi.':'Sessione creata.';
+ if(cls){try{await C.linkSession(token,data[0].id,cls.id);}catch(err){msg='Sessione creata, ma non collegata alla classe: '+err.message;}}
+ links.set(data[0].id,{code,url:gameLink(code)});
+ await C.saveSessionCode(token,data[0].id,code).catch(()=>{msg='Sessione creata. Il codice non è stato salvato nel database: il QR resta visibile solo finché non chiudi la pagina.';});
+ if(new Date(data[0].expires_at).getUTCFullYear()<2100)msg+=' Attenzione: il database non è aggiornato e la sessione scade tra 8 ore. Va applicata la migrazione supabase/anno-mille-no-expiry.sql.';
+ await sessions(data[0].id);
+ status(msg);
+ return data[0].id;
+}
 $('session-create').onsubmit=async e=>{
  e.preventDefault();if(!token)return;
  const b=e.target.querySelector('button');b.disabled=true;
  try{
-  const form=new FormData(e.target),code=C.randomCode(),classId=String(form.get('class')||''),cls=classes.find(c=>c.id===classId);
-  const typed=form.get('label').trim(),hours=Math.min(144,Math.max(1,Number(form.get('hours'))||8));
-  const label=(cls?cls.name+' — '+(typed||'Anno Mille'):typed).slice(0,60);
-  if(!label){status('Scrivi il nome della sessione o scegli una classe.');return;}
-  const data=await C.create(token,label,code,hours);
-  if(cls){try{await C.linkSession(token,data[0].id,cls.id);}catch(err){status('Sessione creata, ma non collegata alla classe: '+err.message);}}
-  links.set(data[0].id,{code,url:gameLink(code)});
-  await C.saveSessionCode(token,data[0].id,code).catch(()=>status('Sessione creata. Il codice non è stato salvato nel database: il QR resta visibile solo finché non chiudi la pagina.'));
-  await sessions(data[0].id);e.target.reset();status('Sessione creata. Ora puoi usare Link, QR e schede.');
+  const form=new FormData(e.target);
+  await createSession(String(form.get('class')||''),form.get('label').trim());
+  e.target.reset();
  }catch(err){status('Sessione non creata: '+err.message);}
  finally{b.disabled=false;}
 };

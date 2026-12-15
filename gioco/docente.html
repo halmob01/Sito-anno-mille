@@ -13,7 +13,7 @@
 <main>
 <section class="teacher-panel">
 <h1>Classe e classifica</h1>
-<p class="copy">Aggiungi le tue classi, crea una sessione per la classe scelta, mostra il QR e segui la classifica mentre gli studenti finiscono la partita. Tutti giocano con le stesse condizioni (tempo, razzie, eventi): cambia solo quello che decidono.</p>
+<p class="copy">Aggiungi la classe e i suoi studenti. Ogni classe ha un <strong>QR unico</strong> da proiettare (per chi usa il telefono) e un <strong>link personale per ogni studente</strong> (per i computer della scuola). QR e link non scadono: valgono anche da casa, finché non chiudi la classe. Tutti giocano con le stesse condizioni (tempo, razzie, eventi): cambia solo quello che decidono.</p>
 <form id="teacher-login" class="class-form">
 <h2>Accesso docente</h2>
 <label>Email<input type="email" name="email" autocomplete="username" required></label>
@@ -40,17 +40,27 @@
 <p class="note">Scrivi pseudonimi o numeri, non nome e cognome (massimo 24 caratteri, 60 studenti per classe). Ogni studente riceve una scheda con un QR personale: entra con un tocco, senza scrivere niente.</p>
 <button class="quiet">Aggiungi alla classe</button>
 </form>
+<div id="class-access" class="qr-panel class-access" hidden>
+<h3>QR della classe (da proiettare)</h3>
+<div id="class-qr"></div>
+<p id="class-code" class="qr-code"></p>
+<p class="note">Chi inquadra questo QR con il telefono entra nella classe scegliendo pseudonimo e PIN. Gli studenti dell'elenco qui sotto possono usare invece il loro link personale.</p>
+<div class="teacher-row"><button class="quiet" type="button" id="class-qr-full">Ingrandisci QR</button><button type="button" class="quiet" id="class-copy-link">Copia link della classe</button></div>
+</div>
+<p id="class-activate-box" class="note" hidden>Questa classe non ha ancora QR e link attivi. <button type="button" class="quiet" id="class-activate">Attiva QR e link della classe</button></p>
 <p id="roster-state" class="note"></p>
 <ul id="roster" class="roster-list"></ul>
-<div class="teacher-row"><button type="button" class="quiet" id="print-cards">Stampa le schede con QR</button><button type="button" class="quiet" id="print-links">Stampa l'elenco dei link</button></div>
+<div class="teacher-row"><button type="button" class="quiet" id="copy-links">Copia tutti i link</button><button type="button" class="quiet" id="print-links">Stampa l'elenco dei link</button><button type="button" class="quiet" id="print-cards">Stampa le schede con QR</button></div>
+<p class="note">«Copia tutti i link» copia una riga per studente (pseudonimo: link): incollala nel registro elettronico, in Classroom o in un documento, così ognuno apre il suo sul computer della scuola. Sul computer condiviso, il link di uno studente sostituisce chi era entrato prima: la partita di ciascuno resta salvata in classe.</p>
 </section>
 <form id="session-create" class="class-form">
-<h2>Nuova sessione</h2>
+<h2>Nuova sessione (facoltativa)</h2>
+<p class="note">Serve solo per ricominciare da zero con una classifica nuova: la nuova sessione cambia il QR e tutti i link degli studenti.</p>
 <label>Classe<select name="class" id="class-select"></select></label>
 <label>Nome della sessione<input name="label" maxlength="60" placeholder="Lezione 1"></label>
-<label>Durata<select name="hours"><option value="8">Una lezione (8 ore)</option><option value="48">2 giorni</option><option value="96">4 giorni</option><option value="144">6 giorni (massimo)</option></select></label>
 <button class="primary">Crea sessione e mostra il QR</button>
 </form>
+<h2>Classifica</h2>
 <label class="teacher-select">Sessione (raggruppate per classe)<select id="sessions"></select></label>
 <div id="qr-panel" class="qr-panel" hidden>
 <h2>Inquadra per entrare in classe</h2>
@@ -62,13 +72,13 @@
 <div class="teacher-row"><button type="button" class="quiet" id="refresh">Aggiorna</button><button type="button" class="quiet" id="close-session">Chiudi sessione</button><button type="button" class="quiet" id="export">Esporta CSV</button></div>
 <div class="table-wrap"><table class="rank-table"><thead><tr><th>Posizione</th><th>Pseudonimo</th><th>Punti / 100</th></tr></thead><tbody id="rank"></tbody></table></div>
 <p class="note">Il punteggio: 12 punti per ogni capitolo riuscito (5 capitoli), fino a 20 per il livello raggiunto (città = 20) e fino a 20 per la fiducia finale. Se il villaggio crolla contano solo i capitoli. Ogni studente invia un solo risultato: la prima partita finita.</p>
-<p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione scade alla fine della durata scelta; la classifica si aggiorna ogni 5 secondi.</p>
+<p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione resta aperta finché non la chiudi; la classifica si aggiorna ogni 5 secondi.</p>
 </section>
 </section>
 <section id="cards" class="cards" hidden></section>
 </main>
 <script src="classifica.js?v=1"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="docente.js?v=1"></script>
+<script src="docente.js?v=2"></script>
 </body>
 </html>
