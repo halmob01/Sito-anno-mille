@@ -532,7 +532,6 @@ function classBox(page){
   el('p',t('class.same'),d,'note');joinForm(d,null);
   if(classMsg)d.open=true;
  }
- const a=el('a',t('class.teacher'),page,'note-link');a.href='docente.html';
 }
 function classScore(page){
  const p=K?.player();if(!p)return;
