@@ -38,6 +38,9 @@ inserite nella sintesi finale, senza appesantire le domande:
 - Il voto lo dà il docente sulle tre risposte aperte R1–R3. Il sistema non calcola né propone voti.
 - Le domande chiuse sono esercizi: aiuto al primo errore legato all'errore fatto, aiuto più preciso al secondo, poi la soluzione
   («Mostra la soluzione» dal primo errore). Al docente arrivano risposta, tentativi e soluzione vista, come informazione.
+- Ogni domanda chiusa già risolta ha «Cambia la risposta»: si riparte dalla risposta data, si controlla di nuovo
+  (i tentativi continuano a contare) oppure si annulla. Mentre si cambia, le domande successive restano visibili e la
+  tappa resta completata. Nel piè di pagina «Tappa precedente» riporta indietro; la catena ha anche «Togli l’ultima».
 - Il risultato della partita non entra nel voto. La correttezza dell'italiano non entra nel voto (proposta, da confermare).
 
 Griglia di riferimento (solo per il docente, nel pannello): concetti, catena di cause, esempi; 0–3 ciascuno.
