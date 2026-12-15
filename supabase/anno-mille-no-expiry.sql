@@ -1,4 +1,5 @@
 -- Anno Mille: sessioni di classe senza scadenza (come guerra-no-expiry.sql in Guerra totale).
+-- Applicato alla produzione il 15 dicembre 2026 con l'autorizzazione del docente (migrazione anno_mille_no_expiry): le 4 sessioni Anno Mille esistenti risultano attive fino al 2100.
 -- Da applicare dopo anno-mille-roster.sql. Il link personale di ogni studente contiene il codice della sessione: se la
 -- sessione scade, i link non funzionano più e il salvataggio in classe si perde. Con la sessione permanente ogni classe
 -- ha un QR unico e un link fisso per studente, validi anche da casa. Si chiude sempre a mano dall'area docente.
