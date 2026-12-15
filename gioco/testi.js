@@ -209,6 +209,7 @@ const it={
  'flow.tax':'Tassa sul mercato: +{n} monete.',
  'flow.trustUp':'La fiducia sale di {n}.','flow.trustDown':'La fiducia scende di {n}.',
  'mapnews.built':'Nuovo sulla mappa: {name}','mapnews.rank':'Il villaggio ora è: {name}!','mapnews.raid':'Fumo sul granaio: la razzia','mapnews.abandoned':'Case vuote: famiglie morte o fuggite','mapnews.houses':'Nuove case','mapnews.drought':'Campi secchi per la siccità','mapnews.charter':'Il castello conta meno: comanda il comune',
+ 'test.title':'Test finale: dal campo alla città','test.bodyClass':'Quattro tappe, circa 45 minuti: domande sulla tua partita e su come un villaggio diventa città. Le risposte arrivano al docente, che valuta quelle aperte. Puoi fermarti e riprendere quando vuoi.','test.bodySolo':'Quattro tappe, circa 45 minuti: domande sulla tua partita e su come un villaggio diventa città. Non sei in una classe: le risposte restano su questo dispositivo.','test.go':'Inizia il test finale',
  'final.kicker':'Partita finita',
  'ending.collapse.title':'Il villaggio si è svuotato','ending.collapse.body':'Fame e sfiducia hanno spinto le famiglie ad andarsene. Senza persone, i campi tornano bosco.',
  'ending.freecity.title':'Una città libera','ending.freecity.body':'Il villaggio è diventato una città che si governa da sola, con mura, mercato e un palazzo del comune. Il castello conta sempre meno.',

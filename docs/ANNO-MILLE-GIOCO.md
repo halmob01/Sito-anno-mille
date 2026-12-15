@@ -105,6 +105,10 @@ Fatto con la skill `verifiche-didattiche` (pattern CO-3: una domanda concettuale
 
 Con 30 turni vendere sempre porta alla fame nell'ultimo capitolo: serve tenere scorte, una scelta in più rispetto alla versione a 20 turni. I test di `gioco.test.cjs` usano la strategia prudente. La durata con le persone resta da misurare (stima: 45–60 minuti).
 
+## Test finale (15 dicembre 2026)
+
+Dopo la partita, dalla schermata finale: «Dal campo alla città», quattro tappe con domande chiuse formative e tre domande aperte valutate dal docente; nel pannello docente risposte, voto e commento, PDF per studente e CSV. Scheda, verifica storica e controllo qualità: [ANNO-MILLE-TEST-FINALE.md](ANNO-MILLE-TEST-FINALE.md).
+
 ## Non ancora fatto
 
 Prova con studenti al telefono (comprensione del primo turno, tempo, punti morti, voglia di rigiocare), prova docente, revisione storica dei testi, dizionario arabo, collegamento alla classe (QR, area docenti) e alla verifica finale.

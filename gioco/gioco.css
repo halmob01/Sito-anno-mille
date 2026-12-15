@@ -1,6 +1,7 @@
 /* Anno Mille — telefono prima di tutto. Mappa al centro; su schermo largo mappa a sinistra e turno a destra.
    Palette di Feudo II: inchiostro blu, petrolio per le azioni, carta calda della mappa. */
 :root{--ink:#172d3b;--teal:#146b78;--teal-dark:#0d4d5a;--teal-pale:#e5f3f2;--paper:#f8f2e4;--paper2:#efe5cf;--line:#dccfb4;--mute:#5d6a70;--good:#2f6b3a;--bad:#9c382d;--warn:#8a5a00;--display:'Alfa Slab One',Georgia,serif;--ui:'Public Sans',system-ui,sans-serif;color-scheme:light}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font-family:var(--ui);font-size:1rem;line-height:1.45}
@@ -250,3 +251,54 @@ button.small{padding:.3rem .65rem;font-size:.85rem}
 .review-feedback.is-right{background:#e3f1e4;border-color:var(--good)}.review-feedback.is-wrong{background:#f8e9e5;border-color:var(--bad)}
 .review-feedback p{margin:.3rem 0 0}
 .recap li{margin:.2rem 0}
+
+/* Test finale */
+.test-box{margin-top:1rem}
+.test-final{max-width:46rem;margin-inline:auto;display:flex;flex-direction:column;gap:.6rem}
+.test-stages{display:flex;flex-wrap:wrap;gap:.35rem}
+.test-stages button{font-size:.85rem;padding:.35rem .6rem}
+.test-stages .is-current{border-color:var(--teal);background:var(--teal-pale);font-weight:800}
+.test-stages .is-done::after{content:' ✓';color:var(--good)}
+.test-item{border-top:1px solid var(--line);padding-top:.7rem;display:flex;flex-direction:column;gap:.5rem}
+.test-item .question{font-weight:700;font-size:1.05rem;margin:0}
+.test-open textarea{width:100%;font:inherit;padding:.6rem;border:1.5px solid var(--line);border-radius:.5rem;min-height:9rem}
+.test-open{display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}
+.teacher-comment{border-left:4px solid var(--teal);background:var(--teal-pale);padding:.5rem .8rem;border-radius:.3rem}
+.teacher-comment p{margin:.2rem 0 0}
+.chain-seq{margin:0;padding-left:1.6rem;display:flex;flex-direction:column;gap:.3rem;min-height:2.5rem;border:1.5px dashed var(--line);border-radius:.5rem;padding:.5rem .5rem .5rem 2rem}
+.chain-empty{color:var(--mute);list-style:none;margin-left:-1.4rem}
+.chain-pool{display:flex;flex-wrap:wrap;gap:.4rem}
+.chain-card{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:.5rem;padding:.5rem .7rem;cursor:pointer;width:100%}
+.chain-pool .chain-card{width:auto;flex:1 1 15rem}
+.chain-card.is-placed{background:#fff;border-color:var(--teal)}
+.chain-card:disabled{cursor:default;color:inherit}
+.sort-cards{display:grid;gap:.4rem}
+.sort-card{display:flex;justify-content:space-between;gap:.6rem;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:.5rem;padding:.5rem .7rem;cursor:pointer}
+.sort-card.is-selected{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.sort-card:disabled{cursor:default;color:inherit}
+.sort-group{font-size:.8rem;font-weight:800;color:var(--teal);text-align:right;flex:0 0 40%}
+.sort-groups{display:flex;flex-wrap:wrap;gap:.4rem}
+.error-line{display:flex;flex-wrap:wrap;gap:.3rem;margin:0}
+.error-seg{border:1.5px solid var(--line);background:#fff;border-radius:.4rem;padding:.35rem .55rem;cursor:pointer}
+.error-seg.is-selected{border-color:var(--bad);background:#fbeceb}
+.error-seg:disabled{cursor:default;color:inherit}
+.test-foot{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.6rem}
+.test-foot p{flex-basis:100%;margin:0}
+@media print{
+ body.printing .cards.as-report{display:block!important}
+ .as-report .report-student{break-after:page;font-size:10.5pt}
+ .as-report .report-student:last-child{break-after:auto}
+ .as-report h2{font-size:15pt;margin:0 0 .2cm}.as-report h3{font-size:11.5pt;margin:.35cm 0 .1cm}
+ .as-report p{margin:.1cm 0}.as-report .report-answer{border:1px solid #999;padding:.2cm .3cm;white-space:pre-wrap}
+ .as-report table{border-collapse:collapse;width:100%;font-size:9pt}.as-report td,.as-report th{border:1px solid #bbb;padding:.08cm .15cm;text-align:left;vertical-align:top}
+}
+.test-panel{margin-top:1.5rem;border-top:2px solid var(--line);padding-top:1rem}
+.test-panel .student-answers{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .8rem;margin:.5rem 0}
+.test-panel .student-answers summary{font-weight:800;cursor:pointer}
+.open-answer{border-top:1px solid var(--line);padding:.5rem 0}
+.open-answer h4{margin:.2rem 0;font-size:.95rem}
+.answer-text{white-space:pre-wrap;background:var(--paper);padding:.5rem .7rem;border-radius:.4rem}
+.grade-form{display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-start}
+.grade-form input{width:6rem;font:inherit;padding:.4rem;border:1px solid var(--line);border-radius:.4rem}
+.grade-form textarea{flex:1 1 16rem;font:inherit;padding:.4rem;border:1px solid var(--line);border-radius:.4rem}
+.test-grid{margin:.6rem 0}
