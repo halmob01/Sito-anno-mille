@@ -116,9 +116,9 @@ function mount(page,ctx){
   const a=data.answers[item.id],finished=done(item);
   if(item.type==='diary'){
    el('h2',item.prompt,box);
-   const wrap=el('div',null,box,'table-wrap');const table=el('table',null,wrap);const head=el('tr',null,table);
-   for(const h of ['Capitolo','Anno','Abitanti','Grano','Monete','Rango'])el('th',h,head);
-   for(const r of rows){const tr=el('tr',null,table);el('th',r.name,tr);for(const v of [r.year,r.people,r.grain,r.coins])el('td',String(v),tr);el('td',r.rank?ctx.rankName(r.rank):'',tr);}
+   const wrap=el('div',null,box,'table-wrap test-diary');const table=el('table',null,wrap);const head=el('tr',null,table);
+   for(const h of ['Capitolo','Anno','Abitanti','Grano','Rango'])el('th',h,head);
+   for(const r of rows){const tr=el('tr',null,table);el('th',r.name,tr);for(const v of [r.year,r.people,r.grain])el('td',String(v),tr);el('td',r.rank?ctx.rankName(r.rank):'',tr);}
    if(ctx.state.collapsed)el('p','La tua partita si è fermata prima della fine: il test usa i capitoli che hai giocato.',box,'note');
    return;
   }

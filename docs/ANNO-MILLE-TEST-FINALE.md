@@ -45,7 +45,7 @@ Griglia di riferimento (solo per il docente, nel pannello): concetti, catena di 
 ## Tappe
 | ID | Codice | Che cosa chiede | Risposta |
 |---|---|---|---|
-| T1.0 | `IN-EPISODIO` | Diario della propria partita: abitanti, grano, monete, rango alla fine di ogni capitolo | — |
+| T1.0 | `IN-EPISODIO` | Diario della propria partita: abitanti, grano, rango alla fine di ogni capitolo | — |
 | T1.1 | `CO-SCEGLI` personale | In quale capitolo gli abitanti sono aumentati di più? (tre capitoli) | calcolata dalla partita; a parità il primo; non si fa con meno di tre capitoli o senza crescita |
 | R1 | aperta, valutata | Il momento più importante della partita: che cosa hai deciso, che cosa è cambiato, perché | griglia |
 | T2.1 | `PR-TESSERE` | Catena di sei tessere + due in più (la libertà dal signore prima della crescita; le città che creano i campi) | quattro ordini ammessi: popolazione ed eccedenza in qualunque ordine, commercio e mestieri in qualunque ordine |
