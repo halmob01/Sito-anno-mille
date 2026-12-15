@@ -21,7 +21,7 @@ function mount(page,ctx){
  const rows=F.diary(ctx.state.history,ctx.initial,ctx.rankOf);
  const built={'T1.1':F.growth(rows,key('T1.1'))};
  const skipped=built['T1.1']?[]:['T1.1'];
- const work={};// stato non definitivo della domanda in corso (tessere scelte, carte smistate, parte toccata)
+ const work={},notice={};// stato non definitivo della domanda in corso (tessere scelte, carte smistate, parte toccata)
  let status='';
 
  function persist(id,send=true){
@@ -154,13 +154,19 @@ function mount(page,ctx){
    const picked=finished?a.answer:(work[item.id]??[]);
    const seq=el('ol',null,box,'chain-seq');seq.setAttribute('aria-label','La tua catena');
    if(!picked.length)el('li','Tocca le tessere qui sotto, una alla volta.',seq,'chain-empty');
-   for(const id of picked){const c=item.cards.find(x=>x.id===id);const li=el('li',null,seq);button(c.text,()=>{work[item.id]=picked.filter(x=>x!==id);draw();},li,'chain-card is-placed',finished);}
+   for(const id of picked){const c=item.cards.find(x=>x.id===id);const li=el('li',null,seq);button(c.text,()=>{work[item.id]=picked.filter(x=>x!==id);delete notice[item.id];draw();},li,'chain-card is-placed',finished);}
+   const need=item.answers[0].length;
    if(!finished){
+    el('p','Tessere nella catena: '+picked.length+' di '+need+'. Tocca una tessera della catena per toglierla.',box,'note chain-count');
     const pool=el('div',null,box,'chain-pool');pool.setAttribute('role','group');pool.setAttribute('aria-label','Tessere');
-    for(const id of F.arrange(item,key(item.id))){if(picked.includes(id))continue;const c=item.cards.find(x=>x.id===id);button(c.text,()=>{work[item.id]=[...picked,id];draw();},pool,'chain-card');}
+    for(const id of F.arrange(item,key(item.id))){if(picked.includes(id))continue;const c=item.cards.find(x=>x.id===id);button(c.text,()=>{work[item.id]=[...picked,id];delete notice[item.id];draw();},pool,'chain-card');}
     const row=el('div',null,box,'teacher-row');
-    button('Controlla',()=>{const r=[...picked];work[item.id]=r;attempt(item,r);},row,'primary',picked.length!==item.answers[0].length);
-    if(picked.length)button('Ricomincia',()=>{work[item.id]=[];draw();},row,'quiet');
+    // Controlla è sempre attivo: se il numero di tessere non torna lo dice, senza contare un tentativo.
+    button('Controlla',()=>{
+     if(picked.length!==need){notice[item.id]=picked.length<need?'Servono '+need+' tessere: ne hai messe '+picked.length+'.':'Hai messo '+picked.length+' tessere, ma ne servono '+need+': due non c’entrano. Toccale nella catena per toglierle.';draw();return;}
+     delete notice[item.id];const r=[...picked];work[item.id]=r;attempt(item,r);},row,'primary');
+    if(picked.length)button('Ricomincia',()=>{work[item.id]=[];delete notice[item.id];draw();},row,'quiet');
+    if(notice[item.id]){const n=el('p',notice[item.id],box,'class-status');n.setAttribute('role','status');}
     wrongHint(box,item,a);
    }else feedbackBox(box,item,a);
    return;
@@ -177,9 +183,13 @@ function mount(page,ctx){
    }
    if(!finished){
     const groups=el('div',null,box,'sort-groups');groups.setAttribute('role','group');groups.setAttribute('aria-label','Gruppi');
-    for(const g of item.groups)button(w.sel?'Metti in: '+g.text:g.text,()=>{if(!w.sel)return;w.cards[w.sel]=g.id;w.sel=null;work[item.id]=w;draw();},groups,'quiet',!w.sel);
+    for(const g of item.groups)button(w.sel?'Metti in: '+g.text:g.text,()=>{if(!w.sel)return;w.cards[w.sel]=g.id;w.sel=null;work[item.id]=w;delete notice[item.id];draw();},groups,'quiet',!w.sel);
     const row=el('div',null,box,'teacher-row');
-    button('Controlla',()=>{const r={...w.cards};work[item.id]={cards:{...w.cards},sel:null};attempt(item,r);},row,'primary',Object.keys(w.cards).length!==item.cards.length);
+    button('Controlla',()=>{
+     const missing=item.cards.length-Object.keys(w.cards).length;
+     if(missing>0){notice[item.id]=missing===1?'Manca una frase: toccala e scegli il gruppo.':'Mancano '+missing+' frasi: toccale e scegli il gruppo.';draw();return;}
+     delete notice[item.id];const r={...w.cards};work[item.id]={cards:{...w.cards},sel:null};attempt(item,r);},row,'primary');
+    if(notice[item.id]){const n=el('p',notice[item.id],box,'class-status');n.setAttribute('role','status');}
     if(a&&!a.correct){const n=item.cards.filter(c=>a.answer?.[c.id]!==c.group).length;if(n)el('p',n===1?'Una frase è nel gruppo sbagliato.':n+' frasi sono nel gruppo sbagliato.',box,'note');}
     wrongHint(box,item,a);
    }else feedbackBox(box,item,a);

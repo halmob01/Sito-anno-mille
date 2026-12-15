@@ -102,6 +102,14 @@ try:
         a.get_by_role("button",name="Vai alla tappa 2: Dal campo alla città").click()
         # Tappa 2: catena (prima con una tessera in più), previsione con soluzione vista, errore nella frase
         T=item(a,"T2.1")
+        # Controlla sempre attivo: con tutte le 8 tessere spiega che due non servono, senza contare un tentativo
+        for c in T.locator(".chain-pool .chain-card").all_inner_texts():T.locator(".chain-pool .chain-card",has_text=c[:25]).first.click()
+        expect(T.locator(".chain-seq li")).to_have_count(8)
+        T.get_by_role("button",name="Controlla").click()
+        expect(T).to_contain_text("Hai messo 8 tessere, ma ne servono 6")
+        T.get_by_role("button",name="Ricomincia").click()
+        T.get_by_role("button",name="Controlla").click()
+        expect(T).to_contain_text("Servono 6 tessere: ne hai messe 0")
         for text in ["I campi producono più grano di prima","Più famiglie hanno da mangiare","Avanza grano oltre","Il grano in più si vende","Il signore toglie il tributo","Il villaggio si riempie"]:
             T.locator(".chain-pool .chain-card",has_text=text).click()
         T.get_by_role("button",name="Controlla").click()
@@ -128,6 +136,8 @@ try:
         expect(item(a,"T3.1")).to_contain_text("autosussistenza")
         expect(item(a,"T3.3")).to_have_count(0)  # le parole compaiono solo dopo lo smistamento
         P="Economia di autosussistenza (prima del Mille)";D="Economia che cresce (dopo il Mille)"
+        item(a,"T3.2").get_by_role("button",name="Controlla").click()
+        expect(item(a,"T3.2")).to_contain_text("Mancano 7 frasi")
         sort(a,"T3.2",[("Quasi tutto si produce",P),("Le fiere",D),("poche monete",P),("Fabbri",D),("uomini e donne",P),("Le città crescono",P),("metà dei campi",P)])
         expect(item(a,"T3.2")).to_contain_text("Una frase è nel gruppo sbagliato.")
         if os.environ.get("SHOTS"):a.screenshot(path=os.environ["SHOTS"]+"/t3-sort.png",full_page=True)
