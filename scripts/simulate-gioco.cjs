@@ -19,6 +19,8 @@ const strategies={
  idle:(s)=>{const l=legal(s);return l.find(([p])=>p.includes('share'))??l[0];},
  seller:(s)=>{const l=legal(s);return l.find(([p])=>p.includes('sell')&&p.some(x=>x.startsWith('build')))??l.find(([p])=>p.includes('sell'))??l[0];},
  builder:(s)=>{const l=legal(s);let best=null,bv=-1e9;for(const [p,d] of l){const b=p.find(x=>x.startsWith('build'));const v=(b?E.catalogue[b.slice(6)].points+5:0)+(p.includes('sell')?2:0);if(v>bv){bv=v;best=[p,d];}}return best;},
+ // attento: prima nessuno senza cibo, poi un cantiere, poi vendere (stessa strategia di riferimento dei test)
+ careful:(s)=>{let best=null,bv=-1e9;for(const [p,d] of legal(s)){const r=C.preview(s,p,d).result;const v=-r.gap*100+(p.some(x=>x.startsWith('build'))?10:0)+(p.includes('sell')?2:0)+E.points(r.state)*.01;if(v>bv){bv=v;best=[p,d];}}return best;},
  greedy:(s)=>{let best=null,bv=-1e9;for(const [p,d] of legal(s)){const r=C.preview(s,p,d).result;const v=score(r.state,r.gap);if(v>bv){bv=v;best=[p,d];}}return best;}
 };
 

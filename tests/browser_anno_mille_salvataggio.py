@@ -53,7 +53,7 @@ try:
         b=device(browser);login(b)
         expect(b.locator("#cloud")).to_contain_text("riprendi dal turno 1")
         b.get_by_role("button",name="Continua la partita").click()
-        expect(b.locator(".kicker").first).to_contain_text("Turno 2 di 20")
+        expect(b.locator(".mission-time strong")).to_have_text("Turno 2 di 6 del capitolo")
         # PIN diverso = altra persona, nessuna partita
         c=device(browser);login(c,"Lupo","9999")
         expect(c.get_by_role("button",name="Inizia a giocare")).to_be_visible()
