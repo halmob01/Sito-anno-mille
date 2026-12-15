@@ -14,7 +14,7 @@ server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,dire
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
 import hashlib, uuid
-calls=[];created={};classes=[];links=[];standing_on=[True];roster=[];codes=[];created_code=[]
+calls=[];sessions=[];classes=[];links=[];standing_on=[True];roster=[];codes=[];created_code=[]
 def pid(code,alias,secret):
     b=bytearray(hashlib.sha256("|".join(["anno-mille",code,alias.strip().lower(),secret.lower()]).encode()).digest()[:16]);b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80
     h=bytes(b).hex();return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
@@ -48,11 +48,13 @@ def supabase(route):
         if req.method=="POST":links.append(body);return route.fulfill(status=204)
         return reply(links)
     if path.startswith("/rest/v1/classroom_sessions") and req.method=="POST":
-        assert body["game_key"]=="anno-mille" and body["max_score"]==100 and body["join_code_hash"].startswith("\\x") and "expires_at" in body
-        created.update(body);return reply([{"id":"s1"}],201)
+        # nessuna durata dal sito: il database porta la sessione al 2100 (supabase/anno-mille-no-expiry.sql)
+        assert body["game_key"]=="anno-mille" and body["max_score"]==100 and body["join_code_hash"].startswith("\\x") and "expires_at" not in body
+        row={"id":"s%d"%(len(sessions)+1),"label":body["label"],"created_at":"2026-01-01T00:%02d:00Z"%len(sessions),"expires_at":"2100-01-01T00:00:00+00:00","closed_at":None}
+        sessions.insert(0,row);return reply([row],201)
     if path.startswith("/rest/v1/classroom_sessions"):
         assert "game_key=eq.anno-mille" in path
-        return reply([{"id":"s1","label":created.get("label","x"),"created_at":"2026-01-01T00:00:00Z","expires_at":"2999-01-01T00:00:00Z","closed_at":None}] if created else [])
+        return reply(sessions)
     if path.startswith("/rest/v1/classroom_results"):return reply(([{"player_id":pid(created_code[0],roster[0]["alias"],roster[0]["ticket"]),"pseudonym":roster[0]["alias"],"score":55,"received_at":"x"}] if roster and created_code else [])+[{"pseudonym":"Lupo","score":71,"received_at":"x"},{"pseudonym":"Volpe","score":64,"received_at":"x"}])
     if path.startswith("/rest/v1/rpc/classroom_check"):
         assert body["p_game"]=="anno-mille";return reply(True)
@@ -72,7 +74,7 @@ FINISH="""seed=>{const C=AnnoMilleCampagna;let s=C.start(seed);const commands=[]
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,executable_path=os.environ.get("PW_CHROME") or None)
-        ctx=browser.new_context(viewport={"width":1100,"height":900})
+        ctx=browser.new_context(viewport={"width":1100,"height":900},permissions=["clipboard-read","clipboard-write"])
         ctx.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
         errors=[]
         # Docente: accesso, sessione, QR, classifica
@@ -81,24 +83,26 @@ try:
         t.get_by_label("Email").fill("prof@example.org");t.get_by_label("Password").fill("segreta1")
         t.get_by_role("button",name="Accedi").click()
         expect(t.locator("#teacher-area")).to_be_visible()
-        # Classi: aggiungi, niente doppioni, scegli la classe per la sessione
+        # Classi: ogni classe nasce con il suo QR permanente (sessione senza scadenza collegata alla classe)
         t.get_by_label("Nuova classe").fill("2B");t.get_by_role("button",name="Aggiungi la classe").click()
-        expect(t.locator("#class-list li")).to_contain_text("2B — 0 sessioni")
+        expect(t.locator("#teacher-status")).to_contain_text("Classe 2B aggiunta, con il suo QR")
+        expect(t.locator("#class-list li")).to_contain_text("2B — 1 sessione")
+        expect(t.locator("#class-access #class-qr svg")).to_be_visible()
+        assert links==[{"session_id":"s1","class_id":"c1"}], links
+        assert len(codes)==1 and codes[0]["session_id"]=="s1", codes
+        created_code.append(codes[0]["code"])
+        link=url+"index.html#classe="+codes[0]["code"]
+        expect(t.locator("#class-code")).to_have_text("Codice: "+"-".join(re.findall(".{4}",codes[0]["code"])))
         t.get_by_label("Nuova classe").fill("2B");t.get_by_role("button",name="Aggiungi la classe").click()
         expect(t.locator("#teacher-status")).to_have_text("Esiste già una classe con questo nome.")
         t.get_by_label("Nuova classe").fill("3C");t.get_by_role("button",name="Aggiungi la classe").click()
         expect(t.locator("#class-list li")).to_have_count(2)
-        t.locator("#class-select").select_option(label="2B")
-        t.get_by_label("Nome della sessione").fill("Anno Mille")
-        t.get_by_label("Durata").select_option("96")
-        t.get_by_role("button",name="Crea sessione e mostra il QR").click()
-        expect(t.locator("#session-qr svg")).to_be_visible()
-        link=t.locator("#session-link").get_attribute("href")
-        assert links and links[0]["class_id"]=="c1", links
-        assert len(codes)==1 and codes[0]["session_id"]=="s1" and codes[0]["code"]==link.split("classe=")[1], codes
-        created_code.append(codes[0]["code"])
+        expect(t.locator("#roster-class option:checked")).to_have_text("3C")
+        expect(t.locator("#class-list li").nth(1)).to_contain_text("3C — 1 sessione")
+        assert len(codes)==2 and links[1]=={"session_id":"s2","class_id":"c2"}, links
         # Studenti della classe: aggiunta (doppioni e troppo lunghi respinti), QR personale, stato, rimozione
         t.locator("#roster-class").select_option(label="2B")
+        expect(t.locator("#class-code")).to_contain_text(codes[0]["code"][:4])
         t.locator("#student-add textarea").fill("Orso, Gufo\nOrso\nuno-pseudonimo-molto-troppo-lungo")
         t.get_by_role("button",name="Aggiungi alla classe").click()
         expect(t.locator("#teacher-status")).to_contain_text("Troppo lunghi")
@@ -109,9 +113,15 @@ try:
         t.get_by_role("button",name="Aggiungi alla classe").click()
         expect(t.locator("#teacher-status")).to_have_text("Sono già tutti nella classe.")
         expect(t.locator("#roster li").first).to_contain_text("Gufo")
+        t.locator("#refresh").click()
         expect(t.locator("#roster li").first).to_contain_text("non ancora")
         t.locator("#roster li").first.get_by_role("button",name="QR").click()
         expect(t.locator("#roster li").first.locator(".roster-qr svg")).to_be_visible()
+        # tutti i link insieme, una riga per studente
+        t.get_by_role("button",name="Copia tutti i link").click()
+        expect(t.locator("#teacher-status")).to_contain_text("2 link copiati")
+        copied=t.evaluate("()=>navigator.clipboard.readText()").split("\n")
+        assert len(copied)==3 and copied[1].startswith("Gufo: "+link+"&codice=Gufo&chiave=") and copied[2].startswith("Orso: "), copied
         # stampa della scheda singola: una sola scheda, con QR e link
         t.evaluate("()=>{window.print=()=>{window.__printed=document.querySelectorAll('#cards .card').length;}}")
         t.locator("#roster li").first.get_by_role("button",name="Stampa").click()
@@ -125,18 +135,24 @@ try:
         expect(t.locator("#cards li").first).to_contain_text("Gufo")
         assert t.locator("#cards li .card-link").first.text_content().count("chiave=")==1
         # lo studente Gufo ha finito: il suo stato lo mostra, calcolato con la stessa identità del gioco
+        t.locator("#sessions").select_option("s1")
         t.locator("#refresh").click()
         expect(t.locator("#roster li").first).to_contain_text("ha finito: 55 punti")
-        # il link personale entra con un tocco, senza PIN
-        key=t.evaluate("()=>document.querySelector('.roster-status.done').closest('li').querySelector('button').textContent")
-        alias=roster[0]["alias"];ticket=roster[0]["ticket"]
-        kc=browser.new_context(viewport={"width":390,"height":844});kc.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
+        # il link personale entra con un tocco, senza PIN; sul computer condiviso il link di un compagno lo sostituisce
+        gufo=next(r for r in roster if r["alias"]=="Gufo");orso=next(r for r in roster if r["alias"]=="Orso")
+        kc=browser.new_context(viewport={"width":1024,"height":768});kc.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)
         k=kc.new_page();k.on("pageerror",lambda e:errors.append(str(e)))
-        k.goto(link+"&codice="+alias+"&chiave="+ticket)
-        expect(k.locator(".class-box")).to_contain_text("Entri come "+alias)
+        k.goto(link+"&codice=Gufo&chiave="+gufo["ticket"])
+        expect(k.locator(".class-box")).to_contain_text("Entri come Gufo")
         k.get_by_role("button",name="Entra in classe").click()
-        expect(k.locator(".class-box")).to_contain_text("In classe come "+alias)
-        assert k.evaluate("()=>JSON.parse(localStorage.getItem('anno-mille:classe:v1')).player")==pid(codes[0]["code"],alias,ticket)
+        expect(k.locator(".class-box")).to_contain_text("In classe come Gufo")
+        assert k.evaluate("()=>JSON.parse(localStorage.getItem('anno-mille:classe:v1')).player")==pid(codes[0]["code"],"Gufo",gufo["ticket"])
+        k.goto("about:blank");k.goto(link+"&codice=Orso&chiave="+orso["ticket"])
+        expect(k.locator(".class-box.is-join")).to_contain_text("Entri come Orso")
+        expect(k.locator(".class-box.is-join")).to_contain_text("era entrato Gufo")
+        k.get_by_role("button",name="Entra in classe").click()
+        expect(k.locator(".class-box")).to_contain_text("In classe come Orso")
+        assert k.evaluate("()=>JSON.parse(localStorage.getItem('anno-mille:classe:v1')).player")==pid(codes[0]["code"],"Orso",orso["ticket"])
         kc.close()
         # rimozione con doppio tocco
         t.locator("#roster li").nth(1).get_by_role("button",name="Rimuovi").click()
@@ -144,25 +160,33 @@ try:
         expect(t.locator("#roster li")).to_have_count(1)
         t.locator("#student-add textarea").fill("Orso");t.get_by_role("button",name="Aggiungi alla classe").click()
         expect(t.locator("#roster li")).to_have_count(2)
-        expect(t.locator("#sessions optgroup")).to_have_attribute("label","2B")
-        expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione")
-        t.get_by_role("button",name="Archivia").first.click()
-        expect(t.locator("#class-list li")).to_have_count(1)
-        t.get_by_label("Mostra anche le classi archiviate").check()
-        expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione (archiviata)")
+        expect(t.locator("#sessions optgroup").first).to_have_attribute("label","2B")
         assert re.search(r"/index\.html#classe=[A-F0-9]{16}$",link),link
         expect(t.locator("#rank tr")).to_have_count(3)
         expect(t.locator("#rank tr").nth(1)).to_contain_text("Lupo")
         t.screenshot(path=str(out/"anno-mille-docente.png"),full_page=True)
-        # classe senza sessione: il QR di uno studente crea la sessione da solo, poi il pulsante funziona
-        n=len(codes);t.locator("#roster-class").select_option(label="3C")
-        t.locator("#student-add textarea").fill("Aquila");t.get_by_role("button",name="Aggiungi alla classe").click()
-        expect(t.locator("#roster li")).to_have_count(1)
-        t.locator("#roster li").first.get_by_role("button",name="QR").click()
-        expect(t.locator("#teacher-status")).to_have_text("Sessione creata. Ora puoi usare Link, QR e schede.")
-        assert len(codes)==n+1
-        t.locator("#roster li").first.get_by_role("button",name="QR").click()
-        expect(t.locator("#roster li").first.locator(".roster-qr svg")).to_be_visible()
+        # classe creata prima di questa versione, senza sessione: un pulsante attiva QR e link, e anche Link li crea da solo
+        classes.append({"id":"c9","name":"4D","archived_at":None});roster.append({"id":"st99","class_id":"c9","alias":"Aquila","ticket":str(uuid.uuid4())})
+        t.locator("#refresh").click();t.locator("#roster-class").select_option(label="4D")
+        expect(t.locator("#class-activate-box")).to_be_visible();expect(t.locator("#class-access")).to_be_hidden()
+        n=len(codes)
+        t.locator("#roster li").first.get_by_role("button",name="Link").click()
+        expect(t.locator("#teacher-status")).to_have_text("Link di Aquila copiato.")
+        assert len(codes)==n+1 and links[-1]["class_id"]=="c9"
+        expect(t.locator("#class-access #class-qr svg")).to_be_visible()
+        assert t.evaluate("()=>navigator.clipboard.readText()")==url+"index.html#classe="+codes[-1]["code"]+"&codice=Aquila&chiave="+roster[-1]["ticket"]
+        # archivio
+        t.locator("#roster-class").select_option(label="2B")
+        t.get_by_role("button",name="Archivia").first.click()
+        expect(t.locator("#class-list li")).to_have_count(2)
+        t.get_by_label("Mostra anche le classi archiviate").check()
+        expect(t.locator("#class-list li").first).to_contain_text("2B — 1 sessione (archiviata)")
+        # nuova sessione facoltativa dal modulo: QR della sessione
+        t.locator("#class-select").select_option(label="3C")
+        t.get_by_label("Nome della sessione").fill("Lezione 2")
+        t.get_by_role("button",name="Crea sessione e mostra il QR").click()
+        expect(t.locator("#session-qr svg")).to_be_visible()
+        assert sessions[0]["label"]=="3C — Lezione 2"
         code=link.split("classe=")[1]
         # Studente dal QR (telefono): il codice arriva già compilato, solo lo pseudonimo
         phone=browser.new_context(viewport={"width":390,"height":844},has_touch=True);phone.route(re.compile(r"https://[a-z]+\.supabase\.co/.*"),supabase)

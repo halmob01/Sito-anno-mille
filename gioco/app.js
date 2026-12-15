@@ -427,12 +427,14 @@ function joinForm(parent,code){
 }
 function classBox(page){
  if(!K?.available)return;
- const p=K.player(),code=K.pending();
- if(code&&(!p||p.code!==code)){
+ const p=K.player(),code=K.pending(),who=K.pendingKey();
+ // Computer condiviso: il link personale di un altro studente della stessa classe sostituisce chi era entrato prima.
+ const other=code&&p&&p.code===code&&who&&who.alias.toLowerCase()!==p.alias.toLowerCase();
+ if(code&&(!p||p.code!==code||other)){
   const box=el('section',null,page,'class-box is-join');
   el('h2',t('class.joinTitle'),box);el('span',t('class.inCode',{code:K.format(code)}),box,'note');
   el('p',t('class.same'),box,'note');
-  const who=K.pendingKey();
+  if(other)el('p',t('class.switch',{alias:p.alias}),box,'note');
   if(who)keyForm(box,code,who);else joinForm(box,code);
   page.prepend(box);
  }else if(p){
