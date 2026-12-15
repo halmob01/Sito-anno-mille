@@ -169,6 +169,7 @@ function render(){
  if(warning)el('p',t('saveWarning'),root,'warning');
  if(screen==='report'&&last){report();return;}
  if(screen==='review'&&last?.entry?.chapter){review();return;}
+ if(screen==='test'&&!C.current(s)&&window.AnnoMilleTestUI){testScreen();return;}
  if(screen!=='game'){narrative();return;}
  const turn=C.current(s);
  if(!turn){finalScreen();return;}
@@ -442,7 +443,21 @@ function finalScreen(){
  el('p',t('final.note'),page,'note');
  el('p',t('final.question'),page,'question');
  classScore(page);
- button(t('restart'),reset,page,'primary');
+ testBox(page);
+ button(t('restart'),reset,page,'quiet');
+}
+
+// Test finale «Dal campo alla città»: dopo la partita, in quattro tappe (test-finale.js, test-finale-ui.js).
+function testBox(page){
+ if(!window.AnnoMilleTestUI)return;
+ const box=el('section',null,page,'class-box test-box');
+ el('h2',t('test.title'),box);
+ el('p',t(K?.player()?'test.bodyClass':'test.bodySolo'),box,'note');
+ button(t('test.go'),()=>go('test'),box,'primary');
+}
+function testScreen(){
+ const page=el('section',null,root,'test-final');
+ window.AnnoMilleTestUI.mount(page,{state:s,initial:E.initial(),rankOf:e=>E.rank(e).id,rankName:id=>t('rank.'+id),K,back:()=>go('game')});
 }
 
 // Classe: ingresso con codice (dal QR) e pseudonimo, poi un solo punteggio a fine partita.

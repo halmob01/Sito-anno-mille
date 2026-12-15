@@ -6,7 +6,7 @@ const C=FeudoClassroom.make({game:'anno-mille',max:100,storage:'anno-mille:class
 let token=null,rows=[],timer=null,closeArmed=false,classes=[],linkOf=new Map(),students=[],expected=new Map(),removeArmed=null,sessionList=[],creating=null;
 const links=new Map(),select=$('sessions'),board=$('rank');
 const status=t=>{$('teacher-status').textContent=t;};
-function stop(){students=[];expected=new Map();$('roster').replaceChildren();$('roster-class').replaceChildren();$('cards').hidden=true;classes=[];linkOf=new Map();$('class-list').replaceChildren();$('class-select').replaceChildren();links.clear();$('qr-panel').hidden=true;$('qr-missing').hidden=true;$('class-access').hidden=true;$('class-activate-box').hidden=true;$('class-qr').replaceChildren();sessionList=[];$('session-qr').replaceChildren();token=null;clearInterval(timer);timer=null;$('teacher-area').hidden=true;$('teacher-login').hidden=false;board.replaceChildren();select.replaceChildren();rows=[];}
+function stop(){if(typeof resetTest==='function')resetTest();students=[];expected=new Map();$('roster').replaceChildren();$('roster-class').replaceChildren();$('cards').hidden=true;classes=[];linkOf=new Map();$('class-list').replaceChildren();$('class-select').replaceChildren();links.clear();$('qr-panel').hidden=true;$('qr-missing').hidden=true;$('class-access').hidden=true;$('class-activate-box').hidden=true;$('class-qr').replaceChildren();sessionList=[];$('session-qr').replaceChildren();token=null;clearInterval(timer);timer=null;$('teacher-area').hidden=true;$('teacher-login').hidden=false;board.replaceChildren();select.replaceChildren();rows=[];}
 const gameLink=(code,student)=>{const u=new URL('index.html',location.href);const p=new URLSearchParams({classe:code});if(student){p.set('codice',student.alias);p.set('chiave',student.ticket);}u.hash=p.toString();return u.href;};
 function showQR(){
  const l=links.get(select.value);
@@ -260,7 +260,7 @@ $('session-create').onsubmit=async e=>{
 $('qr-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('qr-panel').requestFullscreen();}catch(_){status('Ingrandimento non disponibile.');}};
 $('copy-link').onclick=async()=>{try{await navigator.clipboard.writeText($('session-link').href);status('Link copiato.');}catch(_){status('Copia il link manualmente.');}};
 $('logout').onclick=async()=>{const t=token;stop();try{if(t)await C.logout(t);}catch(_){}status('Disconnesso.');};
-select.onchange=()=>{const cid=linkOf.get(select.value);if(cid&&[...$('roster-class').options].some(o=>o.value===cid))$('roster-class').value=cid;showQR();renderRoster();refresh();};
+select.onchange=()=>{resetTest();const cid=linkOf.get(select.value);if(cid&&[...$('roster-class').options].some(o=>o.value===cid))$('roster-class').value=cid;showQR();renderRoster();refresh();};
 $('refresh').onclick=()=>sessions().catch(e=>status(e.message));
 // Chiusura con doppio tocco: nessun dialogo del browser.
 $('close-session').onclick=async()=>{
@@ -276,5 +276,112 @@ $('export').onclick=()=>{
  const csv=['Pseudonimo;Punti su 100',...rows.map(r=>cell(r.pseudonym)+';'+r.score)].join('\n');
  const u=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=u;a.download='classifica-anno-mille.csv';a.click();URL.revokeObjectURL(u);
+};
+// Test finale «Dal campo alla città»: risposte della sessione scelta, voto e commento sulle aperte, CSV e PDF.
+// Il voto lo scrive il docente: nessun calcolo automatico (docs/ANNO-MILLE-TEST-FINALE.md).
+const TF=window.AnnoMilleTestFinale;let testRows=null,testSession=null,clearArmed=false;
+const testApi=(op,data)=>C.request('/rest/v1/rpc/anno_mille_test_teacher',{method:'POST',token,body:{p_op:op,p_data:data}});
+const testStatus=t=>{$('test-status').textContent=t;};
+const tfItems=TF?TF.items().filter(i=>TF.isClosed(i)||TF.isOpen(i)):[];
+function outcome(item,a){
+ if(!a)return '';
+ if(TF.isOpen(item))return '';
+ if(a.solutionSeen)return 'soluzione vista';
+ if(a.correct)return a.attempts<=1?'giusta al 1° tentativo':'giusta al '+a.attempts+'° tentativo';
+ return 'non ancora risolta';
+}
+function stageCount(r,st){const list=st.items.filter(i=>TF.isClosed(i)||TF.isOpen(i));const n=list.filter(i=>{const a=r.answers[i.id];return a&&(TF.isOpen(i)||a.correct||a.solutionSeen);}).length;return n+'/'+list.length;}
+const firstTry=r=>tfItems.filter(i=>TF.isClosed(i)&&r.answers[i.id]?.correct&&!r.answers[i.id].solutionSeen&&r.answers[i.id].attempts<=1).length;
+const closedTotal=r=>tfItems.filter(i=>TF.isClosed(i)&&r.answers[i.id]).length;
+const seen=r=>Object.values(r.answers).filter(a=>a.solutionSeen).length;
+const openWritten=r=>TF.OPEN.filter(id=>String(r.answers[id]?.answer??'').trim()).length;
+const graded=r=>TF.OPEN.filter(id=>r.grades[id]?.grade).length;
+const sessionLabel=()=>select.selectedOptions[0]?.textContent??'';
+function mk(tag,text,parent,cls){const e=document.createElement(tag);if(text!==null&&text!==undefined)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e;}
+function resetTest(){testRows=null;testSession=null;$('test-summary').hidden=true;$('test-grid').hidden=true;$('test-rows').replaceChildren();$('test-students').replaceChildren();for(const id of ['test-pdf','test-csv-students','test-csv-answers','test-clear'])$(id).disabled=true;testStatus('');}
+function drawTest(){
+ const tb=$('test-rows');tb.replaceChildren();$('test-students').replaceChildren();
+ const has=testRows.length>0;$('test-summary').hidden=!has;$('test-grid').hidden=!has;
+ for(const id of ['test-pdf','test-csv-students','test-csv-answers','test-clear'])$(id).disabled=!has;
+ for(const r of testRows){
+  const tr=mk('tr',null,tb);mk('th',r.alias,tr);
+  mk('td',TF.stages.map(st=>stageCount(r,st)).join(' · '),tr);
+  mk('td',firstTry(r)+' su '+closedTotal(r),tr);mk('td',String(seen(r)),tr);mk('td',openWritten(r)+'/3',tr);mk('td',graded(r)+'/3',tr);
+ }
+ for(const r of testRows){
+  const d=mk('details',null,$('test-students'),'student-answers');mk('summary',r.alias+' · risposte',d);
+  const ul=mk('ul',null,d,'lines');
+  for(const i of tfItems.filter(TF.isClosed)){const a=r.answers[i.id];mk('li',i.id+' · '+i.short+': '+(a?outcome(i,a)+' — '+TF.describe(i,a.answer):'non risposta'),ul);}
+  for(const id of TF.OPEN){
+   const item=TF.find(id),sec=mk('section',null,d,'open-answer');
+   mk('h4',id+' · '+item.short,sec);mk('p',item.prompt,sec,'note');
+   const text=String(r.answers[id]?.answer??'').trim();
+   mk('p',text||'(nessuna risposta)',sec,text?'answer-text':'note');
+   const f=mk('div',null,sec,'grade-form');
+   const g=mk('input',null,f);g.value=r.grades[id]?.grade??'';g.maxLength=12;g.placeholder='Voto';g.setAttribute('aria-label','Voto '+id+' '+r.alias);
+   const c=mk('textarea',null,f);c.value=r.grades[id]?.comment??'';c.maxLength=1500;c.rows=2;c.placeholder='Commento (lo studente lo vede)';c.setAttribute('aria-label','Commento '+id+' '+r.alias);
+   const b=mk('button','Salva',f,'quiet');b.type='button';
+   b.onclick=async()=>{b.disabled=true;try{const res=await testApi('grade',{id:testSession,player:r.player,item:id,grade:g.value,comment:c.value});if(!res?.ok)throw Error(res?.error||'rifiutato');r.grades[id]={grade:g.value.trim(),comment:c.value.trim()};testStatus('Salvato '+id+' di '+r.alias+'.');drawSummaryOnly();}catch(e){testStatus('Non salvato: '+e.message);}finally{b.disabled=false;}};
+  }
+ }
+}
+function drawSummaryOnly(){const open=[...$('test-students').querySelectorAll('details')].map(d=>d.open);drawTest();[...$('test-students').querySelectorAll('details')].forEach((d,i)=>{d.open=Boolean(open[i]);});}
+$('test-load').onclick=async()=>{
+ if(!token||!select.value){testStatus('Scegli prima una sessione.');return;}
+ if(!TF){testStatus('Contenuti del test non caricati.');return;}
+ testStatus('Carico…');
+ try{
+  const id=select.value,r=await testApi('answers',{id});
+  if(!r?.ok)throw Error(r?.error==='unauthorized'?'sessione non tua o non trovata':'risposta non valida');
+  testSession=id;testRows=r.rows;drawTest();
+  testStatus(testRows.length?testRows.length+(testRows.length===1?' studente ha':' studenti hanno')+' risposto al test.':'Ancora nessuna risposta al test in questa sessione.');
+ }catch(e){testStatus(/\(404\)/.test(e.message)?'Il test finale non è ancora attivo nel database (migrazione anno-mille-test-finale.sql).':'Risposte non caricate: '+e.message);}
+};
+if(TF){const gl=$('test-grid-list');for(const [k,v] of TF.GRID)mk('li',k+': '+v,gl);}
+const cell=x=>'"'+String(x??'').replace(/^[\s]*[=+@\-]/,"'$&").replace(/"/g,'""')+'"';
+function downloadCsv(name,lines){const u=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const fileTag=()=>sessionLabel().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'sessione';
+$('test-csv-students').onclick=()=>{
+ if(!testRows?.length)return;
+ const head=['Studente',...TF.stages.map(st=>'Tappa '+st.id),'Chiuse giuste al 1° tentativo','Chiuse risposte','Soluzioni viste',...TF.OPEN.flatMap(id=>[id+' risposta',id+' voto',id+' commento'])];
+ downloadCsv('test-finale-studenti-'+fileTag()+'.csv',[head.map(cell).join(';'),...testRows.map(r=>[r.alias,...TF.stages.map(st=>stageCount(r,st)),firstTry(r),closedTotal(r),seen(r),...TF.OPEN.flatMap(id=>[r.answers[id]?.answer??'',r.grades[id]?.grade??'',r.grades[id]?.comment??''])].map(cell).join(';'))]);
+};
+$('test-csv-answers').onclick=()=>{
+ if(!testRows?.length)return;
+ const head=['Studente','Tappa','Domanda','Tipo','Testo della domanda','Risposta','Esito','Tentativi','Soluzione vista','Voto','Commento','Salvata il'];
+ const lines=[head.map(cell).join(';')];
+ for(const r of testRows)for(const i of tfItems){const a=r.answers[i.id];if(!a)continue;
+  lines.push([r.alias,i.stage,i.id,i.pattern??i.type,i.prompt,TF.describe(i,a.answer),outcome(i,a),TF.isOpen(i)?'':a.attempts,a.solutionSeen?'sì':'no',r.grades[i.id]?.grade??'',r.grades[i.id]?.comment??'',a.at?new Date(a.at).toLocaleString('it-IT'):''].map(cell).join(';'));}
+ downloadCsv('test-finale-risposte-'+fileTag()+'.csv',lines);
+};
+// PDF: una pagina per studente, dalla stampa del browser («Salva come PDF»). Nessun servizio esterno.
+$('test-pdf').onclick=()=>{
+ if(!testRows?.length)return;
+ const box=$('cards');box.replaceChildren();box.classList.add('as-report');
+ const when=new Date().toLocaleDateString('it-IT');
+ for(const r of testRows){
+  const page=mk('article',null,box,'report-student');
+  mk('h2','Anno Mille · Test finale «Dal campo alla città»',page);
+  mk('p',r.alias+' · '+sessionLabel()+' · stampato il '+when,page);
+  mk('p','Tappe: '+TF.stages.map(st=>st.id+'. '+st.title+' '+stageCount(r,st)).join(' · ')+'. Domande chiuse giuste al 1° tentativo: '+firstTry(r)+' su '+closedTotal(r)+'; soluzioni viste: '+seen(r)+'.',page);
+  for(const id of TF.OPEN){
+   const item=TF.find(id);mk('h3',id+'. '+item.prompt,page);
+   mk('p',String(r.answers[id]?.answer??'').trim()||'(nessuna risposta)',page,'report-answer');
+   const g=r.grades[id];mk('p','Voto: '+(g?.grade||'______')+(g?.comment?' · Commento: '+g.comment:''),page);
+  }
+  mk('h3','Domande chiuse (esercizi, non voto)',page);
+  const table=mk('table',null,page);const h=mk('tr',null,table);for(const x of ['Domanda','Esito'])mk('th',x,h);
+  for(const i of tfItems.filter(TF.isClosed)){const a=r.answers[i.id],tr=mk('tr',null,table);mk('td',i.id+' · '+i.short,tr);mk('td',a?outcome(i,a):'non risposta',tr);}
+ }
+ box.hidden=false;document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');box.hidden=true;box.classList.remove('as-report');box.replaceChildren();removeEventListener('afterprint',done);};
+ addEventListener('afterprint',done);
+ setTimeout(()=>print(),50);
+};
+$('test-clear').onclick=async()=>{
+ const b=$('test-clear');if(!testSession)return;
+ if(!clearArmed){clearArmed=true;b.textContent='Tocca di nuovo per cancellare tutte le risposte';b.classList.add('armed');setTimeout(()=>{clearArmed=false;b.textContent='Cancella le risposte di questa sessione';b.classList.remove('armed');},5000);return;}
+ clearArmed=false;b.textContent='Cancella le risposte di questa sessione';b.classList.remove('armed');
+ try{const r=await testApi('clear',{id:testSession});if(!r?.ok)throw Error(r?.error||'rifiutato');testRows=[];drawTest();testStatus('Risposte del test cancellate.');}catch(e){testStatus('Non cancellate: '+e.message);}
 };
 })();

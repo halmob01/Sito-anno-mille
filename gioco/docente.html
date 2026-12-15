@@ -6,7 +6,7 @@
 <title>Anno Mille — Classe e classifica</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Public+Sans:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="gioco.css?v=1">
+<link rel="stylesheet" href="gioco.css?v=3">
 </head>
 <body class="teacher">
 <header class="top"><a id="brand" href="index.html">Anno Mille</a><span class="top-sub">Area docente</span></header>
@@ -73,12 +73,24 @@
 <div class="table-wrap"><table class="rank-table"><thead><tr><th>Posizione</th><th>Pseudonimo</th><th>Punti / 100</th></tr></thead><tbody id="rank"></tbody></table></div>
 <p class="note">Il punteggio: 12 punti per ogni capitolo riuscito (5 capitoli), fino a 20 per il livello raggiunto (città = 20) e fino a 20 per la fiducia finale. Se il villaggio crolla contano solo i capitoli. Ogni studente invia un solo risultato: la prima partita finita.</p>
 <p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione resta aperta finché non la chiudi; la classifica si aggiorna ogni 5 secondi.</p>
+<section id="test-panel" class="test-panel">
+<h2>Test finale: risposte degli studenti</h2>
+<p class="note">Le risposte della sessione scelta qui sopra («Sessione»). Le domande chiuse sono esercizi: aiuti e soluzione vista servono a te per capire dove c'è difficoltà, non sono un voto. Le tre domande aperte (R1–R3) le valuti tu: voto e commento sono facoltativi e lo studente vede solo il commento.</p>
+<div class="teacher-row"><button type="button" class="quiet" id="test-load">Carica le risposte</button><button type="button" class="quiet" id="test-pdf" disabled>PDF per studente</button><button type="button" class="quiet" id="test-csv-students" disabled>CSV per studente</button><button type="button" class="quiet" id="test-csv-answers" disabled>CSV per risposta</button></div>
+<p id="test-status" class="note" role="status"></p>
+<div class="table-wrap" id="test-summary" hidden><table class="rank-table"><thead><tr><th>Studente</th><th>Tappe</th><th>Chiuse giuste al 1° tentativo</th><th>Soluzioni viste</th><th>Aperte scritte</th><th>Voti</th></tr></thead><tbody id="test-rows"></tbody></table></div>
+<details id="test-grid" class="test-grid" hidden><summary>Griglia di riferimento per le risposte aperte (solo per te, non calcola voti)</summary><ul id="test-grid-list"></ul></details>
+<div id="test-students"></div>
+<p class="note">«PDF per studente» apre la stampa con una pagina per studente: scegli «Salva come PDF» come stampante. Le risposte restano nel database finché non le cancelli o non cancelli la sessione.</p>
+<div class="teacher-row"><button type="button" class="quiet" id="test-clear" disabled>Cancella le risposte di questa sessione</button></div>
+</section>
 </section>
 </section>
 <section id="cards" class="cards" hidden></section>
 </main>
 <script src="classifica.js?v=1"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="docente.js?v=2"></script>
+<script src="test-finale.js?v=1"></script>
+<script src="docente.js?v=3"></script>
 </body>
 </html>

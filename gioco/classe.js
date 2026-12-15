@@ -57,6 +57,11 @@ async function standing(){const p=player();if(!p)return null;try{const r=await C
 // database restituisce false/null e la partita resta salvata sul dispositivo.
 async function cloudSave(data){const p=player();if(!p)return null;try{return Boolean(await C.saveGame(p,data));}catch{return false;}}
 async function cloudLoad(){const p=player();if(!p)return null;try{const r=await C.loadGame(p);return r&&Array.isArray(r.commands)&&Number.isSafeInteger(r.seed)?r:null;}catch{return null;}}
+// Test finale: risposte dello studente (solo le sue) e commenti del docente. Senza rete o senza la funzione nel database
+// restituisce null/false e le risposte restano sul dispositivo.
+const testRpc=(op,data)=>{const p=player();if(!p)return Promise.resolve(null);return C.request('/rest/v1/rpc/anno_mille_test',{method:'POST',body:{p_op:op,p_code:p.code,p_player:p.player,p_data:data}});};
+async function testLoad(){try{const r=await testRpc('load',{});return r&&r.ok?r:null;}catch{return null;}}
+async function testAnswer(item,a){const p=player();if(!p)return false;try{const r=await testRpc('answer',{alias:p.alias,item,answer:a.answer,correct:a.correct??null,attempts:a.attempts??0,solutionSeen:Boolean(a.solutionSeen)});return Boolean(r&&r.ok);}catch{return false;}}
 const format=code=>code.match(/.{4}/g).join('-');
-root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,pendingKey:()=>pendingKey,player,sent,join,joinWithKey,validPin,leave,submit,standing,cloudSave,cloudLoad,seedOf,format,max:100};
+root.AnnoMilleClasse={available:Boolean(C),pending:()=>pending,pendingKey:()=>pendingKey,player,sent,join,joinWithKey,validPin,leave,submit,standing,cloudSave,cloudLoad,testLoad,testAnswer,seedOf,format,max:100};
 })(globalThis);
