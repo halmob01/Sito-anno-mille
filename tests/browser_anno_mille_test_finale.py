@@ -82,6 +82,9 @@ try:
         # Tappa 1: diario e domanda personale (prima sbagliata, poi giusta)
         expect(a.locator(".test-final h1")).to_have_text("La tua partita")
         expect(item(a,"T1.0").locator("tr")).to_have_count(7)
+        expect(item(a,"T1.0").locator("th").nth(4)).to_have_text("Rango")
+        tw=a.evaluate("()=>{const w=document.querySelector('.test-diary');return [w.scrollWidth,w.clientWidth]}")
+        assert tw[0]<=tw[1],tw  # la tabella sta nello schermo del telefono
         expect(item(a,"R1")).to_have_count(0)  # la domanda aperta arriva dopo
         right=a.evaluate("""()=>{const F=window.AnnoMilleTestFinale,s=window.AnnoMilleApp.state(),E=window.AnnoMilleEconomia;
           const p=window.AnnoMilleClasse.player();const g=F.growth(F.diary(s.history,E.initial(),e=>E.rank(e).id),p.player+':T1.1');return F.CHAPTER_NAMES[g.answer];}""")
