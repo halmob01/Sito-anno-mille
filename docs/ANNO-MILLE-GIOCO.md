@@ -20,7 +20,7 @@ Decisione: nuovo gioco compatto con la struttura di Guerra totale. Il motore V8 
 
 ## Come si gioca
 
-20 turni in 5 capitoli: La terra (1000–1030), Le eccedenze (1050–1080), La fiera (1100–1145), Il borgo (1160–1205), La città (1220–1265). Ogni turno: notizia; a turni alterni una decisione a due opzioni; due ordini di gruppi diversi (cantieri, grano, lavoro, comunità, signore); conferma; resoconto con la mappa aggiornata.
+30 turni in 5 capitoli da 6 turni (dal 15 dicembre 2026; prima erano 20 turni da 4): La terra (1000–1045), Le eccedenze (1055–1100), La fiera (1110–1155), Il borgo (1165–1210), La città (1220–1265). Ogni turno: notizia; a turni alterni una decisione a due opzioni; due ordini di gruppi diversi (cantieri, grano, lavoro, comunità, signore); conferma; resoconto con la mappa aggiornata.
 
 Cinque numeri: grano, monete, abitanti, fiducia, sviluppo (rango: feudo rurale 0, villaggio 60, borgo 95, cittadina 135, città 175).
 
@@ -59,7 +59,7 @@ Rischi:
 
 ## Prove eseguite
 
-- `node --test tests/*.test.cjs`: 123 test verdi, compresi i 12 di `tests/gioco.test.cjs`. Verificano calendario, determinismo, anteprima esatta e senza mutazioni, regole degli ordini, bilancio del grano, rotazione, mura e carta, crollo a tre turni, partite complete, almeno due gruppi di ordini sempre possibili, presenza di tutti i testi.
+- `node --test tests/*.test.cjs`: 127 test verdi (15 dicembre 2026), compresi i 12 di `tests/gioco.test.cjs`. Verificano calendario, determinismo, anteprima esatta e senza mutazioni, regole degli ordini, bilancio del grano, rotazione, mura e carta, crollo a tre turni, partite complete, almeno due gruppi di ordini sempre possibili, presenza di tutti i testi.
 - `tests/browser_public_pilot.py` (Chromium, 390×844), sul pacchetto pubblico:
   - percorso dalla V1 al nuovo gioco;
   - prologo e capitolo;
@@ -68,7 +68,42 @@ Rischi:
   - conferma, resoconto con le novità sulla mappa;
   - ripresa dopo il ricaricamento della pagina;
   - nessuna richiesta di rete esterna, nessun errore.
-- Partita completa di 20 turni giocata dall'interfaccia con uno script (nessun errore). Collaudo `browser_smoke.py` della V1 verde.
+- Partita completa di 30 turni giocata dall'interfaccia con uno script (nessun errore). Collaudo `browser_smoke.py` della V1 verde.
+
+## Turni più lunghi, barra della missione, ripasso (15 dicembre 2026)
+
+Su indicazione del docente: il gioco durava circa mezz'ora ed era poco chiaro che cosa fare. Decisioni: barra della missione in alto ma senza dire "fai solo questo"; capitoli da 6 turni; a fine capitolo una domanda chiusa e un micro ripasso; niente personaggi ricorrenti; mappa più viva senza rompere il telefono.
+
+- **Calendario**: 30 turni, 6 per capitolo; un dilemma ogni due turni (15). Nuovi dilemmi: il bosco del signore, il villaggio vicino senza grano, il pedaggio sul fiume, la scuola della cattedrale, gli statuti della città. Nuove notizie per i turni aggiunti. Il resto delle regole non cambia.
+- **Barra della missione** (`AnnoMilleCampagna.progress`, `mission()` in `app.js`): capitolo e anno, notizia, obiettivo del capitolo con lo stato di ogni condizione (aperta, fatta, mancata) e il punto in cui si è, turni rimasti nel capitolo con i pallini, totale della partita (nascosto sul telefono). Non suggerisce ordini: dice dove si deve arrivare, non come.
+- **Mappa**: più grande su desktop; ogni luogo mostra quanti ordini possibili ha (numero sul segnaposto, grigio se zero). Scelti due ordini validi, la mappa mostra il villaggio come sarà dopo il turno (etichetta "Anteprima"), calcolata con la stessa anteprima esatta. Sul telefono i segnaposti a destra sono ancorati al bordo destro e non escono dal riquadro (verificato nel collaudo a 390 px).
+- **Ordini senza effetti numerici**: la scheda mostra la prima frase della descrizione invece di "nessun effetto".
+- **Fine capitolo** (`gioco/ripasso.js`, dati separati dal motore): dopo il resoconto dell'ultimo turno, una domanda chiusa a tre opzioni sul tema storico del capitolo, una sola risposta, poi il riscontro (perché la scelta è giusta o quale errore tipico contiene) e tre righe di ripasso. Le risposte restano solo nel dispositivo (`localStorage`), non vengono inviate. L'ordine delle opzioni dipende dal seme della partita.
+- **Salvataggio in classe**: il server accettava al massimo 20 turni. `supabase/anno-mille-save-30.sql` porta il limite a 30 (test `tests/anno-mille-save-30-db.sql` e `anno-mille-save-db.sql`). **Da applicare in produzione** prima di usare la versione a 30 turni in classe: senza, il salvataggio locale funziona ma quello in classe si ferma al turno 20.
+
+### Controllo qualità delle domande di fine capitolo
+
+Fatto con la skill `verifiche-didattiche` (pattern CO-3: una domanda concettuale, tre opzioni).
+
+- **Bloccanti**: nessuno.
+- **Verificati**: audit automatico `audit_questions.py` 0 errori, 0 avvisi; rapporto fra la più corta e la più lunga delle opzioni 0,88–0,96; la risposta giusta è la più lunga in 0 domande su 5; il ripasso non contiene il testo della risposta (test); posizione della risposta mostrata equilibrata su 3000 semi (circa un terzo per posizione, test fra 0,25 e 0,42); distrattori costruiti su errori tipici (terra che non riposa mai o tre campi di grano; tributo o consumo dimenticati nel conto del granaio; commercio scambiato per libertà o per fertilità; signore come datore di lavoro degli artigiani; palazzo del comune scambiato per palazzo del signore).
+- **Da migliorare**: una sola domanda per capitolo misura poco; le domande non sono collegate alla verifica finale del sito.
+- **Limiti**: nessuna prova con studenti; revisione storica dei testi non fatta da uno storico.
+
+### Misure con 30 turni
+
+`node scripts/simulate-gioco.cjs 200`, 15 dicembre 2026 (finali su 200 partite, miope su 60):
+
+| Strategia | Crolli | Abitanti | Fiducia | Finali principali |
+|---|---|---|---|---|
+| prudente (evita la fame, poi costruisce, poi vende) | 0 | 133 | 56 | città libera 191 |
+| vende e costruisce | 20 | 109 | 66 | città libera 163 |
+| costruisce sempre e vende | 15 | 110 | 65 | città libera 160 |
+| casuale | 34 | 73 | 32 | ricchi ma divisi 66, villaggio 36 |
+| non investe | 94 | 28 | 58 | villaggio 106, crollo 94 |
+| miope | 13 | 37 | 30 | villaggio 47 |
+
+Con 30 turni vendere sempre porta alla fame nell'ultimo capitolo: serve tenere scorte, una scelta in più rispetto alla versione a 20 turni. I test di `gioco.test.cjs` usano la strategia prudente. La durata con le persone resta da misurare (stima: 45–60 minuti).
 
 ## Non ancora fatto
 
@@ -98,7 +133,7 @@ A partita inviata lo studente vede la propria posizione ("Sei in posizione 2 su 
 
 ### Salvare, riprendere, ricominciare (14 dicembre 2026)
 
-- La partita di chi è in classe si salva da sola **in classe** dopo ogni turno (seme + ordini scelti, al massimo 20 turni; nessun dato personale). Con lo stesso pseudonimo e PIN, anche da un altro dispositivo, all'ingresso si trova la partita ("riprendi dal turno N"). Vale la partita più avanti fra quella del dispositivo e quella in classe.
+- La partita di chi è in classe si salva da sola **in classe** dopo ogni turno (seme + ordini scelti, al massimo 30 turni dopo la migrazione `anno-mille-save-30.sql`; nessun dato personale). Con lo stesso pseudonimo e PIN, anche da un altro dispositivo, all'ingresso si trova la partita ("riprendi dal turno N"). Vale la partita più avanti fra quella del dispositivo e quella in classe.
 - **Ricominciare**: con un doppio tocco; azzera anche il salvataggio in classe. Il punteggio già inviato resta quello della prima partita finita.
 - Senza rete la partita resta sul dispositivo e il gioco avvisa; si riprova al turno dopo. Un salvataggio più corto di quello in classe viene rifiutato dal server (un dispositivo vecchio non cancella i progressi), salvo il caso "ricomincia".
 - Database: `supabase/anno-mille-save.sql` (tabella nello schema chiuso `classroom_private.anno_mille_saves` e funzioni `classroom_save_game` / `classroom_load_game`, solo per il gioco `anno-mille` e solo a sessione aperta, massimo 100 salvataggi per sessione). Applicato alla produzione il 14 dicembre 2026 con l'autorizzazione del docente (migrazione `anno_mille_save_game`) e verificato con una sessione di prova poi annullata. Test: `tests/anno-mille-save-db.sql` (PostgreSQL usa e getta) e `tests/browser_anno_mille_salvataggio.py`.

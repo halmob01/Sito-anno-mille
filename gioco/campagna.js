@@ -1,10 +1,10 @@
-/* Anno Mille — campagna di 20 turni in 5 capitoli, sul modello di Guerra totale:
+/* Anno Mille — campagna di 30 turni in 5 capitoli da 6, sul modello di Guerra totale:
  * notizia e dilemma, due ordini, anteprima esatta, resoconto, obiettivo di capitolo, allarme e finali descrittivi. */
 (function(root,factory){const E=typeof module==='object'&&module.exports?require('./economia.js'):root.AnnoMilleEconomia;const api=factory(E);if(typeof module==='object'&&module.exports)module.exports=api;else root.AnnoMilleCampagna=api;})(globalThis,function(E){
 'use strict';
 
-// [capitolo, anni dei quattro turni]
-const levels=[['land',[1000,1010,1020,1030]],['surplus',[1050,1060,1070,1080]],['fair',[1100,1115,1130,1145]],['borough',[1160,1175,1190,1205]],['town',[1220,1235,1250,1265]]];
+// [capitolo, anni dei sei turni]: dal 1000 al 1265, passi di circa nove anni arrotondati a cinque.
+const levels=[['land',[1000,1010,1020,1025,1035,1045]],['surplus',[1055,1065,1075,1080,1090,1100]],['fair',[1110,1120,1130,1135,1145,1155]],['borough',[1165,1175,1185,1190,1200,1210]],['town',[1220,1230,1240,1245,1255,1265]]];
 const calendar=levels.flatMap(([id,years],level)=>years.map((year,i)=>({id,year,level,step:i}))).map((t,index)=>({...t,index}));
 const TOTAL=calendar.length;
 
@@ -28,17 +28,23 @@ const orders=[
 const places={fields:['rotation','tools','clear','fields','share'],granary:['granary','mill','sell','buy','share'],castle:['gift','plead','guard','charter','walls','corvee','tax'],market:['sell','buy','merchants','market','road','bridge','tax'],houses:['artisans','workshops','housing','housing2','feast','townhall'],church:['feast','cathedral','share']};
 function placeOf(orderId){const id=orderId.replace(/^build-/,'');return Object.keys(places).filter(p=>places[p].includes(id));}
 
+// Una decisione nei turni 1, 3 e 5 di ogni capitolo (indici pari).
 const dilemmas={
  0:{id:'seed',options:[{id:'keep',trust:-4},{id:'eat',grain:10,yieldMult:.85}]},
  2:{id:'monks',options:[{id:'accept',tools:1,yieldMult:.9},{id:'refuse',trust:2}]},
- 4:{id:'lordmill',options:[{id:'accept',build:'mill',trust:-6},{id:'refuse',trust:2}]},
- 6:{id:'pilgrims',options:[{id:'host',grain:-8,trust:4,people:3},{id:'refuse',trust:-2}]},
- 8:{id:'merchant',options:[{id:'partner',merchants:2,coins:-4},{id:'refuse'}]},
- 10:{id:'fairday',options:[{id:'village',coins:-6,trust:4,people:4},{id:'lord',coins:3,trust:-2}]},
- 12:{id:'guild',options:[{id:'allow',trust:5,artisans:2},{id:'forbid',trust:-5,coins:4}]},
- 14:{id:'plague',options:[{id:'close',tradeMult:0,people:-2},{id:'open',people:-8,trust:-4}]},
- 16:{id:'charter',options:[{id:'buy',coins:-20,charter:true,trust:10,needCoins:20},{id:'stay',trust:-6}]},
- 18:{id:'youth',options:[{id:'welcome',people:8,grain:-10},{id:'limit',trust:-3}]}
+ 4:{id:'forest',options:[{id:'pay',coins:-3,trust:3,needCoins:3},{id:'without',trust:-3}]},
+ 6:{id:'lordmill',options:[{id:'accept',build:'mill',trust:-6},{id:'refuse',trust:2}]},
+ 8:{id:'pilgrims',options:[{id:'host',grain:-8,trust:4,people:3},{id:'refuse',trust:-2}]},
+ 10:{id:'neighbours',options:[{id:'help',grain:-10,trust:5,people:2},{id:'sell',grain:-10,coins:8,trust:-3}]},
+ 12:{id:'merchant',options:[{id:'partner',merchants:2,coins:-4},{id:'refuse'}]},
+ 14:{id:'fairday',options:[{id:'village',coins:-6,trust:4,people:4},{id:'lord',coins:3,trust:-2}]},
+ 16:{id:'toll',options:[{id:'pay',coins:-6,trust:2,needCoins:6},{id:'accept',tradeMult:.6,trust:-2}]},
+ 18:{id:'guild',options:[{id:'allow',trust:5,artisans:2},{id:'forbid',trust:-5,coins:4}]},
+ 20:{id:'plague',options:[{id:'close',tradeMult:0,people:-2},{id:'open',people:-8,trust:-4}]},
+ 22:{id:'school',options:[{id:'open',coins:-6,trust:4,artisans:1,needCoins:6},{id:'no',trust:-2}]},
+ 24:{id:'charter',options:[{id:'buy',coins:-20,charter:true,trust:10,needCoins:20},{id:'stay',trust:-6}]},
+ 26:{id:'youth',options:[{id:'welcome',people:8,grain:-10},{id:'limit',trust:-3}]},
+ 28:{id:'statutes',options:[{id:'all',coins:-4,trust:6,needCoins:4},{id:'rich',coins:6,trust:-6}]}
 };
 
 // Estrazione deterministica (stessa partita = stessi imprevisti): hash a 32 bit.
@@ -135,6 +141,21 @@ const objectives={
  borough:(e)=>E.rank(e).index>=2,
  town:(e)=>E.rank(e).index>=3
 };
+// Avanzamento dell'obiettivo del capitolo in corso, condizione per condizione (barra della missione).
+// Descrive lo stato, non suggerisce ordini. done = condizione soddisfatta ora; failed = non più recuperabile in questo capitolo.
+function progress(s){
+ const t=current(s);if(!t)return null;
+ const e=s.economy,inLevel=s.history.filter(x=>calendar[x.index].level===t.level),pts=E.points(e),at=id=>E.ranks.find(r=>r[0]===id)[1];
+ const items={
+  land:[{id:'fields',value:e.fields,target:3,done:e.fields>=3},{id:'fed',done:inLevel.every(x=>x.gap===0),failed:inLevel.some(x=>x.gap>0)}],
+  surplus:[{id:'store',done:Boolean(e.built.mill||e.built.granary)},{id:'people',value:e.people,target:50,done:e.people>=50}],
+  fair:[{id:'bridge',done:Boolean(e.built.bridge),step:true},{id:'road',done:Boolean(e.built.road)}],
+  borough:[{id:'borough',value:pts,target:at('borough'),done:pts>=at('borough')}],
+  town:[{id:'town',value:pts,target:at('town'),done:pts>=at('town')}]
+ }[t.id];
+ const turns=levels[t.level][1].length;
+ return {id:t.id,level:t.level,step:t.step,turns,left:turns-t.step,items,met:Boolean(objectives[t.id](e,inLevel))};
+}
 const chapterReward=5;
 const crisisTurn=(e,gap)=>gap>=6||e.trust<=15;
 
@@ -187,5 +208,5 @@ function score(s){
 }
 function summary(s){return {finished:over(s),collapsed:s.collapsed,ending:ending(s),turns:s.index,initial:E.initial(),final:s.economy,facts:facts(s)};}
 
-return {levels,calendar,TOTAL,orders,places,placeOf,dilemmas,start,current,choices,available,optionAllowed,preview,previewOrder,outlook,objectives,chapterReward,advance,ending,facts,summary,snapshot,draw,score,SCORE_MAX};
+return {levels,calendar,TOTAL,orders,places,placeOf,dilemmas,start,current,choices,available,optionAllowed,preview,previewOrder,outlook,objectives,progress,chapterReward,advance,ending,facts,summary,snapshot,draw,score,SCORE_MAX};
 });

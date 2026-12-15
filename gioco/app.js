@@ -2,7 +2,7 @@
  * prologo, capitolo, turno in tre passi (decisione, due ordini, conferma), resoconto, finale. La mappa sta al centro. */
 (function(){
 'use strict';
-const K=window.AnnoMilleClasse,E=window.AnnoMilleEconomia,C=window.AnnoMilleCampagna,MG=window.AnnoMilleMappa,T=window.AnnoMilleTesti;
+const K=window.AnnoMilleClasse,E=window.AnnoMilleEconomia,C=window.AnnoMilleCampagna,MG=window.AnnoMilleMappa,T=window.AnnoMilleTesti,R=window.AnnoMilleRipasso;
 const t=T.t;
 const KEY='anno-mille:gioco:v1';
 const IND=['grain','coins','people','trust','points'];
@@ -83,18 +83,24 @@ function chips(effect,parent){
 }
 
 // Mappa: disegnata dallo stato. Interattiva nel turno: i luoghi filtrano gli ordini.
-const pins={fields:[4,58],granary:[29,56],castle:[13,36],market:[60,22],houses:[64,64],church:[82,22]};
-function mapBlock(parent,{e=s.economy,entry=s.history.at(-1)??null,year,previous=null,interactive=false,prefix='map',caption=null}={}){
+const pins={fields:[4,58],granary:[29,56],castle:[13,36],market:[56,22],houses:[64,64],church:[82,35]};
+function mapBlock(parent,{e=s.economy,entry=s.history.at(-1)??null,year,previous=null,interactive=false,prefix='map',caption=null,preview=false,counts=null}={}){
  const fig=el('figure',null,parent,'map-stage');
  const art=el('div',null,fig,'map-art');
  art.innerHTML=MG.markup(e,entry,year??(C.current(s)?.year??entry?.year??1000),prefix,previous);
  if(interactive){
+  art.classList.add('is-interactive');
   for(const [id,[x,y]] of Object.entries(pins)){
-   const b=button(t('place.'+id),()=>{place=place===id?'all':id;render();const o=document.querySelector('#orders');if(o&&o.getBoundingClientRect().top>innerHeight*.7)o.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});},art,'map-pin');
-   b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-pressed',String(place===id));
+   const b=button('',()=>{place=place===id?'all':id;render();const o=document.querySelector('#orders');if(o&&o.getBoundingClientRect().top>innerHeight*.7)o.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});},art,'map-pin');
+   el('span',t('place.'+id),b);
+   // Quanti ordini si possono dare in quel luogo in questo turno: la mappa dice dove c'è qualcosa da fare, non che cosa scegliere.
+   const n=counts?.[id]??0;if(counts){el('span',number(n),b,'pin-count');b.setAttribute('aria-label',t('map.pinCount',{name:t('place.'+id),n}));if(!n)b.classList.add('is-empty');}
+   // I luoghi vicini al bordo destro si ancorano a destra, così il numero non esce dalla mappa sul telefono.
+   if(x>75){b.style.right='1%';}else b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-pressed',String(place===id));
   }
+  if(preview){fig.classList.add('is-preview');el('span',t('map.preview'),art,'map-preview-tag');}
   const cap=el('figcaption',null,fig,'map-caption');
-  el('span',t('map.tap'),cap);
+  el('span',t(preview?'map.previewNote':'map.tap'),cap);
   if(place!=='all')button(t('orders.all'),()=>{place='all';render();},cap,'link');
  }else if(caption)el('figcaption',caption,fig,'map-caption');
  return fig;
@@ -146,7 +152,7 @@ function narrative(){
  if(done){const box=el('section',null,page,'chapter-result '+(done.met?'met':'missed'));el('strong',t('chapter.resultTitle')+' · '+t('level.'+done.id),box);el('p',t(done.met?'chapter.met':'chapter.missed'),box);}
  mapBlock(page,{year:turn.year,prefix:'chap'});
  el('p',t('chapter.'+turn.id+'.body'),page,'copy');
- const goal=el('p',null,page,'goal');el('strong',t('goal.label')+' ',goal);el('span',t('objective.'+turn.id),goal);
+ const goal=el('p',null,page,'goal');el('strong',t('goal.label')+': ',goal);el('span',t('objective.'+turn.id),goal);
  button(t('continue'),()=>go('game'),page,'primary');
 }
 function demo(page){
@@ -162,31 +168,58 @@ function render(){
  document.title=t('title');
  if(warning)el('p',t('saveWarning'),root,'warning');
  if(screen==='report'&&last){report();return;}
+ if(screen==='review'&&last?.entry?.chapter){review();return;}
  if(screen!=='game'){narrative();return;}
  const turn=C.current(s);
  if(!turn){finalScreen();return;}
  root.className='game';
+ mission(turn,el('section',null,root,'mission'));
  const left=el('div',null,root,'col-info'),centre=el('div',null,root,'col-map'),right=el('div',null,root,'col-side');
  situation(turn,left,centre);
  flow(turn,right);
 }
 
+// Barra della missione: capitolo, tempo che resta, obiettivo e a che punto sei. Descrive, non dice quale ordine dare.
+function mission(turn,bar){
+ const p=C.progress(s);
+ bar.setAttribute('aria-label',t('mission.label'));
+ const head=el('div',null,bar,'mission-head');
+ el('div',t('chapter.kicker',{n:turn.level+1})+' · '+t('mission.year',{year:turn.year}),head,'kicker');
+ el('h1',t('level.'+turn.id),head);
+ el('p',t('news.'+turn.index),head,'news');
+ const goal=el('div',null,bar,'mission-goal');
+ el('strong',t('goal.label'),goal,'mission-title');
+ el('p',t('objective.'+turn.id),goal,'mission-text');
+ const ul=el('ul',null,goal,'mission-items');
+ for(const it of p.items){
+  const state=it.done&&!it.failed?'done':it.failed?'failed':'open';
+  const li=el('li',null,ul,'is-'+state);
+  el('span',null,li,'mark').setAttribute('aria-hidden','true');
+  el('span',t('progress.'+it.id+((it.id==='fed'&&state!=='done')||(it.id==='fields'&&state==='done')?'.'+state:''),{value:number(it.value??0),target:number(it.target??0)}),li);
+  el('span',t('progress.state.'+state),li,'state');
+ }
+ const time=el('div',null,bar,'mission-time');
+ el('strong',t('mission.turn',{n:p.step+1,total:p.turns}),time);
+ const dots=el('div',null,time,'dots');for(let i=0;i<p.turns;i++)el('span',null,dots,i<p.step?'on':i===p.step?'now':'');
+ el('small',p.left===1?t('mission.last'):t('mission.left',{n:p.left}),time);
+ el('small',t('turn',{n:s.index+1,total:C.TOTAL})+' · '+t('goal.reward'),time,'mission-total');
+ if(K?.player()){const cl=el('p',cloud.state?t('cloud.'+cloud.state,{n:cloud.turn}):'',time,'note cloud');cl.id='cloud';}
+}
+
 function situation(turn,parent,mapParent){
- const mast=el('section',null,parent,'mast');
- el('div',t('turn',{n:s.index+1,total:C.TOTAL})+' · '+t('chapter.kicker',{n:turn.level+1}),mast,'kicker');
- const h=el('div',null,mast,'mast-head');el('span',String(turn.year),h,'year');el('h1',t('level.'+turn.id),h);
- el('p',t('news.'+turn.index),mast,'news');
- if(K?.player()){const cl=el('p',cloud.state?t('cloud.'+cloud.state,{n:cloud.turn}):'',mast,'note cloud');cl.id='cloud';}
- const goal=el('p',null,mast,'goal');el('strong',t('goal.label')+' ',goal);el('span',t('objective.'+turn.id),goal);
  if(s.alarm>0){const a=el('section',null,parent,'alarm');a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  const result=currentResult(turn);
  metrics(result?result.state:s.economy,parent,result?s.economy:null,{preview:Boolean(result)});
  const out=el('div',null,parent,'outlook');
  el('p',t('weather.'+turn.weather),out,'weather weather-'+turn.weather);
  if(turn.raid)el('p',t('raid.warn'),out,'raid');
- mapBlock(mapParent,{interactive:true,year:turn.year,prefix:'turn'});
+ // Con due ordini validi la mappa mostra il villaggio dopo il turno (anteprima esatta); le novità si evidenziano come nel resoconto.
+ const counts={};const usable=C.choices(s,decision).filter(o=>!o.why);
+ for(const id of Object.keys(pins))counts[id]=usable.filter(o=>C.placeOf(o.id).includes(id)).length;
+ if(result)mapBlock(mapParent,{interactive:true,year:turn.year,prefix:'turn',e:result.state,entry:{flow:result.flow,weather:turn.weather,notes:result.notes},previous:{e:s.economy,entry:s.history.at(-1)??null,year:turn.year},preview:true,counts});
+ else mapBlock(mapParent,{interactive:true,year:turn.year,prefix:'turn',counts});
  const a=advice(turn),solved={rotation:'build-rotation',hunger:'buy',trust:'feast',crowded:'build-housing',save:'sell'};
- if(a&&!selected.includes(solved[a])){const box=el('p',null,parent,'advice');el('strong',t('advice.label')+': ',box);el('span',t('advice.'+a),box);}
+ if(a&&!selected.includes(solved[a])){const box=el('p',null,mapParent,'advice');el('strong',t('advice.label')+': ',box);el('span',t('advice.'+a),box);}
 }
 function currentResult(turn){
  if(selected.length!==2||(turn.dilemma&&decision===null))return null;
@@ -287,7 +320,8 @@ function orderCard(o,grid){
  el('span',t('action.'+o.id),b,'order-title');
  if(o.cost)el('span',t('order.cost',{n:o.cost}),b,'order-cost');
  const eff=C.previewOrder(s,o.id,decision);
- if(eff)chips(eff,b);else el('span',t('action.desc.'+o.id).split('.')[0]+'.',b,'order-desc');
+ // Senza effetti sui numeri in questo turno (per esempio comprare grano quando basta): si spiega a che cosa serve.
+ if(eff&&IND.some(id=>eff[id]))chips(eff,b);else el('span',t('action.desc.'+o.id).split(/\.\s|:\s/)[0]+'.',b,'order-desc');
  const desc=el('p',t('action.desc.'+o.id),wrap,'order-more');desc.hidden=true;desc.id='desc-'+o.id;
  const info=button('?',()=>{desc.hidden=!desc.hidden;info.setAttribute('aria-expanded',String(!desc.hidden));},wrap,'info');
  info.setAttribute('aria-label',t('order.why')+': '+t('action.'+o.id));info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls',desc.id);
@@ -345,7 +379,40 @@ function report(){
  const ul=el('ul',null,page,'lines');for(const line of flowLines(last))el('li',line,ul);
  if(s.alarm>0){const a=el('section',null,page,'alarm');a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  const next=C.current(s);
+ if(last.entry?.chapter&&R?.chapters[last.entry.chapter.id]){button(t('review.go'),()=>go('review'),page,'primary');return;}
  button(next?(nextScreen==='chapter'?t('report.chapter'):t('report.next',{n:s.index+1})):t('report.final'),()=>go(next?nextScreen:'game'),page,'primary');
+}
+
+// Fine capitolo: prima una domanda chiusa, poi il ripasso in tre punti. Pratica formativa: non cambia la partita, non dà punti,
+// non va al docente. La risposta resta salvata sul dispositivo (per partita), così ricaricando non si può ritentare.
+const REVIEW=KEY+':ripasso';
+function answers(){try{const v=JSON.parse(localStorage.getItem(REVIEW)||'null');return v&&v.seed===s.seed?v.answers:{};}catch{return {};}}
+function answer(id,option){const a={...answers(),[id]:option};try{localStorage.setItem(REVIEW,JSON.stringify({seed:s.seed,answers:a}));}catch{}}
+function review(){
+ const ch=last.entry.chapter,q=R.chapters[ch.id],given=answers()[ch.id]??null;
+ const page=el('section',null,root,'review');
+ el('div',t('review.kicker',{n:last.level+1}),page,'kicker');
+ el('h1',t('level.'+ch.id),page);
+ const res=el('section',null,page,'chapter-result '+(ch.met?'met':'missed'));el('strong',t('chapter.resultTitle'),res);el('p',t(ch.met?'chapter.met':'chapter.missed'),res);
+ el('h2',t('review.question'),page);
+ el('p',t('review.note'),page,'note');
+ el('p',q.question,page,'question');
+ const opts=el('div',null,page,'options review-options');opts.setAttribute('role','group');opts.setAttribute('aria-label',t('review.question'));
+ for(const id of R.order(s.seed,ch.id)){
+  const o=q.options.find(x=>x.id===id),state=given===null?'':id===q.answer?' is-right':id===given?' is-wrong':' is-other';
+  const b=button('',()=>{if(answers()[ch.id])return;answer(ch.id,id);render();requestAnimationFrame(()=>document.querySelector('.review-feedback')?.focus());},opts,'option'+state,given!==null);
+  el('span',o.text,b,'order-title');
+  if(given!==null&&(id===given||id===q.answer))el('span',t(id===q.answer?'review.right':'review.yours'),b,'review-tag');
+ }
+ if(given===null)return;
+ const chosen=q.options.find(x=>x.id===given),ok=given===q.answer;
+ const fb=el('div',null,page,'review-feedback '+(ok?'is-right':'is-wrong'));fb.tabIndex=-1;fb.setAttribute('role','status');
+ el('strong',t(ok?'review.ok':'review.no'),fb);el('p',chosen.feedback,fb);
+ if(!ok)el('p',q.options.find(x=>x.id===q.answer).feedback,fb);
+ el('h2',t('review.recap'),page);
+ const ul=el('ul',null,page,'lines recap');for(const line of q.recap)el('li',line,ul);
+ const next=C.current(s);
+ button(next?t('report.chapter'):t('report.final'),()=>go(next?nextScreen:'game'),page,'primary');
 }
 
 function finalScreen(){
@@ -516,7 +583,7 @@ function reset(ev){
  const btn=ev?.currentTarget;
  if(btn&&armed!==btn){armed=btn;btn.textContent=t('restartConfirm');btn.classList.add('armed');setTimeout(()=>{if(armed===btn&&btn.isConnected){armed=null;btn.textContent=t('restart');btn.classList.remove('armed');}},5000);return;}
  armed=null;
- s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;saveLocal();saveCloud(true);go('home');
+ s=C.start(newSeed());selected=[];decision=null;last=null;place='all';prologue=0;activeStep=null;saveLocal();saveCloud(true);try{localStorage.removeItem(REVIEW);}catch{}go('home');
 }
 document.querySelector('#brand').addEventListener('click',()=>go('home'));
 render();
