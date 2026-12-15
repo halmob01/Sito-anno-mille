@@ -233,7 +233,7 @@ const it={
  'class.sentAlready':'Punteggio già inviato: {n} su 100.','class.leave':'Esci dalla classe','class.leaveConfirm':'Tocca di nuovo per uscire dalla classe',
  'class.wait':'Controllo il codice…','class.err.code':'Il codice non è valido: controlla le 16 lettere e cifre.','class.err.alias':'Scrivi uno pseudonimo (massimo 24 caratteri).',
  'class.err.closed':'Sessione inesistente, chiusa o scaduta. Chiedi il codice al docente.','class.err.offline':'Connessione non disponibile: puoi giocare lo stesso, ma senza classifica.',
- 'class.teacher':'Area docente: QR e classifica',
+ 
  'score.title':'Punteggio per la classifica della classe','score.total':'{n} su 100',
  'score.chapters':'Capitoli riusciti: {met} su 5 → {n} punti','score.rank':'Livello raggiunto: {rank} → {n} punti','score.trust':'Fiducia finale: {trust} → {n} punti',
  'score.collapse':'Il villaggio è crollato: contano solo i capitoli riusciti.',
